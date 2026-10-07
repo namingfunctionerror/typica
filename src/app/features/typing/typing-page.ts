@@ -27,7 +27,7 @@ export class TypingPage {
     const seconds = Math.floor(this.trainer.metrics().elapsedMs / 1000);
     return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
   });
-  protected readonly speed = computed(() => Math.round(this.trainer.metrics().charactersPerMinute));
+  protected readonly speed = computed(() => Math.round(this.trainer.displayedSpeed()));
   private readonly typingText = viewChild.required(TypingText);
   private readonly editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   private readonly draftField = viewChild.required<ElementRef<HTMLTextAreaElement>>('draftField');

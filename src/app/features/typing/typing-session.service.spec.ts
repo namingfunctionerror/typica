@@ -60,16 +60,58 @@ describe('TypingSessionService clock lifecycle', () => {
     });
   });
 
+  it('refreshes displayed speed every 500 ms during continuous input and corrections', () => {
+    service.type('к');
+    vi.advanceTimersByTime(200);
+    service.type('о');
+    expect(service.metrics().charactersPerMinute).toBe(600);
+    expect(service.displayedSpeed()).toBe(0);
+
+    vi.advanceTimersByTime(200);
+    service.type('т');
+    vi.advanceTimersByTime(99);
+    expect(service.displayedSpeed()).toBe(0);
+
+    vi.advanceTimersByTime(1);
+    expect(service.displayedSpeed()).toBe(360);
+
+    service.erase();
+    expect(service.metrics().charactersPerMinute).toBe(240);
+    vi.advanceTimersByTime(499);
+    expect(service.displayedSpeed()).toBe(360);
+
+    vi.advanceTimersByTime(1);
+    expect(service.displayedSpeed()).toBe(120);
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('immediately displays the exact final speed between scheduled refreshes', () => {
+    service.type('к');
+    vi.advanceTimersByTime(500);
+    expect(service.displayedSpeed()).toBe(120);
+
+    vi.advanceTimersByTime(250);
+    service.type('отик');
+    expect(service.displayedSpeed()).toBe(400);
+    expect(service.displayedSpeed()).toBe(service.metrics().charactersPerMinute);
+    expect(vi.getTimerCount()).toBe(0);
+
+    vi.advanceTimersByTime(2_000);
+    expect(service.displayedSpeed()).toBe(400);
+  });
+
   it.each(['restart', 'custom text'] as const)(
     '%s clears the active interval and session state',
     (action) => {
-      service.type('а');
+      service.type('к');
       vi.advanceTimersByTime(1_000);
+      expect(service.displayedSpeed()).toBe(60);
 
       if (action === 'restart') service.restart();
       else service.useText('Новый\nтекст');
 
       expect(vi.getTimerCount()).toBe(0);
+      expect(service.displayedSpeed()).toBe(0);
       expect(service.session()).toMatchObject({
         text: action === 'restart' ? 'котик' : 'Новый\nтекст',
         status: 'ready',
@@ -80,6 +122,7 @@ describe('TypingSessionService clock lifecycle', () => {
       });
 
       vi.advanceTimersByTime(2_000);
+      expect(service.displayedSpeed()).toBe(0);
       expect(service.metrics()).toMatchObject({
         elapsedMs: 0,
         typedCharacters: 0,
@@ -92,8 +135,11 @@ describe('TypingSessionService clock lifecycle', () => {
       service.type(action === 'restart' ? 'к' : 'Н');
       expect(vi.getTimerCount()).toBe(1);
       expect(service.session().startedAt).toBe(3_000);
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(499);
+      expect(service.displayedSpeed()).toBe(0);
+      vi.advanceTimersByTime(1);
       expect(service.metrics().elapsedMs).toBe(500);
+      expect(service.displayedSpeed()).toBe(120);
     },
   );
 
