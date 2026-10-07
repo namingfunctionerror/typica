@@ -18,7 +18,14 @@
           >{{ trainer.metrics().typedCharacters }} / {{ trainer.metrics().totalCharacters }}</span
         >
       </div>
-      <button class="text-button" type="button" (click)="openEditor()">Свой текст</button>
+      <div class="text-actions">
+        @if (custom()) {
+          <button class="text-button" type="button" (click)="useDefaultText()">
+            Обычный режим
+          </button>
+        }
+        <button class="text-button" type="button" (click)="openEditor()">Свой текст</button>
+      </div>
     </div>
     <app-typing-text />
     <div class="metrics" aria-label="Показатели тренировки">

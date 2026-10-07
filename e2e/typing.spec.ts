@@ -11,6 +11,41 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
+test('returns from a custom exercise to a fresh default session', async ({ page }) => {
+  const exercise = page.locator('.exercise');
+  const defaultText = await exercise.innerText();
+  const defaultProgress = await page.getByTestId('progress').innerText();
+  const normalMode = page.getByRole('button', { name: 'Обычный режим', exact: true });
+  await expect(normalMode).not.toBeVisible();
+
+  await useText(page, 'кот');
+  await page.keyboard.insertText('а');
+  await expect(page.getByTestId('errors')).toHaveText('1');
+  await normalMode.click();
+
+  const field = page.getByRole('textbox', { name: 'Поле набора', exact: true });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('');
+  await expect(exercise).toHaveText(defaultText);
+  await expect(page.getByTestId('progress')).toHaveText(defaultProgress);
+  await expect(page.getByTestId('errors')).toHaveText('0');
+  await expect(page.getByTestId('time')).toHaveText('00:00');
+  await expect(page.getByTestId('speed')).toHaveText('0');
+  await expect(normalMode).not.toBeVisible();
+
+  await page.getByRole('button', { name: 'Свой текст', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Текст упражнения', exact: true })).toHaveValue(
+    '',
+  );
+  await page.keyboard.press('Escape');
+  await expect(exercise).toHaveText(defaultText);
+  await useText(page, 'новый');
+  await expect(exercise).toHaveText('новый');
+  await page.getByRole('button', { name: 'Начать заново', exact: true }).click();
+  await expect(exercise).toHaveText('новый');
+  await expect(normalMode).toBeVisible();
+});
+
 test('starts on input, counts corrected errors, freezes the result and restarts', async ({
   page,
 }) => {

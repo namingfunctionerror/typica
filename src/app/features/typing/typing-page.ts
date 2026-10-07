@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { TypingSessionService } from './typing-session.service';
 import { TypingText } from './typing-text/typing-text';
 import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './domain/text';
+import { TextSourceService } from './data/text-source.service';
 
 @Component({
   selector: 'app-typing-page',
@@ -12,6 +13,7 @@ import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './domain
 })
 export class TypingPage {
   protected readonly trainer = inject(TypingSessionService);
+  private readonly source = inject(TextSourceService);
   protected readonly limit = MAX_CUSTOM_TEXT_LENGTH;
   protected readonly draft = signal('');
   protected readonly truncated = signal(false);
@@ -59,6 +61,14 @@ export class TypingPage {
 
   protected restart(): void {
     this.trainer.restart();
+    this.typingText().focus();
+  }
+
+  protected useDefaultText(): void {
+    this.trainer.useText(this.source.getDefaultText());
+    this.custom.set(false);
+    this.draft.set('');
+    this.truncated.set(false);
     this.typingText().focus();
   }
 }
