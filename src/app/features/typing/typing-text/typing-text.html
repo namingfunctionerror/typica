@@ -1,0 +1,37 @@
+<div class="card" (wheel)="scrollText($event)">
+  <div #text class="exercise" aria-hidden="true">
+    @for (character of session().characters; track $index) {
+      <span
+        [class.correct]="$index < session().input.length && isCorrect($index)"
+        [class.incorrect]="$index < session().input.length && !isCorrect($index)"
+        [class.current]="$index === session().input.length"
+        [class.tab]="character === '\t'"
+        >{{ display(character) }}</span
+      >
+    }
+  </div>
+  <textarea
+    #field
+    class="capture"
+    aria-label="Поле набора"
+    aria-describedby="typing-instructions"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    [value]="session().input.join('')"
+    [readOnly]="session().status === 'finished'"
+    (beforeinput)="beforeInput($event)"
+    (input)="input($event)"
+    (compositionstart)="compositionStart()"
+    (compositionend)="compositionEnd()"
+    (keydown)="keepAtEnd($event)"
+    (click)="focus()"
+    (paste)="$event.preventDefault()"
+    (drop)="$event.preventDefault()"
+  ></textarea>
+  <p class="sr-only" id="typing-instructions">
+    Набирайте текст упражнения. Backspace исправляет последний символ. Enter вводит перенос строки,
+    пробел — знак табуляции. Tab переводит фокус к следующему элементу.
+  </p>
+  <p class="sr-only">Текст упражнения: {{ session().text }}</p>
+</div>

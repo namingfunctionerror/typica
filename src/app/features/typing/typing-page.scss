@@ -1,0 +1,256 @@
+:host {
+  display: block;
+  min-height: 100svh;
+}
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 89px;
+  background: #fff;
+  box-shadow: 0 4px 9.3px 5px rgb(0 0 0 / 8%);
+}
+main {
+  margin-left: 89px;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 48px 32px;
+}
+.workspace {
+  width: min(100%, 707px);
+  display: grid;
+  grid-template-columns: minmax(0, 591px) 88px;
+  gap: 14px 28px;
+}
+.toolbar {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.progress-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.progress {
+  width: 201px;
+  height: 2px;
+  background: #aaa7a2;
+  position: relative;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  position: relative;
+}
+.progress > span::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.count {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.text-button:hover {
+  color: var(--ink);
+}
+app-typing-text {
+  grid-column: 1;
+}
+.metrics {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.time {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 26px;
+  margin-bottom: 12px;
+}
+.speed,
+.errors {
+  font-size: 14px;
+  white-space: nowrap;
+  line-height: 24px;
+}
+.speed span:last-child {
+  font-size: 11px;
+}
+.speed {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.restart {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  border-radius: 5px;
+  margin-left: -4px;
+}
+.restart:hover {
+  background: var(--surface);
+}
+.footnote {
+  grid-column: 1 / -1;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.complete {
+  color: #377954;
+}
+dialog {
+  width: min(580px, calc(100vw - 40px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  color: var(--ink);
+  background: var(--page);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 12%);
+}
+dialog::backdrop {
+  background: rgb(37 32 26 / 24%);
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.draft {
+  width: 100%;
+  min-height: 210px;
+  max-height: 45svh;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.draft::placeholder {
+  color: #928d86;
+}
+.draft-status {
+  min-height: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  padding-top: 6px;
+}
+.editor-note {
+  font-size: 12px;
+  margin: 12px 0 24px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.dialog-actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.cancel {
+  background: transparent;
+  color: var(--muted);
+}
+.apply {
+  background: #347653;
+  color: white;
+}
+.apply:disabled {
+  background: #e0e2dc;
+  color: #75776f;
+}
+@media (max-width: 850px) {
+  .rail {
+    width: 48px;
+  }
+  main {
+    margin-left: 48px;
+    padding: 32px 24px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+  }
+  .metrics > div {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .time {
+    margin: 0;
+  }
+  .footnote {
+    grid-row: 4;
+  }
+  .progress {
+    width: min(22vw, 201px);
+  }
+}
+@media (max-width: 480px) {
+  .rail {
+    display: none;
+  }
+  main {
+    margin: 0;
+    padding: 24px 16px;
+  }
+  .progress-group {
+    gap: 8px;
+  }
+  dialog {
+    padding: 20px;
+  }
+  .draft-status {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

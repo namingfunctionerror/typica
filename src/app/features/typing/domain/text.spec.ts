@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './text';
+
+describe('custom exercise text', () => {
+  it('segments visible graphemes without splitting emoji or combining marks', () => {
+    expect(segmentText('А👩🏽‍💻е\u0301🇧🇷')).toEqual(['А', '👩🏽‍💻', 'е\u0301', '🇧🇷']);
+  });
+
+  it('normalizes line endings while preserving tabs, newlines, and repeated spaces', () => {
+    const prepared = prepareCustomText('  Первая\tстрока\r\n\rВторая  \n');
+
+    expect(prepared.text).toBe('  Первая\tстрока\n\nВторая  \n');
+    expect(prepared.characters.join('')).toBe(prepared.text);
+    expect(prepared.wasTruncated).toBe(false);
+    expect(prepared.originalLength).toBe(prepared.characters.length);
+  });
+
+  it.each([1_999, 2_000, 2_001])(
+    'applies the limit to %i graphemes, not UTF-16 units',
+    (length) => {
+      const prepared = prepareCustomText('👩🏽‍💻'.repeat(length));
+      const expectedLength = Math.min(length, MAX_CUSTOM_TEXT_LENGTH);
+
+      expect(prepared.originalLength).toBe(length);
+      expect(prepared.characters).toHaveLength(expectedLength);
+      expect(prepared.text).toBe('👩🏽‍💻'.repeat(expectedLength));
+      expect(prepared.wasTruncated).toBe(length > MAX_CUSTOM_TEXT_LENGTH);
+    },
+  );
+
+  it('preserves whitespace-only input so the UI can report validation without silent trimming', () => {
+    expect(prepareCustomText(' \t\r\n  ').text).toBe(' \t\n  ');
+    expect(prepareCustomText('').characters).toEqual([]);
+  });
+});

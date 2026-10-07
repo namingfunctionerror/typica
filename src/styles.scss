@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light;
+  --page: #fefcfa;
+  --surface: #f7f5f2;
+  --ink: #191919;
+  --muted: #666461;
+  --success: #53aa80;
+  --error: #e2486c;
+  --border: #d9d5cf;
+  --card-shadow: 0 4px 5px rgb(0 0 0 / 8%);
+  font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

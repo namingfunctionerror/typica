@@ -1,0 +1,88 @@
+<aside class="rail" aria-hidden="true"></aside>
+<main>
+  <h1 class="sr-only">Typica — тренировка печати</h1>
+  <section class="workspace" aria-label="Тренировка">
+    <div class="toolbar">
+      <div class="progress-group">
+        <div
+          class="progress"
+          role="progressbar"
+          aria-label="Прогресс упражнения"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="trainer.metrics().totalCharacters"
+          [attr.aria-valuenow]="trainer.metrics().typedCharacters"
+        >
+          <span [style.width.%]="trainer.metrics().progress * 100"></span>
+        </div>
+        <span class="count" data-testid="progress"
+          >{{ trainer.metrics().typedCharacters }} / {{ trainer.metrics().totalCharacters }}</span
+        >
+      </div>
+      <button class="text-button" type="button" (click)="openEditor()">Свой текст</button>
+    </div>
+    <app-typing-text />
+    <div class="metrics" aria-label="Показатели тренировки">
+      <div>
+        <div class="time" aria-label="Прошедшее время" data-testid="time">{{ time() }}</div>
+        <div class="speed">
+          <span data-testid="speed">{{ speed() }}</span> <span>симв/мин</span>
+        </div>
+        <div class="errors">
+          Ошибки: <span data-testid="errors">{{ trainer.metrics().errors }}</span>
+        </div>
+      </div>
+      <button
+        class="restart"
+        type="button"
+        aria-label="Начать заново"
+        title="Начать заново"
+        (click)="restart()"
+      >
+        <img src="icons/restart.svg" width="24" height="24" alt="" />
+      </button>
+    </div>
+    <div class="footnote" aria-live="polite">
+      @if (trainer.session().status === 'finished') {
+        <span class="complete"
+          >Готово. {{ speed() }} симв/мин · {{ time() }} · Ошибки:
+          {{ trainer.metrics().errors }}</span
+        >
+      } @else if (trainer.session().status === 'ready') {
+        <span>Нажмите на текст и начните печатать</span>
+      }
+    </div>
+  </section>
+</main>
+<dialog #editor aria-labelledby="editor-title" aria-describedby="editor-description">
+  <form (submit)="$event.preventDefault(); applyText()">
+    <h2 id="editor-title">Ваш текст</h2>
+    <p id="editor-description">
+      Вставьте то, на чём хотите потренироваться. До {{ limit }} символов.
+    </p>
+    <label class="sr-only" for="custom-text">Текст упражнения</label>
+    <textarea
+      #draftField
+      id="custom-text"
+      class="draft"
+      [value]="draft()"
+      (input)="editDraft($event)"
+      (compositionend)="editDraft($event)"
+      placeholder="Любимый отрывок, заметка или просто несколько строк…"
+      spellcheck="false"
+      aria-describedby="text-limit"
+    ></textarea>
+    <div class="draft-status" id="text-limit" aria-live="polite">
+      <span>{{ length() }} / {{ limit }}</span>
+      @if (truncated()) {
+        <span>Оставлены первые {{ limit }} символов.</span>
+      }
+    </div>
+    <p class="editor-note">
+      Новый текст начнёт тренировку заново. Переносы строк сохранятся; знак ⇥ набирается пробелом.
+    </p>
+    <div class="dialog-actions">
+      <button type="button" class="cancel" (click)="closeEditor()">Отмена</button
+      ><button type="submit" class="apply" [disabled]="!canApply()">Начать тренировку</button>
+    </div>
+  </form>
+</dialog>
