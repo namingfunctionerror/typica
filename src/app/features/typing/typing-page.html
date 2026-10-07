@@ -1,13 +1,20 @@
 <aside class="rail" aria-hidden="true"></aside>
+<div class="preferences">
+  <label class="sr-only" for="ui-language">{{ 'language.label' | translate }}</label>
+  <select id="ui-language" [value]="locale.language()" (change)="changeLanguage($event)">
+    <option value="ru" lang="ru">Русский</option>
+    <option value="en" lang="en">English</option>
+  </select>
+</div>
 <main>
-  <h1 class="sr-only">Typica — тренировка печати</h1>
-  <section class="workspace" aria-label="Тренировка">
+  <h1 class="sr-only">{{ 'app.title' | translate }}</h1>
+  <section class="workspace" [attr.aria-label]="'typing.label' | translate">
     <div class="toolbar">
       <div class="progress-group">
         <div
           class="progress"
           role="progressbar"
-          aria-label="Прогресс упражнения"
+          [attr.aria-label]="'typing.progress' | translate"
           aria-valuemin="0"
           [attr.aria-valuemax]="trainer.metrics().totalCharacters"
           [attr.aria-valuenow]="trainer.metrics().typedCharacters"
@@ -21,28 +28,34 @@
       <div class="text-actions">
         @if (custom()) {
           <button class="text-button" type="button" (click)="useDefaultText()">
-            Обычный режим
+            {{ 'typing.defaultMode' | translate }}
           </button>
         }
-        <button class="text-button" type="button" (click)="openEditor()">Свой текст</button>
+        <button class="text-button" type="button" (click)="openEditor()">
+          {{ 'typing.customText' | translate }}
+        </button>
       </div>
     </div>
     <app-typing-text />
-    <div class="metrics" aria-label="Показатели тренировки">
+    <div class="metrics" [attr.aria-label]="'typing.metrics' | translate">
       <div>
-        <div class="time" aria-label="Прошедшее время" data-testid="time">{{ time() }}</div>
+        <div class="time" [attr.aria-label]="'typing.elapsedTime' | translate" data-testid="time">
+          {{ time() }}
+        </div>
         <div class="speed">
-          <span data-testid="speed">{{ speed() }}</span> <span>симв/мин</span>
+          <span data-testid="speed">{{ speed() }}</span>
+          <span>{{ 'typing.speedUnit' | translate }}</span>
         </div>
         <div class="errors">
-          Ошибки: <span data-testid="errors">{{ trainer.metrics().errors }}</span>
+          {{ 'typing.errors' | translate }}
+          <span data-testid="errors">{{ trainer.metrics().errors }}</span>
         </div>
       </div>
       <button
         class="restart"
         type="button"
-        aria-label="Начать заново"
-        title="Начать заново"
+        [attr.aria-label]="'typing.restart' | translate"
+        [title]="'typing.restart' | translate"
         (click)="restart()"
       >
         <img src="icons/restart.svg" width="24" height="24" alt="" />
@@ -50,23 +63,23 @@
     </div>
     <div class="footnote" aria-live="polite">
       @if (trainer.session().status === 'finished') {
-        <span class="complete"
-          >Готово. {{ speed() }} симв/мин · {{ time() }} · Ошибки:
-          {{ trainer.metrics().errors }}</span
-        >
+        <span class="complete">{{
+          'typing.complete'
+            | translate: { speed: speed(), time: time(), errors: trainer.metrics().errors }
+        }}</span>
       } @else if (trainer.session().status === 'ready') {
-        <span>Нажмите на текст и начните печатать</span>
+        <span>{{ 'typing.ready' | translate }}</span>
       }
     </div>
   </section>
 </main>
 <dialog #editor aria-labelledby="editor-title" aria-describedby="editor-description">
   <form (submit)="$event.preventDefault(); applyText()">
-    <h2 id="editor-title">Ваш текст</h2>
+    <h2 id="editor-title">{{ 'editor.title' | translate }}</h2>
     <p id="editor-description">
-      Вставьте то, на чём хотите потренироваться. До {{ limit }} символов.
+      {{ 'editor.description' | translate: { limit: limit } }}
     </p>
-    <label class="sr-only" for="custom-text">Текст упражнения</label>
+    <label class="sr-only" for="custom-text">{{ 'editor.label' | translate }}</label>
     <textarea
       #draftField
       id="custom-text"
@@ -74,22 +87,25 @@
       [value]="draft()"
       (input)="editDraft($event)"
       (compositionend)="editDraft($event)"
-      placeholder="Любимый отрывок, заметка или просто несколько строк…"
+      [placeholder]="'editor.placeholder' | translate"
       spellcheck="false"
       aria-describedby="text-limit"
     ></textarea>
     <div class="draft-status" id="text-limit" aria-live="polite">
       <span>{{ length() }} / {{ limit }}</span>
       @if (truncated()) {
-        <span>Оставлены первые {{ limit }} символов.</span>
+        <span>{{ 'editor.truncated' | translate: { limit: limit } }}</span>
       }
     </div>
     <p class="editor-note">
-      Новый текст начнёт тренировку заново. Переносы строк сохранятся; знак ⇥ набирается пробелом.
+      {{ 'editor.note' | translate }}
     </p>
     <div class="dialog-actions">
-      <button type="button" class="cancel" (click)="closeEditor()">Отмена</button
-      ><button type="submit" class="apply" [disabled]="!canApply()">Начать тренировку</button>
+      <button type="button" class="cancel" (click)="closeEditor()">
+        {{ 'editor.cancel' | translate }}</button
+      ><button type="submit" class="apply" [disabled]="!canApply()">
+        {{ 'editor.apply' | translate }}
+      </button>
     </div>
   </form>
 </dialog>

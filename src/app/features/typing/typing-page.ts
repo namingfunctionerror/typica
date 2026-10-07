@@ -3,16 +3,19 @@ import { TypingSessionService } from './typing-session.service';
 import { TypingText } from './typing-text/typing-text';
 import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './domain/text';
 import { TextSourceService } from './data/text-source.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService } from '../../i18n/language.service';
 
 @Component({
   selector: 'app-typing-page',
-  imports: [TypingText],
+  imports: [TypingText, TranslatePipe],
   providers: [TypingSessionService],
   templateUrl: './typing-page.html',
   styleUrl: './typing-page.scss',
 })
 export class TypingPage {
   protected readonly trainer = inject(TypingSessionService);
+  protected readonly locale = inject(LanguageService);
   private readonly source = inject(TextSourceService);
   protected readonly limit = MAX_CUSTOM_TEXT_LENGTH;
   protected readonly draft = signal('');
@@ -28,6 +31,10 @@ export class TypingPage {
   private readonly typingText = viewChild.required(TypingText);
   private readonly editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   private readonly draftField = viewChild.required<ElementRef<HTMLTextAreaElement>>('draftField');
+
+  protected changeLanguage(event: Event): void {
+    this.locale.setLanguage((event.target as HTMLSelectElement).value);
+  }
 
   protected openEditor(): void {
     this.draft.set(this.custom() ? this.trainer.session().text : '');

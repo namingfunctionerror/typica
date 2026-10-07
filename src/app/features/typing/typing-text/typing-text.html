@@ -13,7 +13,7 @@
   <textarea
     #field
     class="capture"
-    aria-label="Поле набора"
+    [attr.aria-label]="'typing.input' | translate"
     aria-describedby="typing-instructions"
     autocomplete="off"
     autocapitalize="off"
@@ -30,8 +30,7 @@
     (drop)="$event.preventDefault()"
   ></textarea>
   <p class="sr-only" id="typing-instructions">
-    Набирайте текст упражнения. Backspace исправляет последний символ. Enter вводит перенос строки,
-    пробел — знак табуляции. Tab переводит фокус к следующему элементу.
+    {{ 'typing.instructions' | translate }}
   </p>
-  <p class="sr-only">Текст упражнения: {{ session().text }}</p>
+  <p class="sr-only">{{ 'typing.exerciseText' | translate: { text: session().text } }}</p>
 </div>

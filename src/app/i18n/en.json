@@ -1,0 +1,33 @@
+{
+  "app": {
+    "title": "Typica — typing practice",
+    "description": "Calm typing practice with your own text."
+  },
+  "language": { "label": "Interface language" },
+  "typing": {
+    "label": "Typing practice",
+    "progress": "Exercise progress",
+    "customText": "Custom text",
+    "defaultMode": "Default mode",
+    "metrics": "Practice statistics",
+    "elapsedTime": "Elapsed time",
+    "speedUnit": "chars/min",
+    "errors": "Errors:",
+    "restart": "Restart",
+    "complete": "Complete. {{speed}} chars/min · {{time}} · Errors: {{errors}}",
+    "ready": "Click the text and start typing",
+    "input": "Typing input",
+    "instructions": "Type the exercise text. Backspace corrects the last character. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element.",
+    "exerciseText": "Exercise text: {{text}}"
+  },
+  "editor": {
+    "title": "Your text",
+    "description": "Paste something you would like to practise. Up to {{limit}} characters.",
+    "label": "Practice text",
+    "placeholder": "A favourite passage, a note, or just a few lines…",
+    "truncated": "Only the first {{limit}} characters were kept.",
+    "note": "New text starts a fresh session. Line breaks are preserved; press Space to type ⇥.",
+    "cancel": "Cancel",
+    "apply": "Start practice"
+  }
+}

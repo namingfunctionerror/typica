@@ -1,9 +1,11 @@
 import { afterRenderEffect, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { TypingSessionService } from '../typing-session.service';
 import { charactersMatch } from '../domain/text';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-typing-text',
+  imports: [TranslatePipe],
   templateUrl: './typing-text.html',
   styleUrl: './typing-text.scss',
 })

@@ -9,12 +9,26 @@
   background: #fff;
   box-shadow: 0 4px 9.3px 5px rgb(0 0 0 / 8%);
 }
+.preferences {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+.preferences select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
 main {
   margin-left: 89px;
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: 48px 32px;
+  padding: 72px 32px 48px;
 }
 .workspace {
   width: min(100%, 707px);
@@ -215,7 +229,7 @@ p {
   }
   main {
     margin-left: 48px;
-    padding: 32px 24px;
+    padding: 72px 24px 32px;
   }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -248,7 +262,7 @@ p {
   }
   main {
     margin: 0;
-    padding: 24px 16px;
+    padding: 72px 16px 24px;
   }
   .progress-group {
     gap: 8px;
