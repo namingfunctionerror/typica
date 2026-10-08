@@ -92,6 +92,9 @@ test('starts on input, counts corrected errors, freezes the result and restarts'
   await expect(page.getByTestId('time')).toHaveText(finalTime);
   await expect(page.getByTestId('speed')).toHaveText(finalSpeed);
   await page.getByRole('button', { name: 'Начать заново', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Сбросить тренировку?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await expect(field).toBeFocused();
   await expect(field).toHaveValue('');
   await expect(page.getByTestId('progress')).toHaveText('0 / 3');

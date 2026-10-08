@@ -48,7 +48,7 @@ test('starts without a click even with a tooltip open and enables Escape pause/r
   await expect(pause(page)).toHaveAttribute('aria-label', 'Pause');
 });
 
-test('rotates halfway while held, darkens the press and restarts only on release', async ({
+test('rotates halfway while held, darkens the press and requests a reset only on release', async ({
   page,
 }) => {
   await useText(page);
@@ -75,6 +75,10 @@ test('rotates halfway while held, darkens the press and restarts only on release
   await expect(field(page)).toHaveValue('a');
   await expect(pause(page)).toBeEnabled();
   await page.mouse.up();
+  const confirmation = page.getByRole('dialog', { name: 'Reset this session?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator('.capture')).toHaveValue('a');
+  await confirmation.getByRole('button', { name: 'Reset and continue', exact: true }).click();
   await expect(button).not.toHaveClass(/is-pressed/);
   await expect(icon).toHaveCSS('rotate', '-360deg');
   await expect(field(page)).toHaveValue('');
@@ -102,6 +106,10 @@ test('cancels a dragged-away restart and supports a complete keyboard press/rele
   await expect(icon).toHaveCSS('rotate', '-180deg');
   await expect(field(page)).toHaveValue('ab');
   await page.keyboard.up('Space');
+  const confirmation = page.getByRole('dialog', { name: 'Reset this session?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator('.capture')).toHaveValue('ab');
+  await confirmation.getByRole('button', { name: 'Reset and continue', exact: true }).click();
   await expect(icon).toHaveCSS('rotate', '-360deg');
   await expect(field(page)).toHaveValue('');
 });

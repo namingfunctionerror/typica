@@ -207,6 +207,9 @@ test('smoothly scrolls long text and cancels stale movement on correction and re
   await page.keyboard.insertText(lines.slice(22, 44).join(''));
   await page.clock.runFor(32);
   await page.getByRole('button', { name: 'Начать заново', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Сбросить тренировку?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await page.clock.runFor(250);
   await expect(field(page)).toHaveValue('');
   expect(await exercise.evaluate((element) => element.scrollTop)).toBe(0);
@@ -234,6 +237,9 @@ test('moves directly to the cursor with reduced motion and disables decorative a
       .evaluate((element) => element.getAnimations({ subtree: true }).length),
   ).toBe(0);
   await page.getByRole('button', { name: 'Начать заново', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Сбросить тренировку?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await page.clock.runFor(16);
   expect(
     await page.locator('.restart img').evaluate((element) => element.getAnimations().length),

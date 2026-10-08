@@ -7,6 +7,7 @@ import { speedInUnit } from './domain/typing-metrics';
 import { ResultsDialog } from './results-dialog/results-dialog';
 import { SettingsPanel } from './settings-panel/settings-panel';
 import { CustomTextDialog } from './custom-text-dialog/custom-text-dialog';
+import { ResetConfirmDialog } from './reset-confirm-dialog/reset-confirm-dialog';
 import { Brand } from '../../shared/brand/brand';
 import { AnimatedTime } from '../../shared/animated-time/animated-time';
 import { Tooltip } from '../../shared/tooltip/tooltip';
@@ -20,6 +21,7 @@ import { RestartMotion } from '../../shared/restart-motion/restart-motion';
     ResultsDialog,
     SettingsPanel,
     CustomTextDialog,
+    ResetConfirmDialog,
     Brand,
     AnimatedTime,
     Tooltip,
@@ -60,6 +62,9 @@ export class TypingPage {
   private readonly results = viewChild.required(ResultsDialog);
   private readonly settings = viewChild.required(SettingsPanel);
   private readonly editor = viewChild.required(CustomTextDialog);
+  private readonly resetConfirmation = viewChild.required(ResetConfirmDialog);
+  private pendingReset: (() => void) | null = null;
+  private returnToResults = false;
 
   constructor() {
     afterRenderEffect(() => {
@@ -75,16 +80,17 @@ export class TypingPage {
     this.results().open();
   }
   protected focusTyping(): void {
+    if (this.document.querySelector('dialog[open]')) return;
     this.typingText().focus();
   }
 
   protected nextText(): void {
-    this.trainer.nextText();
-    this.typingText().focus();
+    this.requestReset(() => this.trainer.nextText());
   }
 
   protected changeLanguage(): void {
-    this.trainer.changeLanguage(this.locale.language() === 'ru' ? 'en' : 'ru');
+    const language = this.locale.language() === 'ru' ? 'en' : 'ru';
+    this.requestReset(() => this.trainer.changeLanguage(language));
   }
 
   protected openEditor(): void {
@@ -93,8 +99,36 @@ export class TypingPage {
   }
 
   protected restart(): void {
-    this.trainer.restart();
-    this.typingText().focus();
+    this.requestReset(() => this.trainer.restart());
+  }
+
+  private requestReset(action: () => void): void {
+    if (this.pendingReset) return;
+    if (this.trainer.session().input.length === 0) {
+      action();
+      this.focusTyping();
+      return;
+    }
+    this.pendingReset = action;
+    this.returnToResults = this.trainer.session().status === 'finished';
+    this.trainer.pause();
+    this.resetConfirmation().open();
+  }
+
+  protected resolveReset(confirmed: boolean): void {
+    const action = this.pendingReset;
+    const returnToResults = this.returnToResults;
+    this.pendingReset = null;
+    this.returnToResults = false;
+    if (!action) return;
+    if (confirmed) {
+      action();
+      this.focusTyping();
+    } else if (returnToResults && this.trainer.session().status === 'finished') {
+      this.results().open();
+    } else {
+      this.focusTyping();
+    }
   }
 
   protected togglePause(): void {

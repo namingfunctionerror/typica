@@ -92,6 +92,9 @@ test('freezes a result, reopens it, repeats the exercise and moves to another te
   await expect(page.getByTestId('result-errors')).toHaveText('1');
 
   await page.getByRole('button', { name: 'Повторить текст', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Сбросить тренировку?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await expect(results(page)).not.toBeVisible();
   await expect(typingField(page)).toBeFocused();
   await expect(typingField(page)).toHaveValue('');
@@ -101,6 +104,8 @@ test('freezes a result, reopens it, repeats the exercise and moves to another te
   await page.keyboard.insertText('кот');
   await expect(results(page)).toBeVisible();
   await page.getByRole('button', { name: 'Следующий текст', exact: true }).click();
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await expect(results(page)).not.toBeVisible();
   await expect(page.locator('.exercise')).not.toHaveText('кот');
   expect(await selectedPassage(page)).toMatch(/^ru-\d{3}$/);
@@ -199,6 +204,9 @@ test('offers all texts in the interface language and avoids a repeated random pa
   const russianText = await page.locator('.exercise').innerText();
   await page.keyboard.insertText(russianText[0]);
   await page.locator('.language-button').click();
+  const confirmation = page.getByRole('dialog', { name: 'Сбросить тренировку?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#text-language')).toHaveCount(0);
   await expect(page.locator('.exercise')).not.toHaveText(russianText);

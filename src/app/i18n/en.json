@@ -77,6 +77,12 @@
     "next": "Next text",
     "view": "Complete. View results"
   },
+  "resetConfirm": {
+    "title": "Reset this session?",
+    "description": "This action will clear your typed text, progress, time, and errors. Continue with a fresh session?",
+    "cancel": "Cancel",
+    "confirm": "Reset and continue"
+  },
   "settings": {
     "title": "Settings",
     "description": "Make practice feel right for you.",

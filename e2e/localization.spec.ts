@@ -53,6 +53,10 @@ test('starts a fresh localized catalog exercise when language changes from a cus
   await expect(page.getByTestId('errors')).toHaveText('1');
 
   await page.locator('.language-button').click();
+  const confirmation = page.getByRole('dialog', { name: 'Reset this session?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await confirmation.getByRole('button', { name: 'Reset and continue', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Поле набора', exact: true })).toHaveValue('');
   await expect(page.locator('.exercise')).not.toHaveText('cat');
   await expect(page.locator('.exercise')).not.toHaveText(englishText);

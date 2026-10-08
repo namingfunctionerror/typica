@@ -152,6 +152,9 @@ test('calculates percentages from the full exercise and retains grouped mistakes
   await expect(page.getByRole('dialog', { name: 'Complete. Nicely done!' })).toBeVisible();
   await expect(page.getByTestId('result-errors')).toHaveText('16.7%');
   await page.getByRole('button', { name: 'Repeat text', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Reset this session?', exact: true });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Reset and continue', exact: true }).click();
   await expect(page.getByTestId('errors')).toHaveText('0.0%');
   await openSettings(page);
   await settings(page).locator('#merge-errors').uncheck();
