@@ -130,8 +130,7 @@
 }
 
 .block-caret .current {
-  color: var(--page);
-  background: var(--ink);
+  background: var(--border);
   border-radius: 0.15em;
 }
 .block-caret .current::after {
@@ -139,4 +138,18 @@
 }
 .block-caret .trailing-cursor {
   width: 1ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-caret:focus-within:not(.paused) .current {
+    animation: block-cursor-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes block-cursor-pulse {
+  0%,
+  100% {
+    background-color: var(--border);
+  }
+  50% {
+    background-color: transparent;
+  }
 }

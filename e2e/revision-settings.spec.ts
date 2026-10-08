@@ -58,7 +58,7 @@ test('uses English by default with a dark language badge and a catalog inside Te
   await expect(editor(page).getByRole('option', { includeHidden: true })).toHaveCount(50);
 });
 
-test('previews a static rounded block, applies it and remembers the selected style', async ({
+test('previews a gray pulsing block without changing letter color and remembers the selected style', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -75,7 +75,9 @@ test('previews a static rounded block, applies it and remembers the selected sty
       (element) => getComputedStyle(element, '::after').animationName,
     ),
   ).toMatch(/caret-pulse$/);
-  await expect(blockPreview).toHaveCSS('animation-name', 'none');
+  await expect(blockPreview).toHaveCSS('animation-name', /block-pulse$/);
+  await expect(blockPreview).toHaveCSS('color', 'rgb(102, 100, 97)');
+  await expect(blockPreview).toHaveCSS('opacity', '1');
   const previewShape = await blockPreview.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
@@ -89,19 +91,41 @@ test('previews a static rounded block, applies it and remembers the selected sty
   await block.check();
   await closeSettings(page);
   await expect(page.locator('.card')).toHaveClass(/block-caret/);
-  await expect(page.locator('.current')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.current')).toHaveCSS('animation-name', /block-cursor-pulse$/);
   await expect(page.locator('.current')).toHaveCSS('box-shadow', 'none');
   expect(
     await page
       .locator('.current')
       .evaluate((element) => parseFloat(getComputedStyle(element).borderRadius)),
   ).toBeGreaterThan(1);
-  await expect(page.locator('.current')).toHaveCSS('color', 'rgb(254, 252, 250)');
-  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+  await expect(page.locator('.current')).toHaveCSS('color', 'rgb(102, 100, 97)');
+  await expect(page.locator('.current')).toHaveCSS('opacity', '1');
+  const pulseFrames = await page
+    .locator('.current')
+    .evaluate((element) => (element.getAnimations()[0].effect as KeyframeEffect).getKeyframes());
+  expect(pulseFrames.map((frame) => frame['backgroundColor'])).toEqual([
+    'rgb(217, 213, 207)',
+    'rgba(0, 0, 0, 0)',
+    'rgb(217, 213, 207)',
+  ]);
+  await page.locator('.text-settings-button').focus();
+  await expect(page.locator('.current')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(217, 213, 207)');
+  await field(page).focus();
+  await expect(page.locator('.current')).toHaveCSS('animation-name', /block-cursor-pulse$/);
+  const first = await page.locator('.exercise > span').first().innerText();
+  await page.keyboard.insertText(first);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.card')).toHaveClass(/paused/);
+  await expect(page.locator('.current')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(217, 213, 207)');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.current')).toHaveCSS('animation-name', /block-cursor-pulse$/);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.current')).toHaveCSS('color', 'rgb(254, 252, 250)');
-  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+  await expect(page.locator('.current')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.current')).toHaveCSS('color', 'rgb(102, 100, 97)');
+  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(217, 213, 207)');
   expect(
     await page
       .locator('.current')
@@ -112,6 +136,8 @@ test('previews a static rounded block, applies it and remembers the selected sty
   await openSettings(page);
   await expect(block).toBeChecked();
   await expect(blockPreview).toHaveCSS('animation-name', 'none');
+  await expect(blockPreview).toHaveCSS('background-color', 'rgb(217, 213, 207)');
+  await expect(blockPreview).toHaveCSS('color', 'rgb(102, 100, 97)');
   expect(
     await underlinePreview.evaluate(
       (element) => getComputedStyle(element, '::after').animationName,
