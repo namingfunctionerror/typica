@@ -3,26 +3,13 @@
   font-size: 21px;
   font-weight: 600;
   letter-spacing: -1px;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
 }
 span {
   display: inline-block;
 }
 .dot {
   color: var(--success);
-}
-@media (prefers-reduced-motion: no-preference) {
-  span {
-    animation: brand-wave 30s ease-in-out infinite;
-    animation-delay: calc(30s + var(--letter-index) * 65ms);
-  }
-}
-@keyframes brand-wave {
-  0%,
-  .9%,
-  100% {
-    transform: translateY(0);
-  }
-  .45% {
-    transform: translateY(-3px);
-  }
 }

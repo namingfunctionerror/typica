@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Tooltip } from '../tooltip/tooltip';
 
 export interface SelectOption {
   value: string;
@@ -20,6 +21,7 @@ export interface SelectOption {
 
 @Component({
   selector: 'app-select',
+  imports: [Tooltip],
   templateUrl: './select.html',
   styleUrl: './select.scss',
   host: {

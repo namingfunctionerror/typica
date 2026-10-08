@@ -9,7 +9,7 @@
   [attr.aria-expanded]="isOpen()"
   [attr.aria-controls]="inputId() + '-options'"
   [attr.aria-activedescendant]="isOpen() ? inputId() + '-option-' + activeIndex() : null"
-  [title]="hint()"
+  [appTooltip]="hint()"
   [value]="value()"
   [disabled]="disabled()"
   (click)="toggle()"
