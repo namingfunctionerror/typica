@@ -1,24 +1,16 @@
-import {
-  afterRenderEffect,
-  Component,
-  computed,
-  DOCUMENT,
-  ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { afterRenderEffect, Component, computed, DOCUMENT, inject, viewChild } from '@angular/core';
 import { TypingSessionStore } from './typing-session.store';
 import { TypingText } from './typing-text/typing-text';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppSettingsStore } from '../../state/app-settings.store';
-import { TextSourceService } from './data/text-source.service';
 import { speedInUnit } from './domain/typing-metrics';
 import { ResultsDialog } from './results-dialog/results-dialog';
 import { SettingsPanel } from './settings-panel/settings-panel';
 import { CustomTextDialog } from './custom-text-dialog/custom-text-dialog';
-import { Select, type SelectOption } from '../../shared/select/select';
 import { Brand } from '../../shared/brand/brand';
 import { AnimatedTime } from '../../shared/animated-time/animated-time';
+import { Tooltip } from '../../shared/tooltip/tooltip';
+import { RestartMotion } from '../../shared/restart-motion/restart-motion';
 
 @Component({
   selector: 'app-typing-page',
@@ -28,9 +20,10 @@ import { AnimatedTime } from '../../shared/animated-time/animated-time';
     ResultsDialog,
     SettingsPanel,
     CustomTextDialog,
-    Select,
     Brand,
     AnimatedTime,
+    Tooltip,
+    RestartMotion,
   ],
   providers: [TypingSessionStore],
   templateUrl: './typing-page.html',
@@ -40,30 +33,7 @@ import { AnimatedTime } from '../../shared/animated-time/animated-time';
 export class TypingPage {
   protected readonly trainer = inject(TypingSessionStore);
   protected readonly locale = inject(AppSettingsStore);
-  private readonly source = inject(TextSourceService);
   private readonly document = inject(DOCUMENT);
-  protected readonly languages: SelectOption[] = [
-    { value: 'ru', label: 'Русский', lang: 'ru' },
-    { value: 'en', label: 'English', lang: 'en' },
-  ];
-  protected readonly pauseShortcut = /Mac|iPhone|iPad/.test(
-    this.document.defaultView?.navigator.platform ?? '',
-  )
-    ? '⌘ Space'
-    : 'Ctrl + Space';
-  protected readonly texts = computed(() => this.source.getTexts(this.locale.textLanguage()));
-  protected readonly textOptions = computed<SelectOption[]>(() => [
-    ...(this.trainer.custom()
-      ? [
-          {
-            value: '',
-            label: this.locale.language() === 'ru' ? 'Свой текст' : 'Custom text',
-            disabled: true,
-          },
-        ]
-      : []),
-    ...this.texts().map((text) => ({ value: text.id, label: text.title, lang: text.language })),
-  ]);
   protected readonly passageSource = computed(() => {
     const source = this.trainer.passage()?.source;
     return source?.kind === 'literature' ? source : null;
@@ -75,6 +45,11 @@ export class TypingPage {
   protected readonly speed = computed(() =>
     Math.round(speedInUnit(this.trainer.displayedSpeed(), this.locale.speedUnit())),
   );
+  protected readonly errorValue = computed(() =>
+    this.locale.errorDisplay() === 'percentage'
+      ? `${this.trainer.metrics().errorPercentage.toFixed(1)}%`
+      : String(this.trainer.metrics().errors),
+  );
   protected readonly progress = computed(() => {
     const metrics = this.trainer.metrics();
     return this.locale.progressUnit() === 'words'
@@ -85,7 +60,6 @@ export class TypingPage {
   private readonly results = viewChild.required(ResultsDialog);
   private readonly settings = viewChild.required(SettingsPanel);
   private readonly editor = viewChild.required(CustomTextDialog);
-  private readonly restartIcon = viewChild.required<ElementRef<HTMLImageElement>>('restartIcon');
 
   constructor() {
     afterRenderEffect(() => {
@@ -103,23 +77,13 @@ export class TypingPage {
     this.typingText().focus();
   }
 
-  protected changeTextLanguage(value: string): void {
-    this.trainer.changeTextLanguage(value);
-    this.typingText().focus();
-  }
-
-  protected selectText(value: string): void {
-    this.trainer.selectText(value);
-    this.typingText().focus();
-  }
-
   protected nextText(): void {
     this.trainer.nextText();
     this.typingText().focus();
   }
 
   protected changeLanguage(): void {
-    this.locale.setLanguage(this.locale.language() === 'ru' ? 'en' : 'ru');
+    this.trainer.changeLanguage(this.locale.language() === 'ru' ? 'en' : 'ru');
   }
 
   protected openEditor(): void {
@@ -129,14 +93,6 @@ export class TypingPage {
   protected restart(): void {
     this.trainer.restart();
     this.typingText().focus();
-    const icon = this.restartIcon().nativeElement;
-    icon.getAnimations().forEach((animation) => animation.cancel());
-    if (!this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      icon.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], {
-        duration: 380,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      });
-    }
   }
 
   protected togglePause(): void {
@@ -146,26 +102,18 @@ export class TypingPage {
 
   protected handleShortcut(event: KeyboardEvent): void {
     if (
-      event.code !== 'Space' ||
-      !(event.metaKey || event.ctrlKey) ||
+      event.defaultPrevented ||
+      event.key !== 'Escape' ||
+      event.isComposing ||
+      event.metaKey ||
+      event.ctrlKey ||
       event.altKey ||
-      event.shiftKey ||
-      event.isComposing
+      event.shiftKey
     )
       return;
-    const target = event.target as HTMLElement | null;
-    if (
-      this.document.querySelector('dialog[open]') ||
-      target?.closest('app-select') ||
-      (target?.matches('input, textarea, [contenteditable="true"]') && !target.matches('.capture'))
-    )
-      return;
+    if (this.document.querySelector('dialog[open], [popover]:popover-open')) return;
+    if (!this.trainer.canTogglePause()) return;
     event.preventDefault();
     if (!event.repeat) this.togglePause();
-  }
-
-  protected useDefaultText(): void {
-    this.trainer.useDefaultText();
-    this.typingText().focus();
   }
 }

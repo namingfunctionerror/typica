@@ -5,19 +5,30 @@ const results = (page: Page) => page.locator('app-results-dialog dialog');
 const settings = (page: Page) => page.locator('app-settings-panel dialog');
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Свой текст', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Текст упражнения', exact: true }).fill(text);
+  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await expect(typingField(page)).toBeFocused();
 }
 
-async function selectOption(page: Page, id: string, value: string): Promise<void> {
-  const control = page.locator(`#${id}`);
-  await control.click();
-  const options = page.locator(`#${id}-options [role="option"]`);
-  // Catalog IDs are stable even when their visible titles are localized.
-  const index = value === 'ru' ? 0 : value === 'en' ? 1 : Number(value.split('-')[1]) - 1;
-  await options.nth(index).click();
+async function selectPassage(page: Page, id: string): Promise<void> {
+  await page.locator('.text-settings-button').click();
+  await page.locator('#practice-text').click();
+  const options = page.locator('#practice-text-options [role="option"]');
+  await options.nth(Number(id.split('-')[1]) - 1).click();
+  await page.locator('app-custom-text-dialog .apply').click();
+}
+
+async function selectedPassage(
+  page: Page,
+  expected: string | RegExp = /^[a-z]{2}-\d{3}$/,
+): Promise<string> {
+  await page.locator('.text-settings-button').click();
+  await expect(page.locator('#practice-text')).toBeVisible();
+  await expect(page.locator('#practice-text')).toHaveAttribute('value', expected);
+  const id = await page.locator('#practice-text').getAttribute('value');
+  await page.keyboard.press('Escape');
+  return id!;
 }
 
 async function openSettings(page: Page): Promise<void> {
@@ -42,6 +53,9 @@ async function expectWithinViewport(dialog: Locator, page: Page): Promise<void> 
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('typica.language')) localStorage.setItem('typica.language', 'ru');
+  });
   await page.goto('/');
 });
 
@@ -89,7 +103,7 @@ test('freezes a result, reopens it, repeats the exercise and moves to another te
   await page.getByRole('button', { name: 'Следующий текст', exact: true }).click();
   await expect(results(page)).not.toBeVisible();
   await expect(page.locator('.exercise')).not.toHaveText('кот');
-  await expect(page.locator('#practice-text')).toHaveAttribute('value', /^ru-\d{3}$/);
+  expect(await selectedPassage(page)).toMatch(/^ru-\d{3}$/);
   await expect(typingField(page)).toBeFocused();
   await expect(typingField(page)).toHaveValue('');
   await expect(page.getByTestId('progress')).toHaveText(/^0 \/ /);
@@ -174,39 +188,38 @@ test('persists font, units and hidden metrics while keeping complete results ava
   await expect(page.getByTestId('errors')).toHaveText('0');
 });
 
-test('offers all texts, preserves independent languages and avoids a repeated random passage', async ({
+test('offers all texts in the interface language and avoids a repeated random passage', async ({
   page,
 }) => {
-  const catalog = page.locator('#practice-text');
+  await page.locator('.text-settings-button').click();
   await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
-  await selectOption(page, 'practice-text', 'ru-050');
+  await page.keyboard.press('Escape');
+  await selectPassage(page, 'ru-050');
   await expect(page.locator('.source')).toHaveAttribute('href', /^https:\/\/ru\.wikisource\.org\//);
   const russianText = await page.locator('.exercise').innerText();
   await page.keyboard.insertText(russianText[0]);
   await page.locator('.language-button').click();
-  await expect(page.locator('#text-language')).toHaveAttribute('value', 'ru');
-  await expect(catalog).toHaveAttribute('value', 'ru-050');
-  await expect(page.locator('.exercise')).toHaveText(russianText);
-  await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveValue(
-    russianText[0],
-  );
-  await selectOption(page, 'text-language', 'en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
-  await expect(catalog).toHaveAttribute('value', 'en-001');
+  await expect(page.locator('#text-language')).toHaveCount(0);
+  await expect(page.locator('.exercise')).not.toHaveText(russianText);
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveValue('');
+  expect(await selectedPassage(page, 'en-001')).toBe('en-001');
+  await page.locator('.text-settings-button').click();
+  await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
+  await page.keyboard.press('Escape');
   await expect(page.locator('.yo-button')).not.toBeVisible();
-  await selectOption(page, 'practice-text', 'en-050');
+  await selectPassage(page, 'en-050');
   await expect(page.locator('.source')).toHaveAttribute('href', /^https:\/\/www\.gutenberg\.org\//);
   for (let index = 0; index < 4; index += 1) {
-    const previousId = await catalog.getAttribute('value');
-    await page.locator('.text-actions button').first().click();
-    await expect(catalog).not.toHaveAttribute('value', previousId!);
-    await expect(catalog).toHaveAttribute('value', /^en-\d{3}$/);
+    const previousText = await page.locator('.exercise').innerText();
+    await page.getByRole('button', { name: 'Random text', exact: true }).click();
+    await expect(page.locator('.exercise')).not.toHaveText(previousText);
+    expect(await selectedPassage(page)).toMatch(/^en-\d{3}$/);
   }
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#text-language')).toHaveAttribute('value', 'en');
+  expect(await selectedPassage(page, 'en-001')).toBe('en-001');
+  await page.locator('.text-settings-button').click();
   await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
 });
 
@@ -220,9 +233,14 @@ test('accepts е for ё without changing the exercise, but rejects ё for е', a
   await page.keyboard.press('Escape');
   await useText(page, 'елка');
   await page.keyboard.insertText('ё');
+  await expect(page.getByTestId('errors')).toHaveText('0');
+  await expect(typingField(page)).toHaveValue('');
+  // Start with a valid character, then verify the same asymmetric rule inside a session.
+  await useText(page, 'аелка');
+  await page.keyboard.insertText('аё');
   await expect(page.getByTestId('errors')).toHaveText('1');
   await page.keyboard.insertText('лка');
-  await expect(typingField(page)).toHaveValue('ё');
+  await expect(typingField(page)).toHaveValue('аё');
   await expect(page.getByTestId('errors')).toHaveText('1');
   await page.keyboard.press('Backspace');
   await page.keyboard.insertText('елка');

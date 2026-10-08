@@ -5,7 +5,7 @@
       type="button"
       aria-disabled="true"
       [attr.aria-label]="'navigation.appearance' | translate"
-      [title]="'navigation.appearance' | translate"
+      [appTooltip]="'navigation.appearance' | translate"
     >
       <img src="icons/shirt.svg" width="26" height="26" alt="" />
     </button>
@@ -17,12 +17,13 @@
         (locale.language() === 'ru' ? 'language.switchToEnglish' : 'language.switchToRussian')
           | translate
       "
-      [title]="
+      [appTooltip]="
         (locale.language() === 'ru' ? 'language.switchToEnglish' : 'language.switchToRussian')
           | translate
       "
     >
       <img src="icons/globe.svg" width="26" height="26" alt="" />
+      <span class="language-badge" aria-hidden="true">{{ locale.language() }}</span>
     </button>
     <button
       class="rail-button settings-button"
@@ -30,7 +31,7 @@
       (click)="openSettings()"
       aria-haspopup="dialog"
       [attr.aria-label]="'settings.title' | translate"
-      [title]="'settings.title' | translate"
+      [appTooltip]="'settings.title' | translate"
     >
       <img src="icons/settings.svg" width="28" height="28" alt="" />
     </button>
@@ -40,32 +41,6 @@
 <main>
   <h1 class="sr-only">{{ 'app.title' | translate }}</h1>
   <section class="workspace" [attr.aria-label]="'typing.label' | translate">
-    <div class="exercise-controls">
-      <div class="text-selection">
-        <label for="text-language">{{ 'catalog.language' | translate }}</label>
-        <app-select
-          inputId="text-language"
-          [label]="'catalog.language' | translate"
-          [value]="locale.textLanguage()"
-          [options]="languages"
-          (valueChange)="changeTextLanguage($event)"
-          [hint]="'catalog.changeNotice' | translate"
-        />
-      </div>
-      <div class="text-selection passage-selection">
-        <label for="practice-text"
-          >{{ 'catalog.text' | translate }} <span>· {{ texts().length }}</span></label
-        >
-        <app-select
-          inputId="practice-text"
-          [label]="'catalog.text' | translate"
-          [value]="trainer.passage()?.id ?? ''"
-          [options]="textOptions()"
-          (valueChange)="selectText($event)"
-          [hint]="'catalog.changeNotice' | translate"
-        />
-      </div>
-    </div>
     <div class="toolbar">
       @if (locale.showProgress()) {
         <div class="progress-group">
@@ -91,13 +66,14 @@
         <button class="text-button" type="button" (click)="nextText()">
           {{ 'catalog.random' | translate }}
         </button>
-        @if (trainer.custom()) {
-          <button class="text-button" type="button" (click)="useDefaultText()">
-            {{ 'typing.defaultMode' | translate }}
-          </button>
-        }
-        <button class="text-button" type="button" (click)="openEditor()">
-          {{ 'typing.customText' | translate }}
+        <button
+          class="text-button text-settings-button"
+          type="button"
+          (click)="openEditor()"
+          aria-haspopup="dialog"
+        >
+          <img src="icons/settings.svg" width="14" height="14" alt="" />
+          {{ 'typing.textSettings' | translate }}
         </button>
       </div>
     </div>
@@ -121,29 +97,30 @@
         @if (locale.showErrors()) {
           <div class="errors">
             {{ 'typing.errors' | translate }}
-            <span data-testid="errors">{{ trainer.metrics().errors }}</span>
+            <span data-testid="errors">{{ errorValue() }}</span>
           </div>
         }
       </div>
       <div class="session-actions">
         <button
           class="session-button restart"
+          appRestartMotion
           type="button"
           [attr.aria-label]="'typing.restart' | translate"
-          [title]="'typing.restart' | translate"
+          [appTooltip]="'typing.restart' | translate"
           (click)="restart()"
         >
-          <img #restartIcon src="icons/restart.svg" width="24" height="24" alt="" />
+          <img src="icons/restart.svg" width="24" height="24" alt="" />
         </button>
         <button
           class="session-button pause"
           type="button"
-          [disabled]="trainer.session().status === 'finished'"
+          [disabled]="!trainer.canTogglePause()"
           [attr.aria-label]="
             (trainer.session().status === 'running' ? 'typing.pause' : 'typing.resume') | translate
           "
-          [attr.aria-keyshortcuts]="pauseShortcut === '⌘ Space' ? 'Meta+Space' : 'Control+Space'"
-          [title]="'typing.pauseShortcut' | translate: { shortcut: pauseShortcut }"
+          aria-keyshortcuts="Escape"
+          [appTooltip]="'typing.pauseShortcut' | translate: { shortcut: 'Esc' }"
           (click)="togglePause()"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -198,7 +175,7 @@
     </div>
   </section>
 </main>
-<app-custom-text-dialog (applied)="focusTyping()" />
+<app-custom-text-dialog (applied)="focusTyping()" (closed)="focusTyping()" />
 <app-results-dialog
   [time]="time()"
   [speed]="speed()"

@@ -65,7 +65,6 @@ p {
 }
 
 .close:hover {
-  background: var(--surface);
   color: var(--ink);
 }
 
@@ -95,7 +94,9 @@ input[type='range'] {
 }
 
 .metric-settings,
-.error-settings {
+.error-settings,
+.caret-settings,
+.reset-settings {
   margin-top: 24px;
 }
 
@@ -140,6 +141,9 @@ input[type='checkbox'] {
   border-radius: 12px;
   background: #dedad4;
   cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 
 input[type='checkbox']::before {
@@ -149,6 +153,7 @@ input[type='checkbox']::before {
   height: 14px;
   border-radius: 50%;
   background: white;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 input[type='checkbox']:checked {
@@ -208,6 +213,54 @@ input[type='radio'] {
   margin-top: 10px;
 }
 
+.caret-settings {
+  padding: 0;
+  border: 0;
+}
+
+.caret-settings legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.caret-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.caret-options label {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.caret-options label.selected {
+  border-color: #347653;
+}
+
+.caret-options label > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.reset {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 12px;
+}
+
 footer {
   margin-top: 24px;
   padding-top: 18px;
@@ -228,12 +281,15 @@ footer > span {
   font-size: 13px;
 }
 
-.done:hover {
-  background: #286442;
-}
-
 @media (max-width: 480px) {
   dialog {
     padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type='checkbox'],
+  input[type='checkbox']::before {
+    transition: none;
   }
 }

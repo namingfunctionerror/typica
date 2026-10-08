@@ -1,4 +1,9 @@
-<div class="card" [class.paused]="session().status === 'paused'" (wheel)="scrollText($event)">
+<div
+  class="card"
+  [class.block-caret]="settings.caretStyle() === 'block'"
+  [class.paused]="session().status === 'paused'"
+  (wheel)="scrollText($event)"
+>
   <div #text class="exercise" [lang]="textLanguage()" aria-hidden="true">
     @for (character of session().characters; track $index) {
       <span

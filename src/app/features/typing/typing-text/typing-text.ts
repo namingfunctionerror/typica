@@ -3,11 +3,12 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  DOCUMENT,
   inject,
   viewChild,
 } from '@angular/core';
 import { TypingSessionStore } from '../typing-session.store';
-import { charactersMatch } from '../domain/text';
+import { charactersMatch, segmentText } from '../domain/text';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppSettingsStore } from '../../../state/app-settings.store';
 
@@ -16,10 +17,12 @@ import { AppSettingsStore } from '../../../state/app-settings.store';
   imports: [TranslatePipe],
   templateUrl: './typing-text.html',
   styleUrl: './typing-text.scss',
+  host: { '(document:keydown)': 'startFromKeyboard($event)' },
 })
 export class TypingText {
   private readonly trainer = inject(TypingSessionStore);
-  private readonly settings = inject(AppSettingsStore);
+  protected readonly settings = inject(AppSettingsStore);
+  private readonly document = inject(DOCUMENT);
   protected readonly textLanguage = this.settings.textLanguage;
   readonly session = this.trainer.session;
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
@@ -48,6 +51,35 @@ export class TypingText {
   focus(): void {
     this.field().nativeElement.focus({ preventScroll: true });
     this.syncField();
+  }
+
+  protected startFromKeyboard(event: KeyboardEvent): void {
+    if (
+      event.defaultPrevented ||
+      event.repeat ||
+      event.isComposing ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      this.composing ||
+      this.session().status !== 'ready'
+    )
+      return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest('input, textarea, select, [contenteditable], [role="combobox"]') ||
+      (target?.closest('button, a') && [' ', 'Enter'].includes(event.key)) ||
+      this.document.querySelector('dialog[open], [popover]:popover-open:not([role="tooltip"])')
+    )
+      return;
+    const expected = this.session().characters[0];
+    const character =
+      event.key === 'Enter' ? '\n' : event.key === ' ' && expected === '\t' ? '\t' : event.key;
+    if (segmentText(character).length !== 1 || !expected || !charactersMatch(character, expected))
+      return;
+    event.preventDefault();
+    this.focus();
+    this.commit(character);
   }
 
   protected resume(): void {

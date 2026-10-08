@@ -1,10 +1,11 @@
 import { Component, ElementRef, inject, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppSettingsStore } from '../../../state/app-settings.store';
+import { CaretPreview } from '../../../shared/caret-preview/caret-preview';
 
 @Component({
   selector: 'app-settings-panel',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, CaretPreview],
   templateUrl: './settings-panel.html',
   styleUrl: './settings-panel.scss',
 })

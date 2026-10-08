@@ -1,4 +1,4 @@
-import { computed, inject } from '@angular/core';
+import { computed, effect, inject, untracked } from '@angular/core';
 import {
   patchState,
   signalStore,
@@ -17,8 +17,8 @@ import {
   typeText,
 } from './domain/typing-session';
 import { getMetrics } from './domain/typing-metrics';
-import { prepareCustomText } from './domain/text';
-import { AppSettingsStore } from '../../state/app-settings.store';
+import { charactersMatch, prepareCustomText, segmentText } from './domain/text';
+import { AppSettingsStore, type Language } from '../../state/app-settings.store';
 import type { PracticeText } from './data/practice-text.model';
 import { preparePracticeText } from './data/prepare-practice-text';
 
@@ -41,11 +41,15 @@ export const TypingSessionStore = signalStore(
   }),
   withComputed((store) => ({
     metrics: computed(() => getMetrics(store.session(), store._now())),
+    canTogglePause: computed(
+      () => store.session().startedAt !== null && store.session().status !== 'finished',
+    ),
   })),
   withMethods((store, source = inject(TextSourceService), settings = inject(AppSettingsStore)) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let lastSpeedUpdate = 0;
     let lastActivityAt = 0;
+    let currentLanguage = settings.language();
 
     function stopClock(): void {
       clearTimeout(timer);
@@ -62,6 +66,12 @@ export const TypingSessionStore = signalStore(
     function usePassage(passage: PracticeText): void {
       patchState(store, { passage, originalText: passage.text });
       reset(createSession(preparePracticeText(passage.text)), false);
+    }
+
+    function syncLanguage(language: Language): void {
+      if (language === currentLanguage) return;
+      currentLanguage = language;
+      usePassage(source.getTexts(language)[0]);
     }
 
     function options() {
@@ -130,7 +140,12 @@ export const TypingSessionStore = signalStore(
 
     return {
       type(value: string): void {
-        if (!value) return;
+        if (!value || store.session().characters.length === 0) return;
+        if (
+          store.session().status === 'ready' &&
+          !charactersMatch(segmentText(value)[0], store.session().characters[0])
+        )
+          return;
         const now = performance.now();
         if (!beginInput(now)) return;
         patchState(store, { _now: now, session: typeText(store.session(), value, now, options()) });
@@ -174,14 +189,25 @@ export const TypingSessionStore = signalStore(
       nextText(): void {
         usePassage(source.getRandomText(settings.textLanguage(), store.passage()?.id));
       },
-      changeTextLanguage(language: string): void {
-        if ((language !== 'ru' && language !== 'en') || language === settings.textLanguage())
-          return;
-        settings.setTextLanguage(language);
-        usePassage(source.getTexts(language)[0]);
+      changeLanguage(language: string): void {
+        if (language !== 'ru' && language !== 'en') return;
+        settings.setLanguage(language);
+        syncLanguage(language);
       },
+      _syncLanguage: syncLanguage,
       _stopClock: stopClock,
     };
   }),
-  withHooks({ onDestroy: (store) => store._stopClock() }),
+  withHooks((store) => {
+    const settings = inject(AppSettingsStore);
+    return {
+      onInit(): void {
+        effect(() => {
+          const language = settings.language();
+          untracked(() => store._syncLanguage(language));
+        });
+      },
+      onDestroy: () => store._stopClock(),
+    };
+  }),
 );

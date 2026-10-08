@@ -13,47 +13,56 @@ async function expectWithinViewport(locator: Locator, page: Page): Promise<void>
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('typica.language', 'ru'));
   await page.goto('/');
 });
 
 test('selects with arrows and Enter, cancels with Escape and preserves normal Tab order', async ({
   page,
 }) => {
-  const language = page.locator('#text-language');
-  const panel = page.locator('#text-language-options');
-  await expect(language).toHaveAttribute('role', 'combobox');
-  await expect(language).toHaveAttribute('value', 'ru');
-  await language.focus();
-  await language.press('ArrowDown');
+  const originalText = await page.locator('.exercise').innerText();
+  await page.locator('.text-settings-button').click();
+  const catalog = page.locator('#practice-text');
+  const panel = page.locator('#practice-text-options');
+  await expect(catalog).toHaveAttribute('role', 'combobox');
+  await expect(catalog).toHaveAttribute('value', 'ru-001');
+  await catalog.focus();
+  await catalog.press('ArrowDown');
   await expect(panel).toBeVisible();
-  await expect(language).toBeFocused();
-  await expect(language).toHaveAttribute('aria-activedescendant', 'text-language-option-0');
-  await language.press('ArrowDown');
-  await expect(language).toHaveAttribute('aria-activedescendant', 'text-language-option-1');
-  await expect(language).toHaveAttribute('value', 'ru');
-  await language.press('ArrowUp');
-  await expect(language).toHaveAttribute('aria-activedescendant', 'text-language-option-0');
-  await language.press('ArrowDown');
-  await language.press('Enter');
-  await expect(language).toHaveAttribute('value', 'en');
-  await expect(language).toHaveAttribute('aria-expanded', 'false');
+  await expect(catalog).toBeFocused();
+  await expect(catalog).toHaveAttribute('aria-activedescendant', 'practice-text-option-0');
+  await catalog.press('ArrowDown');
+  await expect(catalog).toHaveAttribute('aria-activedescendant', 'practice-text-option-1');
+  await expect(catalog).toHaveAttribute('value', 'ru-001');
+  await catalog.press('ArrowUp');
+  await expect(catalog).toHaveAttribute('aria-activedescendant', 'practice-text-option-0');
+  await catalog.press('ArrowDown');
+  await catalog.press('Enter');
+  await expect(catalog).toHaveAttribute('value', 'ru-002');
+  await expect(catalog).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).not.toBeVisible();
+  await expect(catalog).toBeFocused();
+  await expect(page.locator('.exercise')).toHaveText(originalText);
+
+  await catalog.press('Space');
+  await catalog.press('Home');
+  await expect(catalog).toHaveAttribute('aria-activedescendant', 'practice-text-option-0');
+  await catalog.press('Escape');
+  await expect(panel).not.toBeVisible();
+  await expect(catalog).toHaveAttribute('value', 'ru-002');
+  await expect(catalog).toBeFocused();
+  await expect(page.getByRole('dialog', { name: 'Настройки текста' })).toBeVisible();
+
+  await catalog.press('Enter');
+  await expect(panel).toBeVisible();
+  await catalog.press('Tab');
+  await expect(panel).not.toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Вставить свой текст', exact: true }),
+  ).toBeFocused();
+  await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
+  await expect(page.locator('.exercise')).not.toHaveText(originalText);
   await expect(page.getByRole('textbox', { name: 'Поле набора', exact: true })).toBeFocused();
-
-  await language.focus();
-  await language.press('Space');
-  await language.press('Home');
-  await expect(language).toHaveAttribute('aria-activedescendant', 'text-language-option-0');
-  await language.press('Escape');
-  await expect(panel).not.toBeVisible();
-  await expect(language).toHaveAttribute('value', 'en');
-  await expect(language).toBeFocused();
-
-  await language.press('Enter');
-  await expect(panel).toBeVisible();
-  await language.press('Tab');
-  await expect(panel).not.toBeVisible();
-  await expect(page.locator('#practice-text')).toBeFocused();
 });
 
 test('scrolls all 50 catalog options and keeps the selected option visible on reopening', async ({
@@ -62,6 +71,7 @@ test('scrolls all 50 catalog options and keeps the selected option visible on re
   const catalog = page.locator('#practice-text');
   const panel = page.locator('#practice-text-options');
   const options = panel.getByRole('option');
+  await page.locator('.text-settings-button').click();
   await catalog.click();
   await expect(options).toHaveCount(50);
   expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
@@ -89,10 +99,11 @@ test('dismisses outside without committing the highlighted option and closes on 
 }) => {
   const catalog = page.locator('#practice-text');
   const panel = page.locator('#practice-text-options');
+  await page.locator('.text-settings-button').click();
   await catalog.click();
   await catalog.press('ArrowDown');
   await expect(catalog).toHaveAttribute('aria-activedescendant', 'practice-text-option-1');
-  await page.locator('.brand').click();
+  await page.locator('#editor-title').click();
   await expect(panel).not.toBeVisible();
   await expect(catalog).toHaveAttribute('value', 'ru-001');
   await catalog.click();
@@ -106,8 +117,8 @@ test('fits long titles and rounded menus at 390px while keeping arrows aligned',
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#text-language').click();
-  await page.locator('#text-language-options').getByRole('option', { name: 'English' }).click();
+  await page.locator('.language-button').click();
+  await page.locator('.text-settings-button').click();
   const catalog = page.locator('#practice-text');
   const panel = page.locator('#practice-text-options');
   await catalog.click();
@@ -115,10 +126,14 @@ test('fits long titles and rounded menus at 390px while keeping arrows aligned',
   await expect(catalog).toHaveText('A Truth Universally Acknowledged');
   const title = catalog.locator('.value');
   await expect(title).toHaveCSS('text-overflow', 'ellipsis');
+  // The dialog gives the title more room at 390px; verify ellipsis at the narrower edge too.
+  await page.setViewportSize({ width: 320, height: 844 });
   expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
-  for (const id of ['text-language', 'practice-text']) {
+  for (const id of ['practice-text']) {
     const control = page.locator(`#${id}`);
     const triggerBox = (await control.boundingBox())!;
     const arrowBox = (await control.locator('.chevron').boundingBox())!;

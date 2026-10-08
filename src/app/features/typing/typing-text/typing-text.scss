@@ -128,3 +128,40 @@
   resize: none;
   cursor: text;
 }
+
+.block-caret .current {
+  color: var(--page);
+  background: var(--ink);
+  box-shadow:
+    0 0.18em 0 var(--ink),
+    0 -0.08em 0 var(--ink);
+  border-radius: 1px;
+}
+.block-caret .current::after {
+  display: none;
+}
+.block-caret .trailing-cursor {
+  width: 1ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-caret:focus-within:not(.paused) .current {
+    animation: block-cursor-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes block-cursor-pulse {
+  0%,
+  100% {
+    color: var(--page);
+    background: var(--ink);
+    box-shadow:
+      0 0.18em 0 var(--ink),
+      0 -0.08em 0 var(--ink);
+  }
+  50% {
+    color: var(--muted);
+    background: transparent;
+    box-shadow:
+      0 0.18em 0 transparent,
+      0 -0.08em 0 transparent;
+  }
+}

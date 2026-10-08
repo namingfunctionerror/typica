@@ -38,6 +38,38 @@
     </div>
   </section>
 
+  <fieldset class="caret-settings">
+    <legend>{{ 'settings.caretStyle' | translate }}</legend>
+    <div class="caret-options">
+      <label [class.selected]="settings.caretStyle() === 'underline'">
+        <app-caret-preview caretStyle="underline" />
+        <span>
+          <input
+            type="radio"
+            name="caret-style"
+            value="underline"
+            [checked]="settings.caretStyle() === 'underline'"
+            (change)="settings.setCaretStyle('underline')"
+          />
+          {{ 'settings.caretUnderline' | translate }}
+        </span>
+      </label>
+      <label [class.selected]="settings.caretStyle() === 'block'">
+        <app-caret-preview caretStyle="block" />
+        <span>
+          <input
+            type="radio"
+            name="caret-style"
+            value="block"
+            [checked]="settings.caretStyle() === 'block'"
+            (change)="settings.setCaretStyle('block')"
+          />
+          {{ 'settings.caretBlock' | translate }}
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
   <section class="error-settings" aria-labelledby="error-settings-title">
     <h3 id="error-settings-title">{{ 'settings.errorHandling' | translate }}</h3>
     <label class="toggle-row described-toggle" for="stop-on-error">
@@ -137,6 +169,34 @@
         (change)="settings.setShowErrors($any($event.target).checked)"
       />
     </label>
+    @if (settings.showErrors()) {
+      <fieldset class="unit-setting">
+        <legend>{{ 'settings.errorDisplay' | translate }}</legend>
+        <div class="unit-options">
+          <label>
+            <input
+              type="radio"
+              name="error-display"
+              value="count"
+              [checked]="settings.errorDisplay() === 'count'"
+              (change)="settings.setErrorDisplay('count')"
+            />
+            <span>{{ 'settings.errorCount' | translate }}</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="error-display"
+              value="percentage"
+              [checked]="settings.errorDisplay() === 'percentage'"
+              (change)="settings.setErrorDisplay('percentage')"
+            />
+            <span>{{ 'settings.errorPercentage' | translate }}</span>
+          </label>
+        </div>
+        <p class="unit-note">{{ 'settings.errorPercentageExplanation' | translate }}</p>
+      </fieldset>
+    }
     <label class="toggle-row" for="show-progress">
       <span>{{ 'settings.showProgress' | translate }}</span>
       <input
@@ -175,6 +235,18 @@
         <p class="unit-note">{{ 'settings.progressExplanation' | translate }}</p>
       </fieldset>
     }
+  </section>
+  <section class="reset-settings" aria-labelledby="reset-defaults">
+    <button
+      type="button"
+      id="reset-defaults"
+      class="reset"
+      aria-describedby="reset-defaults-description"
+      (click)="settings.resetToDefaults()"
+    >
+      {{ 'settings.resetDefaults' | translate }}
+    </button>
+    <p id="reset-defaults-description">{{ 'settings.resetDefaultsDescription' | translate }}</p>
   </section>
   <footer>
     <span>{{ 'settings.saved' | translate }}</span>

@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TypingSessionStore } from '../typing-session.store';
+import { AppSettingsStore } from '../../../state/app-settings.store';
 
 @Component({
   selector: 'app-results-dialog',
@@ -10,6 +11,12 @@ import { TypingSessionStore } from '../typing-session.store';
 })
 export class ResultsDialog {
   protected readonly trainer = inject(TypingSessionStore);
+  private readonly settings = inject(AppSettingsStore);
+  protected readonly errorValue = computed(() =>
+    this.settings.errorDisplay() === 'percentage'
+      ? `${this.trainer.metrics().errorPercentage.toFixed(1)}%`
+      : String(this.trainer.metrics().errors),
+  );
   readonly time = input.required<string>();
   readonly speed = input.required<number>();
   readonly unit = input.required<string>();

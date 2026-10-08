@@ -26,15 +26,15 @@ describe('AppSettingsStore', () => {
     (saved) => {
       document.defaultView!.localStorage.setItem('typica.language', saved);
       store.initialize();
-      const language = saved === 'en' ? 'en' : 'ru';
+      const language = saved === 'ru' ? 'ru' : 'en';
       expect(store.language()).toBe(language);
       expect(document.documentElement.lang).toBe(language);
       expect(document.title).toBe(
         language === 'en' ? 'Typica — typing practice' : 'Typica — тренировка печати',
       );
       const translate = TestBed.inject(TranslateService);
-      expect(translate.instant('typing.customText')).toBe(
-        language === 'en' ? 'Custom text' : 'Свой текст',
+      expect(translate.instant('settings.title')).toBe(
+        language === 'en' ? 'Settings' : 'Настройки',
       );
       expect(translate.instant('app.description')).toBe(
         document.querySelector('meta[name="description"]')?.getAttribute('content'),
@@ -52,7 +52,7 @@ describe('AppSettingsStore', () => {
     expect(TestBed.inject(AppSettingsStore)).toBe(store);
   });
 
-  it('persists practice preferences independently of the interface language', () => {
+  it('persists practice preferences with text language following the interface', () => {
     store.initialize();
     store.setLanguage('en');
     store.setFontSize(24);
@@ -62,7 +62,8 @@ describe('AppSettingsStore', () => {
     store.setShowProgress(false);
     store.setSpeedUnit('wpm');
     store.setProgressUnit('words');
-    store.setTextLanguage('ru');
+    store.setCaretStyle('block');
+    store.setErrorDisplay('percentage');
     store.setStopOnError(false);
     store.setMergeErrors(false);
 
@@ -74,7 +75,8 @@ describe('AppSettingsStore', () => {
       showProgress: false,
       speedUnit: 'wpm',
       progressUnit: 'words',
-      textLanguage: 'ru',
+      caretStyle: 'block',
+      errorDisplay: 'percentage',
       stopOnError: false,
       mergeErrors: false,
     };
@@ -94,7 +96,9 @@ describe('AppSettingsStore', () => {
     expect(store.showProgress()).toBe(false);
     expect(store.speedUnit()).toBe('wpm');
     expect(store.progressUnit()).toBe('words');
-    expect(store.textLanguage()).toBe('ru');
+    expect(store.textLanguage()).toBe('en');
+    expect(store.caretStyle()).toBe('block');
+    expect(store.errorDisplay()).toBe('percentage');
     expect(store.stopOnError()).toBe(false);
     expect(store.mergeErrors()).toBe(false);
     expect(store.language()).toBe('en');
@@ -111,7 +115,9 @@ describe('AppSettingsStore', () => {
         showProgress: 0,
         speedUnit: 'mph',
         progressUnit: 'paragraphs',
-        textLanguage: 'en',
+        textLanguage: 'ru',
+        caretStyle: 'bar',
+        errorDisplay: 'ratio',
         stopOnError: false,
         mergeErrors: false,
         language: 'en',
@@ -129,12 +135,15 @@ describe('AppSettingsStore', () => {
     expect(store.textLanguage()).toBe('en');
     expect(store.stopOnError()).toBe(false);
     expect(store.mergeErrors()).toBe(false);
-    expect(store.language()).toBe('ru');
+    expect(store.language()).toBe('en');
 
     store.setFontSize(20);
     const saved = JSON.parse(document.defaultView!.localStorage.getItem('typica.settings')!);
     expect(saved).not.toHaveProperty('session');
     expect(saved).not.toHaveProperty('language');
+    expect(saved).not.toHaveProperty('textLanguage');
+    expect(store.caretStyle()).toBe('underline');
+    expect(store.errorDisplay()).toBe('count');
   });
 
   it.each(['{broken', 'null', '[]', 'true', '"settings"'])(
@@ -149,7 +158,9 @@ describe('AppSettingsStore', () => {
       expect(store.showProgress()).toBe(true);
       expect(store.speedUnit()).toBe('cpm');
       expect(store.progressUnit()).toBe('characters');
-      expect(store.textLanguage()).toBe('ru');
+      expect(store.textLanguage()).toBe('en');
+      expect(store.caretStyle()).toBe('underline');
+      expect(store.errorDisplay()).toBe('count');
       expect(store.stopOnError()).toBe(true);
       expect(store.mergeErrors()).toBe(true);
     },
@@ -166,8 +177,12 @@ describe('AppSettingsStore', () => {
     store.setSpeedUnit('mph');
     store.setProgressUnit('words');
     store.setProgressUnit('paragraphs');
-    store.setTextLanguage('en');
-    store.setTextLanguage('unsupported');
+    store.setLanguage('en');
+    store.setLanguage('unsupported');
+    store.setCaretStyle('block');
+    store.setCaretStyle('bar');
+    store.setErrorDisplay('percentage');
+    store.setErrorDisplay('ratio');
     expect(store.fontSize()).toBe(32);
     expect(store.speedUnit()).toBe('wpm');
     expect(store.progressUnit()).toBe('words');
@@ -188,6 +203,48 @@ describe('AppSettingsStore', () => {
     expect(saved).toMatchObject({ stopOnError: false, mergeErrors: true });
   });
 
+  it('defaults to English and keeps text language coupled when switching', () => {
+    store.initialize();
+    expect(store.language()).toBe('en');
+    expect(store.textLanguage()).toBe('en');
+    store.setLanguage('ru');
+    expect(store.textLanguage()).toBe('ru');
+  });
+
+  it('resets every preference and the UI language to the original defaults', () => {
+    store.initialize();
+    store.setLanguage('ru');
+    store.setFontSize(28);
+    store.setShowTime(false);
+    store.setShowSpeed(false);
+    store.setShowErrors(false);
+    store.setShowProgress(false);
+    store.setSpeedUnit('wpm');
+    store.setProgressUnit('words');
+    store.setCaretStyle('block');
+    store.setErrorDisplay('percentage');
+    store.setStopOnError(false);
+    store.setMergeErrors(false);
+    store.resetToDefaults();
+    expect(store.language()).toBe('en');
+    expect(store.textLanguage()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.defaultView!.localStorage.getItem('typica.language')).toBe('en');
+    expect(JSON.parse(document.defaultView!.localStorage.getItem('typica.settings')!)).toEqual({
+      fontSize: 16,
+      showTime: true,
+      showSpeed: true,
+      showErrors: true,
+      showProgress: true,
+      speedUnit: 'cpm',
+      progressUnit: 'characters',
+      caretStyle: 'underline',
+      errorDisplay: 'count',
+      stopOnError: true,
+      mergeErrors: true,
+    });
+  });
+
   it('initializes and switches when reading and writing storage fail', () => {
     const storage = document.defaultView!.localStorage;
     vi.spyOn(Object.getPrototypeOf(storage), 'getItem').mockImplementation(() => {
@@ -197,7 +254,7 @@ describe('AppSettingsStore', () => {
       throw new Error('Storage unavailable');
     });
     store.initialize();
-    expect(store.language()).toBe('ru');
+    expect(store.language()).toBe('en');
     store.setLanguage('en');
     store.setFontSize(22);
     store.setShowTime(false);
@@ -206,7 +263,8 @@ describe('AppSettingsStore', () => {
     store.setShowProgress(false);
     store.setSpeedUnit('wpm');
     store.setProgressUnit('words');
-    store.setTextLanguage('en');
+    store.setCaretStyle('block');
+    store.setErrorDisplay('percentage');
     store.setStopOnError(false);
     store.setMergeErrors(false);
     expect(store.language()).toBe('en');

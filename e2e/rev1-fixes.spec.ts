@@ -5,8 +5,8 @@ const settings = (page: Page) => page.locator('app-settings-panel dialog');
 const pauseButton = (page: Page) => page.locator('.session-actions .pause');
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Свой текст', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Текст упражнения', exact: true }).fill(text);
+  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await expect(field(page)).toBeFocused();
 }
@@ -25,6 +25,9 @@ async function freezeClock(page: Page): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('typica.language')) localStorage.setItem('typica.language', 'ru');
+  });
   await page.goto('/');
 });
 
@@ -45,14 +48,14 @@ test('blocks after one mistake, preserves its count and keeps a caret after a fi
   await page.keyboard.press('Escape');
 
   // A new exercise must accept its first keystroke immediately after a finished one.
-  await useText(page, 'е');
-  await page.keyboard.insertText('ё');
-  await expect(field(page)).toHaveValue('ё');
+  await useText(page, 'ае');
+  await page.keyboard.insertText('аё');
+  await expect(field(page)).toHaveValue('аё');
   await expect(page.getByTestId('errors')).toHaveText('1');
   await expect(page.locator('.exercise .current')).toBeVisible();
   await expect(page.locator('app-results-dialog dialog')).not.toBeVisible();
   await page.keyboard.insertText('е');
-  await expect(field(page)).toHaveValue('ё');
+  await expect(field(page)).toHaveValue('аё');
   await expect(page.getByTestId('errors')).toHaveText('1');
   await page.keyboard.press('Backspace');
   await page.keyboard.insertText('е');
@@ -132,7 +135,7 @@ test('auto-pauses at five seconds, excludes idle time and resumes with the next 
   await expect(page.getByTestId('time')).toHaveText('00:06');
 });
 
-test('manual pause blocks input and backspace; the button and Meta+Space resume without a space', async ({
+test('manual pause blocks input and backspace; the button and Escape resume without a space', async ({
   page,
 }) => {
   await useText(page, 'abcdef');
@@ -148,14 +151,14 @@ test('manual pause blocks input and backspace; the button and Meta+Space resume 
   await page.keyboard.press('Backspace');
   await expect(field(page)).toHaveValue('a');
   await expect(page.getByTestId('errors')).toHaveText('0');
-  await page.keyboard.press('Meta+Space');
+  await page.keyboard.press('Escape');
   await page.clock.runFor(20);
   await expect(field(page)).not.toHaveAttribute('readonly');
   await expect(field(page)).toHaveValue('a');
   await page.keyboard.insertText('b');
   await page.clock.runFor(20);
   await expect(field(page)).toHaveValue('ab');
-  await page.keyboard.press('Meta+Space');
+  await page.keyboard.press('Escape');
   await page.clock.runFor(20);
   await expect(page.locator('.card')).toHaveClass(/paused/);
   await page.locator('.pause-status').getByRole('button', { name: 'Продолжить' }).click();
@@ -168,13 +171,13 @@ test('manual pause blocks input and backspace; the button and Meta+Space resume 
 test('does not handle the pause shortcut inside the custom-text dialog', async ({ page }) => {
   await useText(page, 'abcdef');
   await page.keyboard.insertText('a');
-  await page.getByRole('button', { name: 'Свой текст', exact: true }).click();
-  const draft = page.getByRole('textbox', { name: 'Текст упражнения', exact: true });
+  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  const draft = page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true });
   await draft.fill('свой текст');
-  await page.keyboard.press('Meta+Space');
-  await expect(draft).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('app-custom-text-dialog dialog')).not.toBeVisible();
+  await expect(field(page)).toBeFocused();
   await expect(page.locator('.card')).not.toHaveClass(/paused/);
-  await page.getByRole('button', { name: 'Отмена', exact: true }).click();
   await expect(field(page)).toHaveValue('a');
   await expect(pauseButton(page)).toHaveAttribute('aria-label', 'Пауза');
 });
@@ -188,16 +191,16 @@ test('smoothly scrolls long text and cancels stale movement on correction and re
   await configureErrors(page, true);
   const exercise = page.locator('.exercise');
   await freezeClock(page);
-  await page.keyboard.insertText('X' + lines.slice(0, 22).join('').slice(1));
+  await page.keyboard.insertText('сX' + lines.slice(0, 22).join('').slice(2));
   await page.clock.runFor(32);
   const partial = await exercise.evaluate((element) => element.scrollTop);
   expect(partial).toBeGreaterThan(0);
   await page.keyboard.press('Backspace');
   await page.clock.runFor(200);
-  await expect(field(page)).toHaveValue('');
+  await expect(field(page)).toHaveValue('с');
   expect(await exercise.evaluate((element) => element.scrollTop)).toBe(0);
 
-  await page.keyboard.insertText(lines.slice(0, 22).join(''));
+  await page.keyboard.insertText(lines.slice(0, 22).join('').slice(1));
   await page.clock.runFor(32);
   const moving = await exercise.evaluate((element) => element.scrollTop);
   expect(moving).toBeGreaterThan(0);

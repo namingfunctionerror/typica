@@ -28,19 +28,27 @@
     "paused": "Paused",
     "idlePaused": "Paused — keep typing to continue",
     "complete": "Complete. {{speed}} chars/min · {{time}} · Errors: {{errors}}",
-    "ready": "Click the text and start typing",
+    "ready": "Type the first character to begin",
     "input": "Typing input",
-    "instructions": "Type the exercise text. By default, typing stops after an error; press Backspace to correct it. When stopping is disabled in settings, Backspace removes the whole unfinished error group, or one character if grouping is off. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element. The timer pauses after 5 seconds without input. In Russian, е is accepted for ё, but ё is not accepted for е.",
+    "instructions": "Type the exercise text. By default, typing stops after an error; press Backspace to correct it. When stopping is disabled in settings, Backspace removes the whole unfinished error group, or one character if grouping is off. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element. The timer pauses after 5 seconds without input. In Russian, е is accepted for ё, but ё is not accepted for е. Press Escape to pause or resume. Start by typing the first correct character, even without clicking the text.",
     "exerciseText": "Exercise text: {{text}}",
-    "exerciseLabel": "Exercise text:"
+    "exerciseLabel": "Exercise text:",
+    "textSettings": "Text settings"
   },
   "editor": {
-    "title": "Your text",
-    "description": "Paste something you would like to practise. Up to {{limit}} characters.",
-    "label": "Practice text",
+    "title": "Text settings",
+    "description": "Choose a text from the library, or make it your own.",
+    "catalog": "Choose a text",
+    "selected": "Selected",
+    "or": "or",
+    "custom": "Paste your own text",
+    "label": "Your practice text",
     "placeholder": "A favourite passage, a note, or just a few lines…",
+    "paste": "Paste",
+    "pasting": "Pasting…",
+    "pasteError": "Clipboard access is unavailable. Paste directly with ⌘V or Ctrl+V instead.",
     "truncated": "Only the first {{limit}} characters were kept.",
-    "note": "New text starts a fresh session. Line breaks are preserved; press Space to type ⇥.",
+    "note": "Start practice applies your choice and begins a fresh session. Your own text keeps its line breaks; press Space to type ⇥.",
     "cancel": "Cancel",
     "apply": "Start practice"
   },
@@ -52,7 +60,7 @@
     "language": "Text language",
     "text": "Text",
     "random": "Random text",
-    "changeNotice": "Choosing a text or language starts a new exercise",
+    "changeNotice": "Changing the interface language starts a new exercise in that language",
     "characters": "chars",
     "words": "words"
   },
@@ -95,6 +103,15 @@
     "words": "Words",
     "progressExplanation": "Words are separated by whitespace; only fully typed words are counted.",
     "saved": "Changes save automatically",
-    "done": "Done"
+    "done": "Done",
+    "caretStyle": "Caret style",
+    "caretUnderline": "Underline",
+    "caretBlock": "Block",
+    "errorDisplay": "Error display",
+    "errorCount": "Count",
+    "errorPercentage": "Percentage",
+    "errorPercentageExplanation": "Mistakes as a share of all counted keystrokes. A grouped mistake counts once; corrections do not erase earlier attempts.",
+    "resetDefaults": "Reset to defaults",
+    "resetDefaultsDescription": "Restore the original preferences and English language."
   }
 }

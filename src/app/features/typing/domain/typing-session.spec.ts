@@ -56,6 +56,7 @@ describe('typing session', () => {
       typedWords: 1,
       totalWords: 1,
       errors: 1,
+      errorPercentage: 25,
       charactersPerMinute: 90,
       progress: 1,
     });
@@ -215,6 +216,12 @@ describe('typing session', () => {
     expect(getMetrics(session, 50_000).elapsedMs).toBe(700);
     expect(pauseSession(session, 50_000)).toBe(session);
     expect(resumeSession(session, 50_000)).toBe(session);
+  });
+
+  it('does not resume an exercise until typing has started it', () => {
+    const ready = createSession('abc');
+    expect(resumeSession(ready, 100)).toBe(ready);
+    expect(pauseSession(ready, 100)).toBe(ready);
   });
 
   it('keeps empty exercises and zero or negative time intervals safe', () => {

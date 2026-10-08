@@ -21,6 +21,8 @@ export interface TypingSession {
   readonly pausedDurationMs: number;
   readonly pauseReason: PauseReason | null;
   readonly errors: number;
+  /** Cumulative accepted input units; a pending merged error span contributes one unit. */
+  readonly countedInputs: number;
 }
 
 export function createSession(text: string): TypingSession {
@@ -35,6 +37,7 @@ export function createSession(text: string): TypingSession {
     pausedDurationMs: 0,
     pauseReason: null,
     errors: 0,
+    countedInputs: 0,
   };
 }
 
@@ -57,8 +60,10 @@ export function typeText(
   let hasError = firstError(session) !== -1;
   const input = [...session.input];
   let errors = session.errors;
+  let countedInputs = session.countedInputs;
   for (const character of segmentText(value)) {
     if (input.length === session.characters.length || (options.stopOnError && hasError)) break;
+    if (options.stopOnError || !options.mergeErrors || !hasError) countedInputs += 1;
     if (!charactersMatch(character, session.characters[input.length])) {
       if (options.stopOnError || !options.mergeErrors || !hasError) errors += 1;
       hasError = true;
@@ -72,6 +77,7 @@ export function typeText(
     ...session,
     input,
     errors,
+    countedInputs,
     status: finished ? 'finished' : 'running',
     startedAt: session.startedAt ?? nowMs,
     finishedAt: finished ? nowMs : null,
@@ -107,9 +113,6 @@ export function pauseSession(
 }
 
 export function resumeSession(session: TypingSession, nowMs: number): TypingSession {
-  if (session.status === 'ready' && session.characters.length > 0) {
-    return { ...session, status: 'running', startedAt: nowMs };
-  }
   if (session.status !== 'paused' || session.pausedAt === null) return session;
   return {
     ...session,

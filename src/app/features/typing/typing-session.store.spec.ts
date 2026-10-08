@@ -1,18 +1,25 @@
-import { Injector, signal, type DestroyableInjector } from '@angular/core';
+import { EnvironmentInjector, Injector, signal, type DestroyableInjector } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TextSourceService } from './data/text-source.service';
 import { TypingSessionStore } from './typing-session.store';
 import { AppSettingsStore } from '../../state/app-settings.store';
 
 function settingsMock() {
-  const textLanguage = signal<'ru' | 'en'>('ru');
+  const language = signal<'ru' | 'en'>('ru');
   const stopOnError = signal(true);
   const mergeErrors = signal(true);
   return {
-    textLanguage,
+    language,
+    textLanguage: language,
     stopOnError,
     mergeErrors,
-    setTextLanguage: (value: 'ru' | 'en') => textLanguage.set(value),
+    setLanguage: (value: 'ru' | 'en') => language.set(value),
+    resetToDefaults: () => {
+      language.set('en');
+      stopOnError.set(true);
+      mergeErrors.set(true);
+    },
     setStopOnError: (value: boolean) => stopOnError.set(value),
     setMergeErrors: (value: boolean) => mergeErrors.set(value),
   };
@@ -46,7 +53,9 @@ describe('TypingSessionStore', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    TestBed.configureTestingModule({});
     injector = Injector.create({
+      parent: TestBed.inject(EnvironmentInjector),
       providers: [
         TypingSessionStore,
         { provide: TextSourceService, useValue: sourceMock('котик') },
@@ -54,11 +63,13 @@ describe('TypingSessionStore', () => {
       ],
     });
     service = injector.get(TypingSessionStore);
+    TestBed.tick();
     destroyed = false;
   });
 
   afterEach(() => {
     if (!destroyed) injector.destroy();
+    TestBed.resetTestingModule();
     vi.useRealTimers();
   });
 
@@ -71,11 +82,14 @@ describe('TypingSessionStore', () => {
     expect(service.metrics().elapsedMs).toBe(0);
 
     service.type('а');
+    expect(service.session()).toMatchObject({ startedAt: null, errors: 0, status: 'ready' });
+    expect(vi.getTimerCount()).toBe(0);
+    service.type('к');
     expect(vi.getTimerCount()).toBe(1);
-    expect(service.session()).toMatchObject({ startedAt: 500, errors: 1, status: 'running' });
+    expect(service.session()).toMatchObject({ startedAt: 500, errors: 0, status: 'running' });
 
     vi.advanceTimersByTime(1_200);
-    expect(service.metrics()).toMatchObject({ elapsedMs: 1_200, errors: 1, typedCharacters: 1 });
+    expect(service.metrics()).toMatchObject({ elapsedMs: 1_200, errors: 0, typedCharacters: 1 });
   });
 
   it('keeps one interval and the original start time across additional input and corrections', () => {
@@ -260,6 +274,7 @@ describe('TypingSessionStore', () => {
     service.useCustomText('первый');
     service.type('п');
     const otherInjector = Injector.create({
+      parent: TestBed.inject(EnvironmentInjector),
       providers: [
         TypingSessionStore,
         { provide: TextSourceService, useValue: sourceMock('второй') },
@@ -268,6 +283,7 @@ describe('TypingSessionStore', () => {
     });
     try {
       const other = otherInjector.get(TypingSessionStore);
+      TestBed.tick();
       expect(other.session()).toMatchObject({ text: 'второй', input: [], status: 'ready' });
       expect(other.custom()).toBe(false);
       other.type('в');
@@ -286,7 +302,8 @@ describe('TypingSessionStore', () => {
   it('changes practice language and random text with a fresh clock and supported passage', () => {
     service.type('к');
     vi.advanceTimersByTime(600);
-    service.changeTextLanguage('en');
+    service.changeLanguage('en');
+    TestBed.tick();
     expect(service.session()).toMatchObject({ text: 'hello', input: [], status: 'ready' });
     expect(service.passage()?.id).toBe('en-001');
     expect(service.custom()).toBe(false);
@@ -297,7 +314,7 @@ describe('TypingSessionStore', () => {
     expect(service.passage()?.id).toBe('en-002');
     expect(service.displayedSpeed()).toBe(0);
     const session = service.session();
-    service.changeTextLanguage('invalid');
+    service.changeLanguage('invalid');
     service.selectText('missing');
     expect(service.session()).toBe(session);
     service.selectText('en-001');
@@ -339,13 +356,16 @@ describe('TypingSessionStore', () => {
     expect(service.displayedSpeed()).toBe(50);
   });
 
-  it('can start with play and requires explicit play after a manual pause', () => {
+  it('disables play before typing and requires explicit play after a manual pause', () => {
     vi.advanceTimersByTime(200);
     service.togglePause();
-    expect(service.session()).toMatchObject({ status: 'running', startedAt: 200 });
-    vi.advanceTimersByTime(500);
+    service.resume();
+    expect(service.session()).toMatchObject({ status: 'ready', startedAt: null });
+    expect(service.canTogglePause()).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
     service.type('к');
-    vi.advanceTimersByTime(250);
+    expect(service.canTogglePause()).toBe(true);
+    vi.advanceTimersByTime(750);
     service.togglePause();
     expect(service.session()).toMatchObject({ status: 'paused', pauseReason: 'manual' });
     expect(service.metrics().elapsedMs).toBe(750);
@@ -397,6 +417,33 @@ describe('TypingSessionStore', () => {
     expect(service.session().errors).toBe(3);
     service.erase();
     expect(service.session().input).toEqual(['к', 'x']);
+  });
+
+  it('can still pause after deleting every entered character', () => {
+    service.type('к');
+    service.erase();
+    expect(service.session().input).toEqual([]);
+    expect(service.canTogglePause()).toBe(true);
+    service.togglePause();
+    expect(service.session().status).toBe('paused');
+  });
+
+  it('synchronizes a defaults reset to English without resetting twice', () => {
+    service.type('к');
+    injector.get(AppSettingsStore).resetToDefaults();
+    TestBed.tick();
+    expect(service.session()).toMatchObject({ text: 'hello', input: [], status: 'ready' });
+    expect(service.passage()?.language).toBe('en');
+    service.type('h');
+    const session = service.session();
+    injector.get(AppSettingsStore).resetToDefaults();
+    TestBed.tick();
+    expect(service.session()).toBe(session);
+    service.changeLanguage('ru');
+    service.type('к');
+    const russianSession = service.session();
+    TestBed.tick();
+    expect(service.session()).toBe(russianSession);
   });
 
   it('clears pause state and excluded time when restarting', () => {

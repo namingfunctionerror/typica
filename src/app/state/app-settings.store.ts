@@ -1,6 +1,6 @@
-import { DOCUMENT, inject } from '@angular/core';
+import { computed, DOCUMENT, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { TranslateService } from '@ngx-translate/core';
 import en from '../i18n/en.json';
 import ru from '../i18n/ru.json';
@@ -8,6 +8,8 @@ import ru from '../i18n/ru.json';
 export type Language = 'ru' | 'en';
 export type SpeedUnit = 'cpm' | 'wpm';
 export type ProgressUnit = 'characters' | 'words';
+export type CaretStyle = 'underline' | 'block';
+export type ErrorDisplay = 'count' | 'percentage';
 const LANGUAGE_STORAGE_KEY = 'typica.language';
 const SETTINGS_STORAGE_KEY = 'typica.settings';
 
@@ -19,7 +21,8 @@ interface PracticeSettings {
   showProgress: boolean;
   speedUnit: SpeedUnit;
   progressUnit: ProgressUnit;
-  textLanguage: Language;
+  caretStyle: CaretStyle;
+  errorDisplay: ErrorDisplay;
   stopOnError: boolean;
   mergeErrors: boolean;
 }
@@ -32,7 +35,8 @@ const DEFAULT_SETTINGS: PracticeSettings = {
   showProgress: true,
   speedUnit: 'cpm',
   progressUnit: 'characters',
-  textLanguage: 'ru',
+  caretStyle: 'underline',
+  errorDisplay: 'count',
   stopOnError: true,
   mergeErrors: true,
 };
@@ -62,8 +66,11 @@ function restoreSettings(value: unknown): PracticeSettings {
   if (saved['progressUnit'] === 'characters' || saved['progressUnit'] === 'words') {
     settings.progressUnit = saved['progressUnit'];
   }
-  if (saved['textLanguage'] === 'ru' || saved['textLanguage'] === 'en') {
-    settings.textLanguage = saved['textLanguage'];
+  if (saved['caretStyle'] === 'underline' || saved['caretStyle'] === 'block') {
+    settings.caretStyle = saved['caretStyle'];
+  }
+  if (saved['errorDisplay'] === 'count' || saved['errorDisplay'] === 'percentage') {
+    settings.errorDisplay = saved['errorDisplay'];
   }
   return settings;
 }
@@ -71,7 +78,8 @@ function restoreSettings(value: unknown): PracticeSettings {
 // Only preferences shared across screens belong here; never the active exercise.
 export const AppSettingsStore = signalStore(
   { providedIn: 'root' },
-  withState({ language: 'ru' as Language, ...DEFAULT_SETTINGS }),
+  withState({ language: 'en' as Language, ...DEFAULT_SETTINGS }),
+  withComputed((store) => ({ textLanguage: computed(() => store.language()) })),
   withMethods((store) => {
     const translate = inject(TranslateService);
     const document = inject(DOCUMENT);
@@ -88,7 +96,8 @@ export const AppSettingsStore = signalStore(
         showProgress: store.showProgress(),
         speedUnit: store.speedUnit(),
         progressUnit: store.progressUnit(),
-        textLanguage: store.textLanguage(),
+        caretStyle: store.caretStyle(),
+        errorDisplay: store.errorDisplay(),
         stopOnError: store.stopOnError(),
         mergeErrors: store.mergeErrors(),
       };
@@ -120,10 +129,10 @@ export const AppSettingsStore = signalStore(
         translate.setTranslation('ru', ru);
         translate.addLangs(['ru', 'en']);
         translate.setFallbackLang('en');
-        let language: Language = 'ru';
+        let language: Language = 'en';
         try {
-          if (document.defaultView?.localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'en')
-            language = 'en';
+          const savedLanguage = document.defaultView?.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+          if (savedLanguage === 'en' || savedLanguage === 'ru') language = savedLanguage;
         } catch {
           // Storage may be disabled; switching still works for this visit.
         }
@@ -134,10 +143,15 @@ export const AppSettingsStore = signalStore(
         } catch {
           // Ignore malformed or inaccessible preferences and use the defaults.
         }
-        patchState(store, settings);
+        // Persist the validated shape to discard removed preferences such as textLanguage.
+        saveSettings(settings);
         setLanguage(language);
       },
       setLanguage,
+      resetToDefaults(): void {
+        saveSettings(DEFAULT_SETTINGS);
+        setLanguage('en');
+      },
       setFontSize(fontSize: number): void {
         if (isFontSize(fontSize)) saveSettings({ fontSize });
       },
@@ -160,8 +174,12 @@ export const AppSettingsStore = signalStore(
         if (progressUnit === 'characters' || progressUnit === 'words')
           saveSettings({ progressUnit });
       },
-      setTextLanguage(textLanguage: string): void {
-        if (textLanguage === 'ru' || textLanguage === 'en') saveSettings({ textLanguage });
+      setCaretStyle(caretStyle: string): void {
+        if (caretStyle === 'underline' || caretStyle === 'block') saveSettings({ caretStyle });
+      },
+      setErrorDisplay(errorDisplay: string): void {
+        if (errorDisplay === 'count' || errorDisplay === 'percentage')
+          saveSettings({ errorDisplay });
       },
       setStopOnError(stopOnError: boolean): void {
         if (typeof stopOnError === 'boolean') saveSettings({ stopOnError });
