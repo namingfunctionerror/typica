@@ -25,18 +25,18 @@
     "pause": "Pause",
     "resume": "Resume",
     "pauseShortcut": "Pause / resume ({{shortcut}})",
-    "paused": "Paused",
-    "idlePaused": "Paused — keep typing to continue",
+    "paused": "Paused — type the next correct character to continue",
+    "idlePaused": "Paused — type the next correct character to continue",
     "complete": "Complete. {{speed}} chars/min · {{time}} · Errors: {{errors}}",
     "ready": "Type the first character to begin",
     "input": "Typing input",
-    "instructions": "Type the exercise text. By default, typing stops after an error; press Backspace to correct it. When stopping is disabled in settings, Backspace removes the whole unfinished error group, or one character if grouping is off. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element. The timer pauses after 5 seconds without input. In Russian, е is accepted for ё, but ё is not accepted for е. Press Escape to pause or resume. Start by typing the first correct character, even without clicking the text.",
+    "instructions": "Type the exercise text. By default, typing stops after an error; press Backspace to correct it. When stopping is disabled in settings, Backspace removes the whole unfinished error group, or one character if grouping is off. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element. The timer pauses after 5 seconds without input. Type the next correct character to resume from any pause; incorrect characters are ignored. Backspace can correct the text while paused without resuming. In Russian, е is accepted for ё, but ё is not accepted for е. Press Escape to pause or resume. Start by typing the first correct character, even without clicking the text.",
     "exerciseText": "Exercise text: {{text}}",
     "exerciseLabel": "Exercise text:",
-    "textSettings": "Text settings"
+    "textSettings": "Text"
   },
   "editor": {
-    "title": "Text settings",
+    "title": "Text",
     "description": "Choose a text from the library, or make it your own.",
     "catalog": "Choose a text",
     "selected": "Selected",
@@ -46,7 +46,7 @@
     "placeholder": "A favourite passage, a note, or just a few lines…",
     "paste": "Paste",
     "pasting": "Pasting…",
-    "pasteError": "Clipboard access is unavailable. Paste directly with ⌘V or Ctrl+V instead.",
+    "pasteError": "Clipboard access is unavailable. Paste directly with {{shortcut}} instead.",
     "truncated": "Only the first {{limit}} characters were kept.",
     "note": "Start practice applies your choice and begins a fresh session. Your own text keeps its line breaks; press Space to type ⇥.",
     "cancel": "Cancel",
@@ -110,8 +110,8 @@
     "errorDisplay": "Error display",
     "errorCount": "Count",
     "errorPercentage": "Percentage",
-    "errorPercentageExplanation": "Mistakes as a share of all counted keystrokes. A grouped mistake counts once; corrections do not erase earlier attempts.",
+    "errorPercentageExplanation": "Mistakes divided by the total number of characters in the exercise × 100. A grouped mistake counts once; corrections do not erase earlier mistakes.",
     "resetDefaults": "Reset to defaults",
-    "resetDefaultsDescription": "Restore the original preferences and English language."
+    "resetDefaultsDescription": "Restore the original practice preferences, keeping your language and current session."
   }
 }

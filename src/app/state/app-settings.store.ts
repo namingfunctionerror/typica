@@ -150,7 +150,6 @@ export const AppSettingsStore = signalStore(
       setLanguage,
       resetToDefaults(): void {
         saveSettings(DEFAULT_SETTINGS);
-        setLanguage('en');
       },
       setFontSize(fontSize: number): void {
         if (isFontSize(fontSize)) saveSettings({ fontSize });

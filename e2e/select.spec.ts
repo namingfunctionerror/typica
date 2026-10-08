@@ -13,7 +13,10 @@ async function expectWithinViewport(locator: Locator, page: Page): Promise<void>
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('typica.language', 'ru'));
+  await page.addInitScript(() => {
+    localStorage.setItem('typica.language', 'ru');
+    Math.random = () => 0; // Stable initial selection for keyboard navigation scenarios.
+  });
   await page.goto('/');
 });
 
@@ -51,7 +54,7 @@ test('selects with arrows and Enter, cancels with Escape and preserves normal Ta
   await expect(panel).not.toBeVisible();
   await expect(catalog).toHaveAttribute('value', 'ru-002');
   await expect(catalog).toBeFocused();
-  await expect(page.getByRole('dialog', { name: 'Настройки текста' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Текст' })).toBeVisible();
 
   await catalog.press('Enter');
   await expect(panel).toBeVisible();

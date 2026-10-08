@@ -1,8 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../../../i18n/en.json';
+import ru from '../../../i18n/ru.json';
 import { AppSettingsStore } from '../../../state/app-settings.store';
+import { DeviceStore } from '../../../state/device.store';
 import { TextSourceService } from '../data/text-source.service';
 import { MAX_CUSTOM_TEXT_LENGTH, segmentText } from '../domain/text';
 import { TypingSessionStore } from '../typing-session.store';
@@ -32,15 +35,18 @@ describe('CustomTextDialog', () => {
   let readClipboard: ReturnType<typeof vi.fn<() => Promise<string>>>;
   let clipboardDescriptor: PropertyDescriptor | undefined;
   const language = signal<'en' | 'ru'>('en');
+  const pasteShortcut = signal('Ctrl+V');
 
   beforeEach(() => {
     trainer = trainerMock();
     language.set('en');
+    pasteShortcut.set('Ctrl+V');
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
         { provide: TypingSessionStore, useValue: trainer },
         { provide: AppSettingsStore, useValue: { language } },
+        { provide: DeviceStore, useValue: { pasteShortcut } },
         {
           provide: TextSourceService,
           useValue: {
@@ -162,19 +168,34 @@ describe('CustomTextDialog', () => {
     );
   });
 
-  it('keeps the draft and offers manual paste when clipboard access is denied', async () => {
-    open();
-    edit('Keep this draft');
-    readClipboard.mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
-    fixture.nativeElement.querySelector('.paste').click();
-    await fixture.whenStable();
-    expect(field.value).toBe('Keep this draft');
-    expect(fixture.nativeElement.querySelector('#paste-error').textContent).toContain(
-      'editor.pasteError',
-    );
-    expect(document.activeElement).toBe(field);
-    expect(trainer.useCustomText).not.toHaveBeenCalled();
-  });
+  it.each([
+    { language: 'en', shortcut: '⌘V' },
+    { language: 'en', shortcut: 'Ctrl+V' },
+    { language: 'ru', shortcut: '⌘V' },
+    { language: 'ru', shortcut: 'Ctrl+V' },
+  ])(
+    'keeps the draft and offers only $shortcut in $language when clipboard access is denied',
+    async ({ language: locale, shortcut }) => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', en);
+      translate.setTranslation('ru', ru);
+      translate.use(locale);
+      pasteShortcut.set(shortcut);
+      open();
+      edit('Keep this draft');
+      readClipboard.mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
+      fixture.nativeElement.querySelector('.paste').click();
+      await fixture.whenStable();
+      expect(field.value).toBe('Keep this draft');
+      const error = fixture.nativeElement.querySelector('#paste-error').textContent;
+      expect(error).toContain(shortcut);
+      expect(error).not.toContain(shortcut === '⌘V' ? 'Ctrl+V' : '⌘V');
+      expect(error).not.toContain('{{shortcut}}');
+      expect(error).not.toContain('editor.pasteError');
+      expect(document.activeElement).toBe(field);
+      expect(trainer.useCustomText).not.toHaveBeenCalled();
+    },
+  );
 
   it('ignores a pending clipboard read after the dialog has closed and reopened', async () => {
     let resolveRead: (text: string) => void = () => undefined;

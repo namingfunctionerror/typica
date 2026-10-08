@@ -88,7 +88,7 @@ export function backspace(
   session: TypingSession,
   options: TypingOptions = DEFAULT_OPTIONS,
 ): TypingSession {
-  if (session.status === 'finished' || session.status === 'paused' || session.input.length === 0) {
+  if (session.status === 'finished' || session.input.length === 0) {
     return session;
   }
 

@@ -11,6 +11,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { Select, type SelectOption } from '../../../shared/select/select';
 import { AppSettingsStore } from '../../../state/app-settings.store';
+import { DeviceStore } from '../../../state/device.store';
 import { TextSourceService } from '../data/text-source.service';
 import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from '../domain/text';
 import { TypingSessionStore } from '../typing-session.store';
@@ -31,6 +32,7 @@ export class CustomTextDialog {
   private readonly editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   private readonly draftField = viewChild.required<ElementRef<HTMLTextAreaElement>>('draftField');
   private clipboardRequest = 0;
+  protected readonly device = inject(DeviceStore);
   protected readonly limit = MAX_CUSTOM_TEXT_LENGTH;
   protected readonly draft = signal('');
   protected readonly selectedId = signal('');

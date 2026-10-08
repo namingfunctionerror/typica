@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('uses English by default with a dark language badge and a catalog inside Text settings', async ({
+test('uses English by default with a dark language badge and a catalog inside Text', async ({
   page,
 }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -44,6 +44,8 @@ test('uses English by default with a dark language badge and a catalog inside Te
   await expect(page.locator('#text-language')).toHaveCount(0);
   await expect(page.locator('.toolbar [role="combobox"]')).toHaveCount(0);
   await expect(page.locator('#practice-text')).not.toBeVisible();
+  await expect(page.locator('.text-settings-button')).toHaveAccessibleName('Text');
+  await expect(page.locator('.text-settings-button img')).toHaveAttribute('src', 'icons/text.svg');
   const englishText = await page.locator('.exercise').innerText();
 
   await page.locator('.language-button').click();
@@ -51,12 +53,12 @@ test('uses English by default with a dark language badge and a catalog inside Te
   await expect(page.locator('.exercise')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('.exercise')).not.toHaveText(englishText);
   await page.locator('.text-settings-button').click();
-  await expect(editor(page)).toHaveAccessibleName('Настройки текста');
-  await expect(editor(page).getByRole('combobox')).toHaveAttribute('value', 'ru-001');
+  await expect(editor(page)).toHaveAccessibleName('Текст');
+  await expect(editor(page).getByRole('combobox')).toHaveAttribute('value', /^ru-/);
   await expect(editor(page).getByRole('option', { includeHidden: true })).toHaveCount(50);
 });
 
-test('previews both caret animations, applies an inverted block and remembers the selected style', async ({
+test('previews a static rounded block, applies it and remembers the selected style', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -73,11 +75,29 @@ test('previews both caret animations, applies an inverted block and remembers th
       (element) => getComputedStyle(element, '::after').animationName,
     ),
   ).toMatch(/caret-pulse$/);
-  await expect(blockPreview).toHaveCSS('animation-name', /block-pulse$/);
+  await expect(blockPreview).toHaveCSS('animation-name', 'none');
+  const previewShape = await blockPreview.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      height: element.getBoundingClientRect().height,
+      sampleHeight: element.parentElement!.getBoundingClientRect().height,
+      radius: parseFloat(style.borderRadius),
+    };
+  });
+  expect(previewShape.height).toBeLessThan(previewShape.sampleHeight);
+  expect(previewShape.radius).toBeGreaterThan(1);
   await block.check();
   await closeSettings(page);
   await expect(page.locator('.card')).toHaveClass(/block-caret/);
-  await expect(page.locator('.current')).toHaveCSS('animation-name', /block-cursor-pulse$/);
+  await expect(page.locator('.current')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.current')).toHaveCSS('box-shadow', 'none');
+  expect(
+    await page
+      .locator('.current')
+      .evaluate((element) => parseFloat(getComputedStyle(element).borderRadius)),
+  ).toBeGreaterThan(1);
+  await expect(page.locator('.current')).toHaveCSS('color', 'rgb(254, 252, 250)');
+  await expect(page.locator('.current')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.current')).toHaveCSS('color', 'rgb(254, 252, 250)');
@@ -107,7 +127,7 @@ test('previews both caret animations, applies an inverted block and remembers th
   ).toBe('2px');
 });
 
-test('counts grouped mistakes once in percentages and retains attempts when correcting', async ({
+test('calculates percentages from the full exercise and retains grouped mistakes after correction', async ({
   page,
 }) => {
   await useText(page, 'abcdef');
@@ -119,28 +139,28 @@ test('counts grouped mistakes once in percentages and retains attempts when corr
   await expect(page.getByTestId('errors')).toHaveText('0.0%');
   await page.keyboard.insertText('aXY');
   await expect(field(page)).toHaveValue('aXY');
-  // One correct attempt plus one grouped error = 1 / 2; extra group input adds no units.
-  await expect(page.getByTestId('errors')).toHaveText('50.0%');
+  // One grouped mistake / six exercise characters, regardless of typing progress.
+  await expect(page.getByTestId('errors')).toHaveText('16.7%');
   await page.keyboard.insertText('z');
-  await expect(page.getByTestId('errors')).toHaveText('50.0%');
+  await expect(page.getByTestId('errors')).toHaveText('16.7%');
   await page.keyboard.press('Backspace');
   await expect(field(page)).toHaveValue('a');
-  await expect(page.getByTestId('errors')).toHaveText('50.0%');
+  await expect(page.getByTestId('errors')).toHaveText('16.7%');
   await page.keyboard.insertText('b');
-  await expect(page.getByTestId('errors')).toHaveText('33.3%');
+  await expect(page.getByTestId('errors')).toHaveText('16.7%');
   await page.keyboard.insertText('cdef');
   await expect(page.getByRole('dialog', { name: 'Complete. Nicely done!' })).toBeVisible();
-  await expect(page.getByTestId('result-errors')).toHaveText('14.3%');
+  await expect(page.getByTestId('result-errors')).toHaveText('16.7%');
   await page.getByRole('button', { name: 'Repeat text', exact: true }).click();
   await expect(page.getByTestId('errors')).toHaveText('0.0%');
   await openSettings(page);
   await settings(page).locator('#merge-errors').uncheck();
   await closeSettings(page);
   await page.keyboard.insertText('aXY');
-  await expect(page.getByTestId('errors')).toHaveText('66.7%');
+  await expect(page.getByTestId('errors')).toHaveText('33.3%');
   await page.keyboard.press('Backspace');
   await expect(field(page)).toHaveValue('aX');
-  await expect(page.getByTestId('errors')).toHaveText('66.7%');
+  await expect(page.getByTestId('errors')).toHaveText('33.3%');
   await openSettings(page);
   await settings(page).locator('input[name="error-display"][value="count"]').check();
   await closeSettings(page);
@@ -148,10 +168,7 @@ test('counts grouped mistakes once in percentages and retains attempts when corr
   await expect(field(page)).toHaveValue('aX');
 });
 
-test('resets preferences and language without closing settings and restores the English exercise', async ({
-  page,
-}) => {
-  const englishText = await page.locator('.exercise').innerText();
+test('resets preferences without changing the language, exercise or progress', async ({ page }) => {
   await page.locator('.language-button').click();
   await useText(page, 'котёнок');
   await page.keyboard.insertText('ка');
@@ -169,9 +186,9 @@ test('resets preferences and language without closing settings and restores the 
   }
   await settings(page).getByRole('button', { name: 'Сбросить настройки', exact: true }).click();
   await expect(settings(page)).toBeVisible();
-  await expect(settings(page)).toHaveAccessibleName('Settings');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.language-badge')).toHaveText('en');
+  await expect(settings(page)).toHaveAccessibleName('Настройки');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('.language-badge')).toHaveText('ru');
   await expect(settings(page).locator('#practice-font-size')).toHaveValue('16');
   await expect(
     settings(page).locator('input[name="caret-style"][value="underline"]'),
@@ -186,11 +203,11 @@ test('resets preferences and language without closing settings and restores the 
   for (const id of ['show-time', 'show-speed', 'show-errors', 'show-progress']) {
     await expect(settings(page).locator(`#${id}`)).toBeChecked();
   }
-  await expect(page.locator('.exercise')).toHaveText(englishText);
-  await expect(field(page)).toHaveValue('');
-  await expect(page.getByTestId('errors')).toHaveText('0');
+  await expect(page.locator('.exercise')).toHaveText('котёнок');
+  await expect(field(page)).toHaveValue('ка');
+  await expect(page.getByTestId('errors')).toHaveText('1');
   await expect(page.getByTestId('time')).toHaveText('00:00');
-  await expect(page.locator('.pause')).toBeDisabled();
+  await expect(page.locator('.card')).toHaveClass(/paused/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('typica.settings')!));
   expect(saved).toEqual({
     fontSize: 16,
@@ -207,8 +224,8 @@ test('resets preferences and language without closing settings and restores the 
   });
   await closeSettings(page);
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.exercise')).toHaveText(englishText);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('.exercise')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('.card')).not.toHaveClass(/block-caret/);
 });
 
@@ -266,7 +283,7 @@ test('shows an inline manual-paste fallback after clipboard denial without alter
   await draft.fill('Keep my draft');
   await editor(page).getByRole('button', { name: 'Paste', exact: true }).click();
   await expect(editor(page).getByRole('status')).toHaveText(
-    'Clipboard access is unavailable. Paste directly with ⌘V or Ctrl+V instead.',
+    /Clipboard access is unavailable\. Paste directly with (⌘V|Ctrl\+V) instead\./,
   );
   await expect(draft).toHaveValue('Keep my draft');
   await expect(draft).toBeFocused();

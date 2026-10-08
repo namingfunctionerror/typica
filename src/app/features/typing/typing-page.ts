@@ -68,6 +68,7 @@ export class TypingPage {
   }
 
   protected openSettings(): void {
+    this.trainer.pause();
     this.settings().open();
   }
   protected showResults(): void {
@@ -87,6 +88,7 @@ export class TypingPage {
   }
 
   protected openEditor(): void {
+    this.trainer.pause();
     this.editor().open();
   }
 

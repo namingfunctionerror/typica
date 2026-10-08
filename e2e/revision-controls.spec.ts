@@ -5,7 +5,7 @@ const restart = (page: Page) => page.getByRole('button', { name: 'Restart', exac
 const pause = (page: Page) => page.locator('.session-actions .pause');
 
 async function useText(page: Page, text = 'abcdefghij'): Promise<void> {
-  await page.getByRole('button', { name: 'Text settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await expect(field(page)).toBeFocused();
@@ -149,7 +149,7 @@ test('keeps the logo non-interactive and animates six letters without its dot', 
   expect(await brand.locator('.dot').evaluate((element) => element.getAnimations().length)).toBe(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.runFor(100);
-  expect(await brand.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
-    0,
-  );
+  await expect
+    .poll(() => brand.evaluate((element) => element.getAnimations({ subtree: true }).length))
+    .toBe(0);
 });

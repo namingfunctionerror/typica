@@ -5,7 +5,7 @@ const settings = (page: Page) => page.locator('app-settings-panel dialog');
 const pauseButton = (page: Page) => page.locator('.session-actions .pause');
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await expect(field(page)).toBeFocused();
@@ -124,7 +124,7 @@ test('auto-pauses at five seconds, excludes idle time and resumes with the next 
   // Let Angular paint the state change scheduled at the exact five-second deadline.
   await page.clock.runFor(16);
   await expect(page.locator('.card')).toHaveClass(/paused/);
-  await expect(page.locator('.pause-status')).toHaveText('Пауза — продолжите печатать');
+  await expect(page.locator('.pause-status')).toContainText('Пауза');
   await expect(page.getByTestId('time')).toHaveText('00:05');
   await page.clock.runFor(20_000);
   await expect(page.getByTestId('time')).toHaveText('00:05');
@@ -135,20 +135,18 @@ test('auto-pauses at five seconds, excludes idle time and resumes with the next 
   await expect(page.getByTestId('time')).toHaveText('00:06');
 });
 
-test('manual pause blocks input and backspace; the button and Escape resume without a space', async ({
-  page,
-}) => {
+test('manual pause ignores wrong input; the button and Escape still resume', async ({ page }) => {
   await useText(page, 'abcdef');
   await page.keyboard.insertText('a');
   await pauseButton(page).click();
-  await expect(field(page)).toHaveAttribute('readonly', '');
+  await expect(field(page)).not.toHaveAttribute('readonly');
   await expect(page.locator('.card')).toHaveClass(/paused/);
   const frozenTime = await page.getByTestId('time').innerText();
   await freezeClock(page);
   await page.clock.runFor(10_000);
   await expect(page.getByTestId('time')).toHaveText(frozenTime);
   await page.keyboard.insertText('wrong');
-  await page.keyboard.press('Backspace');
+  await expect(page.locator('.card')).toHaveClass(/paused/);
   await expect(field(page)).toHaveValue('a');
   await expect(page.getByTestId('errors')).toHaveText('0');
   await page.keyboard.press('Escape');
@@ -171,15 +169,15 @@ test('manual pause blocks input and backspace; the button and Escape resume with
 test('does not handle the pause shortcut inside the custom-text dialog', async ({ page }) => {
   await useText(page, 'abcdef');
   await page.keyboard.insertText('a');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   const draft = page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true });
   await draft.fill('свой текст');
   await page.keyboard.press('Escape');
   await expect(page.locator('app-custom-text-dialog dialog')).not.toBeVisible();
   await expect(field(page)).toBeFocused();
-  await expect(page.locator('.card')).not.toHaveClass(/paused/);
+  await expect(page.locator('.card')).toHaveClass(/paused/);
   await expect(field(page)).toHaveValue('a');
-  await expect(pauseButton(page)).toHaveAttribute('aria-label', 'Пауза');
+  await expect(pauseButton(page)).toHaveAttribute('aria-label', 'Продолжить');
 });
 
 test('smoothly scrolls long text and cancels stale movement on correction and restart', async ({

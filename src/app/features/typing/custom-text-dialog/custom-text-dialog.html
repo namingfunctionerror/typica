@@ -83,7 +83,7 @@
       </div>
       @if (pasteError()) {
         <p class="paste-error" id="paste-error" role="status">
-          {{ 'editor.pasteError' | translate }}
+          {{ 'editor.pasteError' | translate: { shortcut: device.pasteShortcut() } }}
         </p>
       }
     </section>

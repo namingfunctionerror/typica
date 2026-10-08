@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Настройки текста' })).not.toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Текст' })).not.toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -18,13 +18,16 @@ test('returns from a custom exercise to a fresh catalog session', async ({ page 
   const exercise = page.locator('.exercise');
   const defaultText = await exercise.innerText();
   const defaultProgress = await page.getByTestId('progress').innerText();
+  await page.locator('.text-settings-button').click();
+  const originalTitle = await page.locator('#practice-text').innerText();
+  await page.keyboard.press('Escape');
 
   await useText(page, 'кот');
   await page.keyboard.insertText('ка');
   await expect(page.getByTestId('errors')).toHaveText('1');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page.locator('#practice-text').click();
-  await page.getByRole('option').first().click();
+  await page.getByRole('option', { name: originalTitle, exact: true }).click();
   // Selecting a catalog source only changes the draft until it is applied.
   await expect(exercise).toHaveText('кот');
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
@@ -38,7 +41,7 @@ test('returns from a custom exercise to a fresh catalog session', async ({ page 
   await expect(page.getByTestId('time')).toHaveText('00:00');
   await expect(page.getByTestId('speed')).toHaveText('0');
 
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }),
   ).toHaveValue('');
@@ -48,7 +51,7 @@ test('returns from a custom exercise to a fresh catalog session', async ({ page 
   await expect(exercise).toHaveText('новый');
   await page.getByRole('button', { name: 'Начать заново', exact: true }).click();
   await expect(exercise).toHaveText('новый');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }),
   ).toHaveValue('новый');
@@ -109,7 +112,7 @@ test('pulses the cursor only with focus and respects reduced motion', async ({ p
   expect(
     await cursor.evaluate((element) => getComputedStyle(element, '::after').animationDuration),
   ).toBe('1.2s');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).focus();
+  await page.getByRole('button', { name: 'Текст', exact: true }).focus();
   expect(await animation()).toBe('none');
   await field.focus();
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -120,7 +123,7 @@ test('pulses the cursor only with focus and respects reduced motion', async ({ p
 test('keeps 1999 and 2000 graphemes, truncates 2001 without splitting an emoji', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   const draft = page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true });
   const family = '👨‍👩‍👧‍👦';
   for (const size of [1999, 2000]) {
@@ -136,7 +139,7 @@ test('keeps 1999 and 2000 graphemes, truncates 2001 without splitting an emoji',
   await expect(page.getByText('Оставлены первые 2000 символов.')).toBeVisible();
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await expect(page.getByTestId('progress')).toHaveText('0 / 2000');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await expect(draft).toHaveValue(retained);
 });
 
@@ -157,7 +160,7 @@ test('preserves whitespace, newlines and tabs in a custom exercise and accepts t
   await expect(page.getByTestId('progress')).toHaveText('8 / 8');
   await expect(page.getByRole('dialog', { name: 'Готово. Хорошая работа!' })).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть результаты' }).click();
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }),
   ).toHaveValue(text);
@@ -168,7 +171,7 @@ test('rejects blank exercises and preserves a running session on cancel or Escap
 }) => {
   await useText(page, 'кот');
   await page.keyboard.insertText('к');
-  const open = page.getByRole('button', { name: 'Настройки текста', exact: true });
+  const open = page.getByRole('button', { name: 'Текст', exact: true });
   const draft = page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true });
   const apply = page.getByRole('button', { name: 'Начать тренировку', exact: true });
   await open.click();
@@ -182,7 +185,7 @@ test('rejects blank exercises and preserves a running session on cancel or Escap
   await open.click();
   await draft.fill('другой текст');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Настройки текста' })).not.toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Текст' })).not.toBeVisible();
   await expect(page.getByTestId('progress')).toHaveText('1 / 3');
   await expect(page.getByTestId('errors')).toHaveText('0');
 });
@@ -190,7 +193,7 @@ test('rejects blank exercises and preserves a running session on cancel or Escap
 test('allows clipboard paste into the editor, blocks it during typing and lets Tab leave', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   const draft = page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true });
   await page.evaluate(() => navigator.clipboard.writeText('кот'));
   await draft.press('ControlOrMeta+V');
@@ -261,8 +264,8 @@ test('keeps the main screen and editor within desktop viewports', async ({ page 
       height,
     );
     await page.screenshot({ path: testInfo.outputPath(`main-${width}x${height}.png`) });
-    await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
-    const box = await page.getByRole('dialog', { name: 'Настройки текста' }).boundingBox();
+    await page.getByRole('button', { name: 'Текст', exact: true }).click();
+    const box = await page.getByRole('dialog', { name: 'Текст' }).boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeGreaterThanOrEqual(0);

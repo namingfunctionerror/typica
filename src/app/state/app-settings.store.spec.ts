@@ -211,7 +211,7 @@ describe('AppSettingsStore', () => {
     expect(store.textLanguage()).toBe('ru');
   });
 
-  it('resets every preference and the UI language to the original defaults', () => {
+  it('resets practice preferences while preserving the current language', () => {
     store.initialize();
     store.setLanguage('ru');
     store.setFontSize(28);
@@ -226,10 +226,11 @@ describe('AppSettingsStore', () => {
     store.setStopOnError(false);
     store.setMergeErrors(false);
     store.resetToDefaults();
-    expect(store.language()).toBe('en');
-    expect(store.textLanguage()).toBe('en');
-    expect(document.documentElement.lang).toBe('en');
-    expect(document.defaultView!.localStorage.getItem('typica.language')).toBe('en');
+    expect(store.language()).toBe('ru');
+    expect(store.textLanguage()).toBe('ru');
+    expect(document.documentElement.lang).toBe('ru');
+    expect(document.title).toBe('Typica — тренировка печати');
+    expect(document.defaultView!.localStorage.getItem('typica.language')).toBe('ru');
     expect(JSON.parse(document.defaultView!.localStorage.getItem('typica.settings')!)).toEqual({
       fontSize: 16,
       showTime: true,

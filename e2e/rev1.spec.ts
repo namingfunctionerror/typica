@@ -5,7 +5,7 @@ const results = (page: Page) => page.locator('app-results-dialog dialog');
 const settings = (page: Page) => page.locator('app-settings-panel dialog');
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill(text);
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await expect(typingField(page)).toBeFocused();
@@ -203,7 +203,7 @@ test('offers all texts in the interface language and avoids a repeated random pa
   await expect(page.locator('#text-language')).toHaveCount(0);
   await expect(page.locator('.exercise')).not.toHaveText(russianText);
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveValue('');
-  expect(await selectedPassage(page, 'en-001')).toBe('en-001');
+  expect(await selectedPassage(page)).toMatch(/^en-\d{3}$/);
   await page.locator('.text-settings-button').click();
   await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
   await page.keyboard.press('Escape');
@@ -218,7 +218,7 @@ test('offers all texts in the interface language and avoids a repeated random pa
   }
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  expect(await selectedPassage(page, 'en-001')).toBe('en-001');
+  expect(await selectedPassage(page)).toMatch(/^en-\d{3}$/);
   await page.locator('.text-settings-button').click();
   await expect(page.locator('#practice-text-options [role="option"]')).toHaveCount(50);
 });

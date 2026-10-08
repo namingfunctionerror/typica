@@ -15,7 +15,7 @@ test('starts in English, switches interface and text language, and restores the 
 
   await language.click();
   await expect(language).toHaveAccessibleName('Переключить на английский');
-  await expect(page.getByRole('button', { name: 'Настройки текста', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Текст', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Поле набора', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Начать заново', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
@@ -33,8 +33,8 @@ test('starts in English, switches interface and text language, and restores the 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page).toHaveTitle('Typica — тренировка печати');
   await language.click();
-  await page.getByRole('button', { name: 'Text settings', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Text settings', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Text', exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('My text');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await expect(page.locator('.exercise')).toHaveText('My text');
@@ -46,7 +46,7 @@ test('starts a fresh localized catalog exercise when language changes from a cus
 }) => {
   await page.goto('/');
   const englishText = await page.locator('.exercise').innerText();
-  await page.getByRole('button', { name: 'Text settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('cat');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('cz');
@@ -61,10 +61,11 @@ test('starts a fresh localized catalog exercise when language changes from a cus
   await expect(page.getByTestId('time')).toHaveText('00:00');
   await expect(page.locator('.pause')).toBeDisabled();
   await page.locator('.language-button').click();
-  await expect(page.locator('.exercise')).toHaveText(englishText);
+  await expect(page.locator('.exercise')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.exercise')).not.toHaveText('cat');
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveValue('');
-  await page.getByRole('button', { name: 'Text settings', exact: true }).click();
-  await expect(page.locator('#practice-text')).toHaveAttribute('value', 'en-001');
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect(page.locator('#practice-text')).toHaveAttribute('value', /^en-/);
   await expect(page.getByRole('textbox', { name: 'Your practice text', exact: true })).toHaveValue(
     '',
   );
@@ -74,7 +75,7 @@ test('falls back to English for an unsupported saved language', async ({ page })
   await page.addInitScript(() => localStorage.setItem('typica.language', 'unsupported'));
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Text settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Text', exact: true })).toBeVisible();
 });
 
 test('persists only application preferences across reload, never the session or editor draft', async ({
@@ -82,25 +83,25 @@ test('persists only application preferences across reload, never the session or 
 }) => {
   await page.goto('/');
   await page.locator('.language-button').click();
-  const defaultText = await page.locator('.exercise').innerText();
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill('кот');
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await page.keyboard.insertText('ка');
   await expect(page.getByTestId('errors')).toHaveText('1');
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await page
     .getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true })
     .fill('unsaved draft');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.locator('.exercise')).toHaveText(defaultText);
+  await expect(page.locator('.exercise')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('.exercise')).not.toHaveText('кот');
   await expect(page.getByTestId('progress')).toHaveText(/^0 \/ /);
   await expect(page.getByTestId('errors')).toHaveText('0');
   await expect(page.getByTestId('time')).toHaveText('00:00');
   await expect(page.getByTestId('speed')).toHaveText('0');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await page.getByRole('button', { name: 'Настройки текста', exact: true }).click();
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }),
   ).toHaveValue('');
@@ -117,7 +118,7 @@ test('still switches language when localStorage is unavailable', async ({ page }
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('.language-button').click();
-  await expect(page.getByRole('button', { name: 'Настройки текста', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Текст', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page).toHaveTitle('Typica — тренировка печати');
 });

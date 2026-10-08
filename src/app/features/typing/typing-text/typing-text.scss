@@ -4,7 +4,8 @@
 }
 .card {
   position: relative;
-  min-height: 231px;
+  // Eight line heights plus padding, capped for shorter screens.
+  height: min(calc(48px + 12 * var(--typing-font-size, 16px)), max(160px, 40svh));
   padding: 24px;
   border-radius: 8px;
   background: var(--surface);
@@ -16,8 +17,7 @@
 }
 .exercise {
   position: relative;
-  max-height: 300px;
-  min-height: 183px;
+  height: 100%;
   padding-inline-end: 8px;
   padding-block-end: 0.25em;
   overflow: auto;
@@ -57,7 +57,7 @@
   width: 7px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card:focus-within:not(.paused) .current::after {
+  .card:not(.block-caret):focus-within:not(.paused) .current::after {
     animation: cursor-pulse 1.2s ease-in-out infinite;
   }
 }
@@ -132,36 +132,11 @@
 .block-caret .current {
   color: var(--page);
   background: var(--ink);
-  box-shadow:
-    0 0.18em 0 var(--ink),
-    0 -0.08em 0 var(--ink);
-  border-radius: 1px;
+  border-radius: 0.15em;
 }
 .block-caret .current::after {
   display: none;
 }
 .block-caret .trailing-cursor {
   width: 1ch;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .block-caret:focus-within:not(.paused) .current {
-    animation: block-cursor-pulse 1.2s ease-in-out infinite;
-  }
-}
-@keyframes block-cursor-pulse {
-  0%,
-  100% {
-    color: var(--page);
-    background: var(--ink);
-    box-shadow:
-      0 0.18em 0 var(--ink),
-      0 -0.08em 0 var(--ink);
-  }
-  50% {
-    color: var(--muted);
-    background: transparent;
-    box-shadow:
-      0 0.18em 0 transparent,
-      0 -0.08em 0 transparent;
-  }
 }

@@ -10,7 +10,7 @@ export interface TypingMetrics {
   readonly typedWords: number;
   readonly totalWords: number;
   readonly errors: number;
-  /** Cumulative error units / cumulative accepted input units, from 0 to 100. */
+  /** Cumulative error units / total exercise characters; repeated mistakes can exceed 100%. */
   readonly errorPercentage: number;
   readonly charactersPerMinute: number;
   /** Fraction of the exercise currently entered, between 0 and 1. */
@@ -58,8 +58,7 @@ export function getMetrics(session: TypingSession, nowMs: number): TypingMetrics
     typedWords,
     totalWords,
     errors: session.errors,
-    errorPercentage:
-      session.countedInputs > 0 ? Math.min(100, (session.errors / session.countedInputs) * 100) : 0,
+    errorPercentage: totalCharacters > 0 ? (session.errors / totalCharacters) * 100 : 0,
     charactersPerMinute: elapsedMs > 0 ? (correctCharacters * 60_000) / elapsedMs : 0,
     progress: totalCharacters > 0 ? typedCharacters / totalCharacters : 0,
   };

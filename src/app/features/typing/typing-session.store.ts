@@ -29,7 +29,7 @@ const IDLE_PAUSE_MS = 5_000;
 export const TypingSessionStore = signalStore(
   withState(() => {
     const settings = inject(AppSettingsStore);
-    const passage = inject(TextSourceService).getTexts(settings.textLanguage())[0];
+    const passage = inject(TextSourceService).getRandomText(settings.textLanguage());
     return {
       session: createSession(preparePracticeText(passage.text)),
       passage: passage as PracticeText | null,
@@ -71,7 +71,7 @@ export const TypingSessionStore = signalStore(
     function syncLanguage(language: Language): void {
       if (language === currentLanguage) return;
       currentLanguage = language;
-      usePassage(source.getTexts(language)[0]);
+      usePassage(source.getRandomText(language));
     }
 
     function options() {
@@ -126,29 +126,24 @@ export const TypingSessionStore = signalStore(
       stopClock();
     }
 
-    function beginInput(now: number): boolean {
-      if (store.session().status === 'finished' || store.session().pauseReason === 'manual')
-        return false;
-      pauseIfIdle(now);
-      if (store.session().status === 'paused') {
-        patchState(store, { session: resumeSession(store.session(), now) });
-        lastSpeedUpdate = now;
-      }
-      lastActivityAt = now;
-      return true;
-    }
-
     return {
       type(value: string): void {
         if (!value || store.session().characters.length === 0) return;
+        const now = performance.now();
+        pauseIfIdle(now);
+        const previous = store.session();
+        const expected = previous.characters[previous.input.length];
+        if (previous.status === 'finished') return;
         if (
-          store.session().status === 'ready' &&
-          !charactersMatch(segmentText(value)[0], store.session().characters[0])
+          (previous.status === 'ready' || previous.status === 'paused') &&
+          (!expected || !charactersMatch(segmentText(value)[0], expected))
         )
           return;
-        const now = performance.now();
-        if (!beginInput(now)) return;
-        patchState(store, { _now: now, session: typeText(store.session(), value, now, options()) });
+        const session = typeText(resumeSession(previous, now), value, now, options());
+        // A pending mistake can block even a matching next character until it is erased.
+        if (previous.status === 'paused' && session.input.length === previous.input.length) return;
+        lastActivityAt = now;
+        patchState(store, { _now: now, session });
         if (store.session().status === 'running' && timer === undefined) {
           lastSpeedUpdate = now;
           startClock();
@@ -158,9 +153,17 @@ export const TypingSessionStore = signalStore(
         }
       },
       erase(): void {
+        if (store.session().status === 'finished') return;
         const now = performance.now();
-        if (!beginInput(now)) return;
-        patchState(store, { _now: now, session: backspace(store.session(), options()) });
+        pauseIfIdle(now);
+        const session = backspace(store.session(), options());
+        if (session.status === 'paused') {
+          patchState(store, { session });
+          patchState(store, { displayedSpeed: store.metrics().charactersPerMinute });
+          return;
+        }
+        lastActivityAt = now;
+        patchState(store, { _now: now, session });
         startClock();
       },
       pause,
@@ -180,7 +183,7 @@ export const TypingSessionStore = signalStore(
         return true;
       },
       useDefaultText(): void {
-        usePassage(source.getTexts(settings.textLanguage())[0]);
+        usePassage(source.getRandomText(settings.textLanguage()));
       },
       selectText(id: string): void {
         const passage = source.getTexts(settings.textLanguage()).find((text) => text.id === id);

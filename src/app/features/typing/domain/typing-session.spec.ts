@@ -56,7 +56,7 @@ describe('typing session', () => {
       typedWords: 1,
       totalWords: 1,
       errors: 1,
-      errorPercentage: 25,
+      errorPercentage: (1 / 3) * 100,
       charactersPerMinute: 90,
       progress: 1,
     });
@@ -200,12 +200,17 @@ describe('typing session', () => {
     expect(session.errors).toBe(3);
   });
 
-  it('excludes multiple pauses from elapsed time and rejects input while paused', () => {
+  it('excludes multiple pauses from elapsed time and rejects typed text while paused', () => {
     let session = typeText(createSession('abc'), 'a', 100);
     session = pauseSession(session, 500);
     expect(session).toMatchObject({ status: 'paused', pauseReason: 'manual', pausedAt: 500 });
     expect(typeText(session, 'b', 1_000)).toBe(session);
-    expect(backspace(session)).toBe(session);
+    expect(backspace(session)).toMatchObject({
+      status: 'paused',
+      pauseReason: 'manual',
+      pausedAt: 500,
+      input: [],
+    });
     expect(getMetrics(session, 5_000).elapsedMs).toBe(400);
     session = resumeSession(session, 5_000);
     session = typeText(session, 'b', 5_100);
@@ -216,6 +221,23 @@ describe('typing session', () => {
     expect(getMetrics(session, 50_000).elapsedMs).toBe(700);
     expect(pauseSession(session, 50_000)).toBe(session);
     expect(resumeSession(session, 50_000)).toBe(session);
+  });
+
+  it('erases a merged mistake during a pause while preserving pause state and error history', () => {
+    const options = { stopOnError: false, mergeErrors: true };
+    let session = typeText(createSession('abcdef'), 'axcy', 100, options);
+    session = pauseSession(session, 500, 'idle');
+
+    const corrected = backspace(session, options);
+    expect(corrected).toMatchObject({
+      status: 'paused',
+      pauseReason: 'idle',
+      pausedAt: 500,
+      input: ['a'],
+      errors: 1,
+      countedInputs: 2,
+    });
+    expect(getMetrics(corrected, 10_000).elapsedMs).toBe(400);
   });
 
   it('does not resume an exercise until typing has started it', () => {

@@ -62,7 +62,7 @@ export class TypingText {
       event.ctrlKey ||
       event.altKey ||
       this.composing ||
-      this.session().status !== 'ready'
+      !['ready', 'paused'].includes(this.session().status)
     )
       return;
     const target = event.target as HTMLElement | null;
@@ -72,7 +72,13 @@ export class TypingText {
       this.document.querySelector('dialog[open], [popover]:popover-open:not([role="tooltip"])')
     )
       return;
-    const expected = this.session().characters[0];
+    if (event.key === 'Backspace' && this.session().status === 'paused') {
+      event.preventDefault();
+      this.trainer.erase();
+      this.focus();
+      return;
+    }
+    const expected = this.session().characters[this.session().input.length];
     const character =
       event.key === 'Enter' ? '\n' : event.key === ' ' && expected === '\t' ? '\t' : event.key;
     if (segmentText(character).length !== 1 || !expected || !charactersMatch(character, expected))
@@ -88,8 +94,7 @@ export class TypingText {
   }
 
   protected inputBlocked(): boolean {
-    const session = this.session();
-    return session.status === 'finished' || session.pauseReason === 'manual';
+    return this.session().status === 'finished';
   }
 
   isCorrect(index: number): boolean {

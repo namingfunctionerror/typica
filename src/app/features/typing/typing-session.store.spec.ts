@@ -38,11 +38,15 @@ function sourceMock(text: string) {
   ];
   return {
     getTexts,
-    getRandomText: (language: 'ru' | 'en') => ({
-      ...getTexts(language)[0],
-      id: language + '-002',
-      text: language === 'ru' ? 'ещё текст' : 'next text',
-    }),
+    getRandomText: vi.fn((language: 'ru' | 'en', excludeId?: string) =>
+      excludeId
+        ? {
+            ...getTexts(language)[0],
+            id: language + '-002',
+            text: language === 'ru' ? 'ещё текст' : 'next text',
+          }
+        : getTexts(language)[0],
+    ),
   };
 }
 
@@ -72,6 +76,33 @@ describe('TypingSessionStore', () => {
     TestBed.resetTestingModule();
     vi.useRealTimers();
   });
+
+  it.each(['ru', 'en'] as const)(
+    'starts with a random passage from the full %s catalog',
+    (language) => {
+      const settings = settingsMock();
+      settings.setLanguage(language);
+      const source = new TextSourceService();
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.999999);
+      const otherInjector = Injector.create({
+        parent: TestBed.inject(EnvironmentInjector),
+        providers: [
+          TypingSessionStore,
+          { provide: TextSourceService, useValue: source },
+          { provide: AppSettingsStore, useValue: settings },
+        ],
+      });
+      try {
+        const other = otherInjector.get(TypingSessionStore);
+        TestBed.tick();
+        expect(other.passage()).toEqual(source.getTexts(language).at(-1));
+        expect(random).toHaveBeenCalledTimes(1);
+      } finally {
+        otherInjector.destroy();
+        random.mockRestore();
+      }
+    },
+  );
 
   it('waits for the first committed character before starting its clock', () => {
     vi.advanceTimersByTime(500);
@@ -300,6 +331,8 @@ describe('TypingSessionStore', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
   it('changes practice language and random text with a fresh clock and supported passage', () => {
+    const source = injector.get(TextSourceService);
+    expect(source.getRandomText).toHaveBeenCalledExactlyOnceWith('ru');
     service.type('к');
     vi.advanceTimersByTime(600);
     service.changeLanguage('en');
@@ -308,10 +341,13 @@ describe('TypingSessionStore', () => {
     expect(service.passage()?.id).toBe('en-001');
     expect(service.custom()).toBe(false);
     expect(vi.getTimerCount()).toBe(0);
+    expect(source.getRandomText).toHaveBeenNthCalledWith(2, 'en');
+    expect(source.getRandomText).toHaveBeenCalledTimes(2);
     service.type('h');
     service.nextText();
     expect(service.session().text).toBe('next text');
     expect(service.passage()?.id).toBe('en-002');
+    expect(source.getRandomText).toHaveBeenNthCalledWith(3, 'en', 'en-001');
     expect(service.displayedSpeed()).toBe(0);
     const session = service.session();
     service.changeLanguage('invalid');
@@ -356,7 +392,7 @@ describe('TypingSessionStore', () => {
     expect(service.displayedSpeed()).toBe(50);
   });
 
-  it('disables play before typing and requires explicit play after a manual pause', () => {
+  it('disables play before typing and still supports explicitly resuming a manual pause', () => {
     vi.advanceTimersByTime(200);
     service.togglePause();
     service.resume();
@@ -370,8 +406,7 @@ describe('TypingSessionStore', () => {
     expect(service.session()).toMatchObject({ status: 'paused', pauseReason: 'manual' });
     expect(service.metrics().elapsedMs).toBe(750);
     vi.advanceTimersByTime(10_000);
-    service.type('о');
-    service.erase();
+    service.type('x');
     expect(service.session().input).toEqual(['к']);
     expect(service.metrics().elapsedMs).toBe(750);
     expect(vi.getTimerCount()).toBe(0);
@@ -385,7 +420,7 @@ describe('TypingSessionStore', () => {
     expect(service.session().status).toBe('finished');
   });
 
-  it('treats backspace as activity and resumes an idle pause', () => {
+  it('treats running backspace as activity but keeps an idle pause while erasing', () => {
     service.type('ко');
     vi.advanceTimersByTime(4_500);
     service.erase();
@@ -395,9 +430,85 @@ describe('TypingSessionStore', () => {
     expect(service.session().status).toBe('paused');
     vi.advanceTimersByTime(5_000);
     service.erase();
-    expect(service.session().status).toBe('running');
+    expect(service.session().status).toBe('paused');
     expect(service.session().input).toEqual([]);
     expect(service.metrics().elapsedMs).toBe(9_500);
+    expect(vi.getTimerCount()).toBe(0);
+    service.type('к');
+    expect(service.session().status).toBe('running');
+    expect(service.metrics().elapsedMs).toBe(9_500);
+  });
+
+  it.each(['manual', 'idle'] as const)(
+    'resumes a %s pause only on the next correct character, consuming it once',
+    (reason) => {
+      service.type('к');
+      vi.advanceTimersByTime(reason === 'idle' ? 5_000 : 750);
+      if (reason === 'manual') service.pause();
+      const paused = service.session();
+      const elapsed = service.metrics().elapsedMs;
+
+      vi.advanceTimersByTime(10_000);
+      service.type('x');
+      expect(service.session()).toBe(paused);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(service.metrics().elapsedMs).toBe(elapsed);
+
+      service.type('о');
+      expect(service.session()).toMatchObject({
+        status: 'running',
+        input: ['к', 'о'],
+        pauseReason: null,
+        errors: 0,
+        countedInputs: 2,
+        pausedDurationMs: 10_000,
+      });
+      expect(service.metrics().elapsedMs).toBe(elapsed);
+      expect(vi.getTimerCount()).toBe(1);
+    },
+  );
+
+  it.each(['manual', 'idle'] as const)(
+    'lets a blocked error be erased during a %s pause before correct input resumes',
+    (reason) => {
+      service.type('кx');
+      vi.advanceTimersByTime(reason === 'idle' ? 5_000 : 750);
+      if (reason === 'manual') service.pause();
+      const paused = service.session();
+      const elapsed = service.metrics().elapsedMs;
+      vi.advanceTimersByTime(10_000);
+
+      service.type('т');
+      expect(service.session()).toBe(paused);
+      service.erase();
+      expect(service.session()).toMatchObject({
+        status: 'paused',
+        pauseReason: reason,
+        pausedAt: paused.pausedAt,
+        input: ['к'],
+        errors: 1,
+      });
+      expect(service.metrics().elapsedMs).toBe(elapsed);
+      expect(vi.getTimerCount()).toBe(0);
+
+      service.type('о');
+      expect(service.session()).toMatchObject({ status: 'running', input: ['к', 'о'], errors: 1 });
+      expect(service.metrics().elapsedMs).toBe(elapsed);
+    },
+  );
+
+  it('keeps a paused mistake at the final position safe until correction', () => {
+    service.useCustomText('ab');
+    service.type('ax');
+    service.pause();
+    const paused = service.session();
+    service.type('b');
+    expect(service.session()).toBe(paused);
+    service.erase();
+    expect(service.session().status).toBe('paused');
+    service.type('b');
+    expect(service.session()).toMatchObject({ status: 'finished', input: ['a', 'b'], errors: 1 });
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('uses the current error preferences and ignores typing beyond a blocked mistake', () => {
