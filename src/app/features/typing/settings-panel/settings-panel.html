@@ -1,0 +1,183 @@
+<dialog #dialog aria-labelledby="settings-title" (close)="closed.emit()">
+  <header>
+    <div>
+      <h2 id="settings-title">{{ 'settings.title' | translate }}</h2>
+      <p>{{ 'settings.description' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      class="close"
+      [attr.aria-label]="'settings.close' | translate"
+      (click)="close()"
+      autofocus
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+  </header>
+
+  <section class="font-settings" aria-labelledby="font-size-label">
+    <div class="setting-heading">
+      <label id="font-size-label" for="practice-font-size">{{
+        'settings.fontSize' | translate
+      }}</label>
+      <output for="practice-font-size">{{ settings.fontSize() }} px</output>
+    </div>
+    <input
+      id="practice-font-size"
+      type="range"
+      min="14"
+      max="32"
+      step="1"
+      [value]="settings.fontSize()"
+      (input)="changeFontSize($event)"
+    />
+    <div class="font-preview" [style.font-size.px]="settings.fontSize()">
+      {{ 'settings.fontPreview' | translate }}
+    </div>
+  </section>
+
+  <section class="error-settings" aria-labelledby="error-settings-title">
+    <h3 id="error-settings-title">{{ 'settings.errorHandling' | translate }}</h3>
+    <label class="toggle-row described-toggle" for="stop-on-error">
+      <span class="toggle-copy">
+        <span>{{ 'settings.stopOnError' | translate }}</span>
+        <small id="stop-on-error-description">{{
+          'settings.stopOnErrorDescription' | translate
+        }}</small>
+      </span>
+      <input
+        id="stop-on-error"
+        type="checkbox"
+        role="switch"
+        aria-describedby="stop-on-error-description"
+        [checked]="settings.stopOnError()"
+        (change)="settings.setStopOnError($any($event.target).checked)"
+      />
+    </label>
+    @if (!settings.stopOnError()) {
+      <label class="toggle-row described-toggle" for="merge-errors">
+        <span class="toggle-copy">
+          <span>{{ 'settings.mergeErrors' | translate }}</span>
+          <small id="merge-errors-description">{{
+            'settings.mergeErrorsDescription' | translate
+          }}</small>
+        </span>
+        <input
+          id="merge-errors"
+          type="checkbox"
+          role="switch"
+          aria-describedby="merge-errors-description"
+          [checked]="settings.mergeErrors()"
+          (change)="settings.setMergeErrors($any($event.target).checked)"
+        />
+      </label>
+    }
+  </section>
+
+  <section class="metric-settings" aria-labelledby="metrics-settings-title">
+    <h3 id="metrics-settings-title">{{ 'settings.metrics' | translate }}</h3>
+    <p>{{ 'settings.metricsDescription' | translate }}</p>
+    <label class="toggle-row" for="show-time">
+      <span>{{ 'settings.showTime' | translate }}</span>
+      <input
+        id="show-time"
+        type="checkbox"
+        role="switch"
+        [checked]="settings.showTime()"
+        (change)="settings.setShowTime($any($event.target).checked)"
+      />
+    </label>
+    <label class="toggle-row" for="show-speed">
+      <span>{{ 'settings.showSpeed' | translate }}</span>
+      <input
+        id="show-speed"
+        type="checkbox"
+        role="switch"
+        [checked]="settings.showSpeed()"
+        (change)="settings.setShowSpeed($any($event.target).checked)"
+      />
+    </label>
+    @if (settings.showSpeed()) {
+      <fieldset class="unit-setting">
+        <legend>{{ 'settings.speedUnit' | translate }}</legend>
+        <div class="unit-options">
+          <label>
+            <input
+              type="radio"
+              name="speed-unit"
+              value="cpm"
+              [checked]="settings.speedUnit() === 'cpm'"
+              (change)="settings.setSpeedUnit('cpm')"
+            />
+            <span>{{ 'settings.cpm' | translate }}</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="speed-unit"
+              value="wpm"
+              [checked]="settings.speedUnit() === 'wpm'"
+              (change)="settings.setSpeedUnit('wpm')"
+            />
+            <span>{{ 'settings.wpm' | translate }}</span>
+          </label>
+        </div>
+        <p class="unit-note">{{ 'settings.speedExplanation' | translate }}</p>
+      </fieldset>
+    }
+    <label class="toggle-row" for="show-errors">
+      <span>{{ 'settings.showErrors' | translate }}</span>
+      <input
+        id="show-errors"
+        type="checkbox"
+        role="switch"
+        [checked]="settings.showErrors()"
+        (change)="settings.setShowErrors($any($event.target).checked)"
+      />
+    </label>
+    <label class="toggle-row" for="show-progress">
+      <span>{{ 'settings.showProgress' | translate }}</span>
+      <input
+        id="show-progress"
+        type="checkbox"
+        role="switch"
+        [checked]="settings.showProgress()"
+        (change)="settings.setShowProgress($any($event.target).checked)"
+      />
+    </label>
+    @if (settings.showProgress()) {
+      <fieldset class="unit-setting">
+        <legend>{{ 'settings.progressUnit' | translate }}</legend>
+        <div class="unit-options">
+          <label>
+            <input
+              type="radio"
+              name="progress-unit"
+              value="characters"
+              [checked]="settings.progressUnit() === 'characters'"
+              (change)="settings.setProgressUnit('characters')"
+            />
+            <span>{{ 'settings.characters' | translate }}</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="progress-unit"
+              value="words"
+              [checked]="settings.progressUnit() === 'words'"
+              (change)="settings.setProgressUnit('words')"
+            />
+            <span>{{ 'settings.words' | translate }}</span>
+          </label>
+        </div>
+        <p class="unit-note">{{ 'settings.progressExplanation' | translate }}</p>
+      </fieldset>
+    }
+  </section>
+  <footer>
+    <span>{{ 'settings.saved' | translate }}</span>
+    <button type="button" class="done" (click)="close()">{{ 'settings.done' | translate }}</button>
+  </footer>
+</dialog>

@@ -1,0 +1,36 @@
+<dialog #editor aria-labelledby="editor-title" aria-describedby="editor-description">
+  <form (submit)="$event.preventDefault(); applyText()">
+    <h2 id="editor-title">{{ 'editor.title' | translate }}</h2>
+    <p id="editor-description">
+      {{ 'editor.description' | translate: { limit: limit } }}
+    </p>
+    <label class="sr-only" for="custom-text">{{ 'editor.label' | translate }}</label>
+    <textarea
+      #draftField
+      id="custom-text"
+      class="draft"
+      [value]="draft()"
+      (input)="editDraft($event)"
+      (compositionend)="editDraft($event)"
+      [placeholder]="'editor.placeholder' | translate"
+      spellcheck="false"
+      aria-describedby="text-limit"
+    ></textarea>
+    <div class="draft-status" id="text-limit" aria-live="polite">
+      <span>{{ length() }} / {{ limit }}</span>
+      @if (truncated()) {
+        <span>{{ 'editor.truncated' | translate: { limit: limit } }}</span>
+      }
+    </div>
+    <p class="editor-note">
+      {{ 'editor.note' | translate }}
+    </p>
+    <div class="dialog-actions">
+      <button type="button" class="cancel" (click)="closeEditor()">
+        {{ 'editor.cancel' | translate }}</button
+      ><button type="submit" class="apply" [disabled]="!canApply()">
+        {{ 'editor.apply' | translate }}
+      </button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="duotone / globe-1">
+<path id="tone" fill-rule="evenodd" clip-rule="evenodd" d="M13 22.75C18.3848 22.75 22.75 18.3848 22.75 13C22.75 7.61522 18.3848 3.25 13 3.25C7.61522 3.25 3.25 7.61522 3.25 13C3.25 18.3848 7.61522 22.75 13 22.75ZM13 22.75C13 22.75 17.3333 19.5 17.3333 13C17.3333 6.5 13 3.25 13 3.25C13 3.25 8.66667 6.5 8.66667 13C8.66667 19.5 13 22.75 13 22.75Z" fill="black" fill-opacity="0.1"/>
+<path id="shape" d="M22.75 13C22.75 18.3848 18.3848 22.75 13 22.75M22.75 13C22.75 7.61522 18.3848 3.25 13 3.25M22.75 13H3.25M13 22.75C7.61522 22.75 3.25 18.3848 3.25 13M13 22.75C13 22.75 17.3333 19.5 17.3333 13C17.3333 6.5 13 3.25 13 3.25M13 22.75C13 22.75 8.66667 19.5 8.66667 13C8.66667 6.5 13 3.25 13 3.25M3.25 13C3.25 7.61522 7.61522 3.25 13 3.25" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,83 @@
+dialog {
+  width: min(580px, calc(100vw - 40px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  color: var(--ink);
+  background: var(--page);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 12%);
+}
+dialog::backdrop {
+  background: rgb(37 32 26 / 24%);
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.draft {
+  width: 100%;
+  min-height: 210px;
+  max-height: 45svh;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.draft::placeholder {
+  color: #928d86;
+}
+.draft-status {
+  min-height: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  padding-top: 6px;
+}
+.editor-note {
+  font-size: 12px;
+  margin: 12px 0 24px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.dialog-actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.cancel {
+  background: transparent;
+  color: var(--muted);
+}
+.apply {
+  background: #347653;
+  color: white;
+}
+.apply:disabled {
+  background: #e0e2dc;
+  color: #75776f;
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 20px;
+  }
+  .draft-status {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

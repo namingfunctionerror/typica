@@ -71,7 +71,8 @@ test('starts on input, counts corrected errors, freezes the result and restarts'
   const finalSpeed = await page.getByTestId('speed').innerText();
   expect(Number(finalSpeed)).toBeGreaterThan(0);
   await expect(page.getByTestId('errors')).toHaveText('1');
-  await expect(page.getByText(/^Готово\./)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Готово. Хорошая работа!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Закрыть результаты' }).click();
   await page.keyboard.press('Backspace');
   await page.keyboard.insertText('лишнее');
   // A completed session must stay frozen across subsequent timer ticks.
@@ -86,6 +87,26 @@ test('starts on input, counts corrected errors, freezes the result and restarts'
   await expect(page.getByTestId('errors')).toHaveText('0');
   await expect(page.getByTestId('time')).toHaveText('00:00');
   await expect(page.getByTestId('speed')).toHaveText('0');
+});
+
+test('pulses the cursor only with focus and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const cursor = page.locator('.current');
+  const animation = () =>
+    cursor.evaluate((element) => getComputedStyle(element, '::after').animationName);
+  expect(await animation()).toBe('none');
+  const field = page.getByRole('textbox', { name: 'Поле набора', exact: true });
+  await field.focus();
+  await expect.poll(animation).toMatch(/cursor-pulse$/);
+  expect(
+    await cursor.evaluate((element) => getComputedStyle(element, '::after').animationDuration),
+  ).toBe('1.2s');
+  await page.getByRole('button', { name: 'Свой текст', exact: true }).focus();
+  expect(await animation()).toBe('none');
+  await field.focus();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await animation()).toBe('none');
+  await expect(page.getByTestId('time')).toHaveText('00:00');
 });
 
 test('keeps 1999 and 2000 graphemes, truncates 2001 without splitting an emoji', async ({
@@ -126,7 +147,8 @@ test('preserves whitespace, newlines and tabs in a custom exercise and accepts t
   await expect(page.getByRole('textbox', { name: 'Поле набора', exact: true })).toHaveValue(text);
   await expect(page.getByTestId('errors')).toHaveText('0');
   await expect(page.getByTestId('progress')).toHaveText('8 / 8');
-  await expect(page.getByText(/^Готово\./)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Готово. Хорошая работа!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Закрыть результаты' }).click();
   await page.getByRole('button', { name: 'Свой текст', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Текст упражнения', exact: true })).toHaveValue(
     text,

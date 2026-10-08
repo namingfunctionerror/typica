@@ -1,0 +1,51 @@
+<dialog
+  #dialog
+  aria-labelledby="results-title"
+  aria-describedby="results-description"
+  (close)="closed.emit()"
+>
+  <button
+    class="close"
+    type="button"
+    (click)="close()"
+    [attr.aria-label]="'results.close' | translate"
+  >
+    ×
+  </button>
+  <div class="eyebrow">{{ 'results.eyebrow' | translate }}</div>
+  <h2 id="results-title">{{ 'results.title' | translate }}</h2>
+  <p id="results-description">{{ 'results.description' | translate }}</p>
+  <div class="result-speed">
+    <span class="speed-label">{{ 'results.speed' | translate }}</span>
+    <div>
+      <strong data-testid="result-speed">{{ speed() }}</strong
+      ><span>{{ unit() }}</span>
+    </div>
+  </div>
+  <dl class="result-details">
+    <div>
+      <dt>{{ 'results.time' | translate }}</dt>
+      <dd data-testid="result-time">{{ time() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'results.errors' | translate }}</dt>
+      <dd data-testid="result-errors">{{ trainer.metrics().errors }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'results.characters' | translate }}</dt>
+      <dd>
+        {{ trainer.metrics().typedCharacters
+        }}<span> / {{ trainer.metrics().totalCharacters }}</span>
+      </dd>
+    </div>
+  </dl>
+  <p class="passage">{{ trainer.passage()?.title ?? ('typing.customText' | translate) }}</p>
+  <div class="actions">
+    <button type="button" class="secondary" (click)="repeatText()">
+      {{ 'results.repeat' | translate }}
+    </button>
+    <button type="button" class="primary" (click)="nextText()">
+      {{ 'results.next' | translate }} <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</dialog>

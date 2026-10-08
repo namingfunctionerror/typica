@@ -1,6 +1,14 @@
 import { charactersMatch, segmentText } from './text';
 
-export type TypingStatus = 'ready' | 'running' | 'finished';
+export type TypingStatus = 'ready' | 'running' | 'paused' | 'finished';
+export type PauseReason = 'manual' | 'idle';
+
+export interface TypingOptions {
+  readonly stopOnError: boolean;
+  readonly mergeErrors: boolean;
+}
+
+const DEFAULT_OPTIONS: TypingOptions = { stopOnError: true, mergeErrors: true };
 
 export interface TypingSession {
   readonly text: string;
@@ -9,6 +17,9 @@ export interface TypingSession {
   readonly status: TypingStatus;
   readonly startedAt: number | null;
   readonly finishedAt: number | null;
+  readonly pausedAt: number | null;
+  readonly pausedDurationMs: number;
+  readonly pauseReason: PauseReason | null;
   readonly errors: number;
 }
 
@@ -20,29 +31,42 @@ export function createSession(text: string): TypingSession {
     status: 'ready',
     startedAt: null,
     finishedAt: null,
+    pausedAt: null,
+    pausedDurationMs: 0,
+    pauseReason: null,
     errors: 0,
   };
 }
 
-export function typeText(session: TypingSession, value: string, nowMs: number): TypingSession {
-  if (session.status === 'finished') {
-    return session;
-  }
-
-  const remaining = session.characters.length - session.input.length;
-  const accepted = segmentText(value).slice(0, remaining);
-
-  if (accepted.length === 0) {
-    return session;
-  }
-
-  const input = [...session.input, ...accepted];
-  const errors = accepted.reduce(
-    (count, character, index) =>
-      count + Number(!charactersMatch(character, session.characters[session.input.length + index])),
-    session.errors,
+function firstError(session: TypingSession): number {
+  return session.input.findIndex(
+    (character, index) => !charactersMatch(character, session.characters[index]),
   );
-  const finished = input.length === session.characters.length;
+}
+
+export function typeText(
+  session: TypingSession,
+  value: string,
+  nowMs: number,
+  options: TypingOptions = DEFAULT_OPTIONS,
+): TypingSession {
+  if (session.status === 'finished' || session.status === 'paused') {
+    return session;
+  }
+
+  let hasError = firstError(session) !== -1;
+  const input = [...session.input];
+  let errors = session.errors;
+  for (const character of segmentText(value)) {
+    if (input.length === session.characters.length || (options.stopOnError && hasError)) break;
+    if (!charactersMatch(character, session.characters[input.length])) {
+      if (options.stopOnError || !options.mergeErrors || !hasError) errors += 1;
+      hasError = true;
+    }
+    input.push(character);
+  }
+  if (input.length === session.input.length) return session;
+  const finished = input.length === session.characters.length && !(options.stopOnError && hasError);
 
   return {
     ...session,
@@ -54,14 +78,45 @@ export function typeText(session: TypingSession, value: string, nowMs: number): 
   };
 }
 
-export function backspace(session: TypingSession): TypingSession {
-  if (session.status === 'finished' || session.input.length === 0) {
+export function backspace(
+  session: TypingSession,
+  options: TypingOptions = DEFAULT_OPTIONS,
+): TypingSession {
+  if (session.status === 'finished' || session.status === 'paused' || session.input.length === 0) {
     return session;
   }
 
+  const errorIndex = firstError(session);
+  const end =
+    !options.stopOnError && options.mergeErrors && errorIndex !== -1
+      ? errorIndex
+      : session.input.length - 1;
   return {
     ...session,
-    input: session.input.slice(0, -1),
+    input: session.input.slice(0, end),
+  };
+}
+
+export function pauseSession(
+  session: TypingSession,
+  nowMs: number,
+  reason: PauseReason = 'manual',
+): TypingSession {
+  if (session.status !== 'running') return session;
+  return { ...session, status: 'paused', pausedAt: nowMs, pauseReason: reason };
+}
+
+export function resumeSession(session: TypingSession, nowMs: number): TypingSession {
+  if (session.status === 'ready' && session.characters.length > 0) {
+    return { ...session, status: 'running', startedAt: nowMs };
+  }
+  if (session.status !== 'paused' || session.pausedAt === null) return session;
+  return {
+    ...session,
+    status: 'running',
+    pausedAt: null,
+    pauseReason: null,
+    pausedDurationMs: session.pausedDurationMs + Math.max(0, nowMs - session.pausedAt),
   };
 }
 

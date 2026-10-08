@@ -27,5 +27,11 @@ export function prepareCustomText(raw: string): PreparedCustomText {
 }
 
 export function charactersMatch(actual: string, expected: string): boolean {
-  return actual.normalize('NFC') === expected.normalize('NFC');
+  const normalizedActual = actual.normalize('NFC');
+  const normalizedExpected = expected.normalize('NFC');
+  return (
+    normalizedActual === normalizedExpected ||
+    (normalizedActual === 'е' && normalizedExpected === 'ё') ||
+    (normalizedActual === 'Е' && normalizedExpected === 'Ё')
+  );
 }

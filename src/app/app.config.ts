@@ -5,12 +5,12 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
-import { LanguageService } from './i18n/language.service';
+import { AppSettingsStore } from './state/app-settings.store';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideTranslateService(),
-    provideAppInitializer(() => inject(LanguageService).initialize()),
+    provideAppInitializer(() => inject(AppSettingsStore).initialize()),
   ],
 };

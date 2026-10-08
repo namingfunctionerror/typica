@@ -1,0 +1,140 @@
+dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 36px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 24px 90px rgb(37 32 26 / 16%);
+}
+dialog::backdrop {
+  background: rgb(37 32 26 / 28%);
+  backdrop-filter: blur(3px);
+}
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+}
+.close:hover {
+  background: var(--surface);
+}
+.eyebrow {
+  color: #347653;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+.result-speed {
+  background: #edf2ec;
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 28px 0 20px;
+}
+.speed-label {
+  font-size: 12px;
+  color: #42614b;
+}
+.result-speed div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.result-speed strong {
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #28543c;
+}
+.result-speed div span {
+  font-size: 14px;
+  color: #42614b;
+}
+.result-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  gap: 12px;
+}
+dt {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+dd {
+  margin: 0;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+dd span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.passage {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.actions button {
+  flex: 1;
+  border-radius: 7px;
+  padding: 12px;
+  font-size: 13px;
+}
+.primary {
+  border: 1px solid #347653;
+  background: #347653;
+  color: white;
+}
+.primary span {
+  margin-left: 8px;
+}
+.secondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 28px 20px 20px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  .result-speed strong {
+    font-size: 54px;
+  }
+  dd {
+    font-size: 19px;
+  }
+  .actions {
+    flex-direction: column;
+  }
+}

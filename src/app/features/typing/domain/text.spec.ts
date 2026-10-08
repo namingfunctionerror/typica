@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './text';
+import { charactersMatch, MAX_CUSTOM_TEXT_LENGTH, prepareCustomText, segmentText } from './text';
 
 describe('custom exercise text', () => {
   it('segments visible graphemes without splitting emoji or combining marks', () => {
@@ -31,5 +31,24 @@ describe('custom exercise text', () => {
   it('preserves whitespace-only input so the UI can report validation without silent trimming', () => {
     expect(prepareCustomText(' \t\r\n  ').text).toBe(' \t\n  ');
     expect(prepareCustomText('').characters).toEqual([]);
+  });
+});
+
+describe('character matching', () => {
+  it.each([
+    ['е', 'ё', true],
+    ['Е', 'Ё', true],
+    ['е', 'е\u0308', true],
+    ['Е', 'Е\u0308', true],
+    ['ё', 'е', false],
+    ['Ё', 'Е', false],
+    ['е\u0308', 'е', false],
+    ['е', 'Ё', false],
+    ['Е', 'ё', false],
+    ['e', 'ё', false],
+    ['ё', 'ё', true],
+    ['e\u0301', 'é', true],
+  ])('matches %s against %s as %s', (actual, expected, matches) => {
+    expect(charactersMatch(actual, expected)).toBe(matches);
   });
 });

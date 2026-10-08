@@ -3,7 +3,15 @@
     "title": "Typica — typing practice",
     "description": "Calm typing practice with your own text."
   },
-  "language": { "label": "Interface language" },
+  "language": {
+    "label": "Interface language",
+    "switchToEnglish": "Switch to English",
+    "switchToRussian": "Switch to Russian"
+  },
+  "navigation": {
+    "label": "Main menu",
+    "appearance": "Appearance (coming soon)"
+  },
   "typing": {
     "label": "Typing practice",
     "progress": "Exercise progress",
@@ -14,11 +22,17 @@
     "speedUnit": "chars/min",
     "errors": "Errors:",
     "restart": "Restart",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseShortcut": "Pause / resume ({{shortcut}})",
+    "paused": "Paused",
+    "idlePaused": "Paused — keep typing to continue",
     "complete": "Complete. {{speed}} chars/min · {{time}} · Errors: {{errors}}",
     "ready": "Click the text and start typing",
     "input": "Typing input",
-    "instructions": "Type the exercise text. Backspace corrects the last character. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element.",
-    "exerciseText": "Exercise text: {{text}}"
+    "instructions": "Type the exercise text. By default, typing stops after an error; press Backspace to correct it. When stopping is disabled in settings, Backspace removes the whole unfinished error group, or one character if grouping is off. Enter inserts a line break, and Space enters a tab character. Tab moves focus to the next element. The timer pauses after 5 seconds without input. In Russian, е is accepted for ё, but ё is not accepted for е.",
+    "exerciseText": "Exercise text: {{text}}",
+    "exerciseLabel": "Exercise text:"
   },
   "editor": {
     "title": "Your text",
@@ -29,5 +43,58 @@
     "note": "New text starts a fresh session. Line breaks are preserved; press Space to type ⇥.",
     "cancel": "Cancel",
     "apply": "Start practice"
+  },
+  "units": {
+    "cpm": "chars/min",
+    "wpm": "words/min"
+  },
+  "catalog": {
+    "language": "Text language",
+    "text": "Text",
+    "random": "Random text",
+    "changeNotice": "Choosing a text or language starts a new exercise",
+    "characters": "chars",
+    "words": "words"
+  },
+  "results": {
+    "eyebrow": "Practice complete",
+    "title": "Complete. Nicely done!",
+    "description": "Your results from this practice.",
+    "speed": "Typing speed",
+    "time": "Time",
+    "errors": "Errors",
+    "characters": "Characters",
+    "close": "Close results",
+    "repeat": "Repeat text",
+    "next": "Next text",
+    "view": "Complete. View results"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Make practice feel right for you.",
+    "close": "Close settings",
+    "fontSize": "Text size",
+    "fontPreview": "A steady rhythm, a lighter touch.",
+    "errorHandling": "Typing errors",
+    "stopOnError": "Stop after an error",
+    "stopOnErrorDescription": "Typing stops after the first error. Correct it with Backspace to continue; extra keystrokes do not count as errors.",
+    "mergeErrors": "Group errors",
+    "mergeErrorsDescription": "Everything from the first uncorrected error counts as one error. Backspace clears this whole section. Turn this off to count and erase each wrong character separately.",
+    "metrics": "Metrics during practice",
+    "metricsDescription": "Choose what helps you stay focused.",
+    "showTime": "Time",
+    "showSpeed": "Speed",
+    "showErrors": "Errors",
+    "showProgress": "Progress",
+    "speedUnit": "Speed unit",
+    "cpm": "Characters · CPM",
+    "wpm": "Words · WPM",
+    "speedExplanation": "CPM (SPM) counts correct characters per minute. WPM = CPM ÷ 5: one word is 5 correct characters, including spaces and punctuation.",
+    "progressUnit": "Count progress in",
+    "characters": "Characters",
+    "words": "Words",
+    "progressExplanation": "Words are separated by whitespace; only fully typed words are counted.",
+    "saved": "Changes save automatically",
+    "done": "Done"
   }
 }

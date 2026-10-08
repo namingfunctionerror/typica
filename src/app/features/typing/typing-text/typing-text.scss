@@ -18,12 +18,14 @@
   position: relative;
   max-height: 300px;
   min-height: 183px;
+  padding-inline-end: 8px;
+  padding-block-end: 0.25em;
   overflow: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--typing-font-size, 16px);
+  line-height: 1.5;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
   pointer-events: none;
@@ -50,10 +52,58 @@
   bottom: 0;
   background: var(--ink);
 }
+.trailing-cursor {
+  display: inline-block;
+  width: 7px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .card:focus-within .current::after {
+  .card:focus-within:not(.paused) .current::after {
     animation: cursor-pulse 1.2s ease-in-out infinite;
   }
+}
+.paused .current::after {
+  opacity: 0.35;
+}
+.pause-status {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 32px);
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.pause-status svg {
+  flex-shrink: 0;
+}
+.pause-status.manual {
+  pointer-events: auto;
+}
+.pause-status button {
+  padding: 0 0 0 8px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--success);
+  font-size: inherit;
+  cursor: pointer;
+}
+.pause-status button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pause-status button:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 3px;
 }
 @keyframes cursor-pulse {
   0%,

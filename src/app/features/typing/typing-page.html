@@ -1,32 +1,97 @@
-<aside class="rail" aria-hidden="true"></aside>
-<div class="preferences">
-  <label class="sr-only" for="ui-language">{{ 'language.label' | translate }}</label>
-  <select id="ui-language" [value]="locale.language()" (change)="changeLanguage($event)">
-    <option value="ru" lang="ru">Русский</option>
-    <option value="en" lang="en">English</option>
-  </select>
-</div>
+<nav class="rail" [attr.aria-label]="'navigation.label' | translate">
+  <div class="rail-actions">
+    <button
+      class="rail-button appearance-button"
+      type="button"
+      aria-disabled="true"
+      [attr.aria-label]="'navigation.appearance' | translate"
+      [title]="'navigation.appearance' | translate"
+    >
+      <img src="icons/shirt.svg" width="26" height="26" alt="" />
+    </button>
+    <button
+      class="rail-button language-button"
+      type="button"
+      (click)="changeLanguage()"
+      [attr.aria-label]="
+        (locale.language() === 'ru' ? 'language.switchToEnglish' : 'language.switchToRussian')
+          | translate
+      "
+      [title]="
+        (locale.language() === 'ru' ? 'language.switchToEnglish' : 'language.switchToRussian')
+          | translate
+      "
+    >
+      <img src="icons/globe.svg" width="26" height="26" alt="" />
+    </button>
+    <button
+      class="rail-button settings-button"
+      type="button"
+      (click)="openSettings()"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'settings.title' | translate"
+      [title]="'settings.title' | translate"
+    >
+      <img src="icons/settings.svg" width="28" height="28" alt="" />
+    </button>
+  </div>
+</nav>
+<app-brand class="brand" />
 <main>
   <h1 class="sr-only">{{ 'app.title' | translate }}</h1>
   <section class="workspace" [attr.aria-label]="'typing.label' | translate">
-    <div class="toolbar">
-      <div class="progress-group">
-        <div
-          class="progress"
-          role="progressbar"
-          [attr.aria-label]="'typing.progress' | translate"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="trainer.metrics().totalCharacters"
-          [attr.aria-valuenow]="trainer.metrics().typedCharacters"
-        >
-          <span [style.width.%]="trainer.metrics().progress * 100"></span>
-        </div>
-        <span class="count" data-testid="progress"
-          >{{ trainer.metrics().typedCharacters }} / {{ trainer.metrics().totalCharacters }}</span
-        >
+    <div class="exercise-controls">
+      <div class="text-selection">
+        <label for="text-language">{{ 'catalog.language' | translate }}</label>
+        <app-select
+          inputId="text-language"
+          [label]="'catalog.language' | translate"
+          [value]="locale.textLanguage()"
+          [options]="languages"
+          (valueChange)="changeTextLanguage($event)"
+          [hint]="'catalog.changeNotice' | translate"
+        />
       </div>
+      <div class="text-selection passage-selection">
+        <label for="practice-text"
+          >{{ 'catalog.text' | translate }} <span>· {{ texts().length }}</span></label
+        >
+        <app-select
+          inputId="practice-text"
+          [label]="'catalog.text' | translate"
+          [value]="trainer.passage()?.id ?? ''"
+          [options]="textOptions()"
+          (valueChange)="selectText($event)"
+          [hint]="'catalog.changeNotice' | translate"
+        />
+      </div>
+    </div>
+    <div class="toolbar">
+      @if (locale.showProgress()) {
+        <div class="progress-group">
+          <div
+            class="progress"
+            role="progressbar"
+            [attr.aria-label]="'typing.progress' | translate"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="progress().total"
+            [attr.aria-valuenow]="progress().typed"
+          >
+            <span
+              [style.width.%]="progress().total ? (progress().typed / progress().total) * 100 : 0"
+            ></span>
+          </div>
+          <span class="count" data-testid="progress"
+            >{{ progress().typed }} / {{ progress().total }}</span
+          >
+          <span class="count-unit">{{ 'catalog.' + locale.progressUnit() | translate }}</span>
+        </div>
+      }
       <div class="text-actions">
-        @if (custom()) {
+        <button class="text-button" type="button" (click)="nextText()">
+          {{ 'catalog.random' | translate }}
+        </button>
+        @if (trainer.custom()) {
           <button class="text-button" type="button" (click)="useDefaultText()">
             {{ 'typing.defaultMode' | translate }}
           </button>
@@ -36,76 +101,110 @@
         </button>
       </div>
     </div>
-    <app-typing-text />
+    <app-typing-text [style.--typing-font-size]="locale.fontSize() + 'px'" />
     <div class="metrics" [attr.aria-label]="'typing.metrics' | translate">
       <div>
-        <div class="time" [attr.aria-label]="'typing.elapsedTime' | translate" data-testid="time">
-          {{ time() }}
-        </div>
-        <div class="speed">
-          <span data-testid="speed">{{ speed() }}</span>
-          <span>{{ 'typing.speedUnit' | translate }}</span>
-        </div>
-        <div class="errors">
-          {{ 'typing.errors' | translate }}
-          <span data-testid="errors">{{ trainer.metrics().errors }}</span>
-        </div>
+        @if (locale.showTime()) {
+          <div class="time" [attr.aria-label]="'typing.elapsedTime' | translate" data-testid="time">
+            <app-animated-time
+              [value]="time()"
+              [animate]="trainer.session().status === 'running'"
+            />
+          </div>
+        }
+        @if (locale.showSpeed()) {
+          <div class="speed">
+            <span data-testid="speed">{{ speed() }}</span>
+            <span>{{ 'units.' + locale.speedUnit() | translate }}</span>
+          </div>
+        }
+        @if (locale.showErrors()) {
+          <div class="errors">
+            {{ 'typing.errors' | translate }}
+            <span data-testid="errors">{{ trainer.metrics().errors }}</span>
+          </div>
+        }
       </div>
-      <button
-        class="restart"
-        type="button"
-        [attr.aria-label]="'typing.restart' | translate"
-        [title]="'typing.restart' | translate"
-        (click)="restart()"
-      >
-        <img src="icons/restart.svg" width="24" height="24" alt="" />
-      </button>
+      <div class="session-actions">
+        <button
+          class="session-button restart"
+          type="button"
+          [attr.aria-label]="'typing.restart' | translate"
+          [title]="'typing.restart' | translate"
+          (click)="restart()"
+        >
+          <img #restartIcon src="icons/restart.svg" width="24" height="24" alt="" />
+        </button>
+        <button
+          class="session-button pause"
+          type="button"
+          [disabled]="trainer.session().status === 'finished'"
+          [attr.aria-label]="
+            (trainer.session().status === 'running' ? 'typing.pause' : 'typing.resume') | translate
+          "
+          [attr.aria-keyshortcuts]="pauseShortcut === '⌘ Space' ? 'Meta+Space' : 'Control+Space'"
+          [title]="'typing.pauseShortcut' | translate: { shortcut: pauseShortcut }"
+          (click)="togglePause()"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            @if (trainer.session().status === 'running') {
+              <rect
+                x="6.5"
+                y="4.5"
+                width="3.5"
+                height="15"
+                rx="1"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <rect
+                x="14"
+                y="4.5"
+                width="3.5"
+                height="15"
+                rx="1"
+                fill="currentColor"
+                fill-opacity=".15"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            } @else {
+              <path
+                d="M7 5.3c0-.6.7-1 1.2-.7l10.3 6.7a.85.85 0 0 1 0 1.4L8.2 19.4c-.5.3-1.2-.1-1.2-.7V5.3Z"
+                fill="currentColor"
+                fill-opacity=".15"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            }
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="footnote" aria-live="polite">
       @if (trainer.session().status === 'finished') {
-        <span class="complete">{{
-          'typing.complete'
-            | translate: { speed: speed(), time: time(), errors: trainer.metrics().errors }
-        }}</span>
+        <button type="button" class="text-button complete" (click)="showResults()">
+          {{ 'results.view' | translate }}
+        </button>
       } @else if (trainer.session().status === 'ready') {
         <span>{{ 'typing.ready' | translate }}</span>
+      }
+      @if (passageSource(); as source) {
+        <a class="source" [href]="source.url" target="_blank" rel="noopener noreferrer"
+          >{{ source.author }} · {{ source.work }} ↗</a
+        >
       }
     </div>
   </section>
 </main>
-<dialog #editor aria-labelledby="editor-title" aria-describedby="editor-description">
-  <form (submit)="$event.preventDefault(); applyText()">
-    <h2 id="editor-title">{{ 'editor.title' | translate }}</h2>
-    <p id="editor-description">
-      {{ 'editor.description' | translate: { limit: limit } }}
-    </p>
-    <label class="sr-only" for="custom-text">{{ 'editor.label' | translate }}</label>
-    <textarea
-      #draftField
-      id="custom-text"
-      class="draft"
-      [value]="draft()"
-      (input)="editDraft($event)"
-      (compositionend)="editDraft($event)"
-      [placeholder]="'editor.placeholder' | translate"
-      spellcheck="false"
-      aria-describedby="text-limit"
-    ></textarea>
-    <div class="draft-status" id="text-limit" aria-live="polite">
-      <span>{{ length() }} / {{ limit }}</span>
-      @if (truncated()) {
-        <span>{{ 'editor.truncated' | translate: { limit: limit } }}</span>
-      }
-    </div>
-    <p class="editor-note">
-      {{ 'editor.note' | translate }}
-    </p>
-    <div class="dialog-actions">
-      <button type="button" class="cancel" (click)="closeEditor()">
-        {{ 'editor.cancel' | translate }}</button
-      ><button type="submit" class="apply" [disabled]="!canApply()">
-        {{ 'editor.apply' | translate }}
-      </button>
-    </div>
-  </form>
-</dialog>
+<app-custom-text-dialog (applied)="focusTyping()" />
+<app-results-dialog
+  [time]="time()"
+  [speed]="speed()"
+  [unit]="'units.' + locale.speedUnit() | translate"
+  (repeat)="restart()"
+  (next)="nextText()"
+  (closed)="focusTyping()"
+/>
+<app-settings-panel (closed)="focusTyping()" />
