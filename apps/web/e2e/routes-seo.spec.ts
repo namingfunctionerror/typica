@@ -88,7 +88,9 @@ test('modified link clicks open a new tab and unknown routes show a not-found sc
 }) => {
   await page.goto('/fr/');
   const newPage = context.waitForEvent('page');
-  await page.getByRole('link', { name: 'Practice', exact: true }).click({ modifiers: ['Meta'] });
+  await page
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click({ modifiers: ['ControlOrMeta'] });
   const tab = await newPage;
   await tab.waitForLoadState();
   await expect(tab).toHaveURL(/\/fr\/practice\/$/);
