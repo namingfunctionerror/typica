@@ -1,0 +1,72 @@
+<dialog
+  #dialog
+  appResultSurface
+  [appDialogBackdrop]="true"
+  [style.--result-accent]="'var(--rarity-' + rarity() + ')'"
+  [attr.data-rarity]="rarity()"
+  [attr.data-kind]="selected()?.kind"
+  aria-labelledby="history-result-title"
+  (backdropDismiss)="close()"
+  (close)="selected.set(null)"
+>
+  <button
+    type="button"
+    class="close"
+    [attr.aria-label]="'results.close' | translate"
+    (click)="close()"
+  >
+    ×
+  </button>
+  @if (result(); as presentation) {
+    <app-results-content
+      [result]="presentation"
+      idPrefix="history-result"
+      [showActions]="false"
+      [revealRevision]="revealRevision()"
+      [active]="selected() !== null"
+    />
+  }
+  @if (timed(); as attempt) {
+    <header class="timed-heading">
+      <h2 id="history-result-title">{{ 'timed.result' | translate }}</h2>
+      <span>{{ 'timed.duration' | translate }}</span>
+    </header>
+    <app-timed-results-content [metrics]="attempt.metrics" [speedUnit]="settings.speedUnit()" />
+    <div class="timed-options">
+      @if (attempt.options.numbers) {
+        <span># {{ 'timed.numbers' | translate }}</span>
+      }
+      @if (attempt.options.punctuation) {
+        <span>@ {{ 'timed.punctuation' | translate }}</span>
+      }
+    </div>
+  }
+  @if (selected(); as attempt) {
+    <div class="saved-meta">
+      <time [attr.datetime]="attempt.finishedAt">{{ date() }}</time>
+      <span [lang]="attempt.language">{{ languageName() }}</span>
+    </div>
+    @if (attempt.kind === 'practice' && attempt.origin === 'custom') {
+      <p class="custom-note" id="history-repeat-note">
+        {{ 'history.customRepeatUnavailable' | translate }}
+      </p>
+    }
+    <div class="detail-actions">
+      <button type="button" class="secondary" (click)="close()">
+        {{ 'history.closeDetails' | translate }}
+      </button>
+      <button
+        type="button"
+        class="primary"
+        [disabled]="!canRepeat()"
+        [attr.aria-describedby]="
+          attempt.kind === 'practice' && attempt.origin === 'custom' ? 'history-repeat-note' : null
+        "
+        (click)="repeatAttempt()"
+      >
+        {{ (attempt.kind === 'timed' ? 'timed.newTest' : 'history.repeat') | translate }}
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  }
+</dialog>

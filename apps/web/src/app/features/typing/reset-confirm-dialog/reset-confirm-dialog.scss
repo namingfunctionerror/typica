@@ -1,0 +1,54 @@
+dialog {
+  width: min(460px, calc(100vw - 40px));
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--overlay-shadow, 0 20px 80px rgb(0 0 0 / 12%));
+}
+dialog::backdrop {
+  background: var(--backdrop, rgb(37 32 26 / 24%));
+}
+h2 {
+  margin: 0 0 10px;
+  font-size: var(--font-size-22);
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-13);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+.actions button {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: var(--font-size-13);
+}
+.secondary {
+  background: transparent;
+  color: var(--ink);
+}
+.primary {
+  border-color: var(--accent, #347653);
+  background: var(--accent, #347653);
+  color: var(--on-accent, white);
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 20px;
+  }
+  .actions {
+    flex-direction: column;
+  }
+}

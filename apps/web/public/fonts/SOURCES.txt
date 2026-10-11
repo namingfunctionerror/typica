@@ -1,0 +1,18 @@
+Practice fonts
+Retrieved from Google Fonts on 2026-10-08.
+All files are unmodified upstream WOFF2 subsets, regular weight 400.
+Literata uses the optical size 16 cut.
+See each family directory for its SIL Open Font License and attribution.
+
+public/fonts/golos-text/cyrillic-400.woff2: https://fonts.gstatic.com/s/golostext/v7/q5uXsoe9Lv5t7Meb31EcOR9UdVTNs822plVRRT5fGL4RWNyw2Ip9Vw.woff2
+public/fonts/golos-text/latin-400.woff2: https://fonts.gstatic.com/s/golostext/v7/q5uXsoe9Lv5t7Meb31EcOR9UdVTNs822plVRRT5bGL4RWNyw2Io.woff2
+public/fonts/ibm-plex-mono/cyrillic-400.woff2: https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1isq131nj-otFQ.woff2
+public/fonts/ibm-plex-mono/latin-400.woff2: https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2
+public/fonts/jetbrains-mono/cyrillic-400.woff2: https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTPlOVk6OThhvAWV8.woff2
+public/fonts/jetbrains-mono/latin-400.woff2: https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTOlOVk6OThhvA.woff2
+public/fonts/literata/cyrillic-400.woff2: https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkrbXsDgk0oV7aDPYLanFLHpPf2TbBG_J_XWTEKTt8mdozBg.woff2
+public/fonts/literata/latin-400.woff2: https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkrbXsDgk0oV7aDPYLanFLHpPf2TbBG_J_HWTEKTt8mdow.woff2
+Golos Text license: https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/OFL.txt
+IBM Plex Mono license: https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/OFL.txt
+JetBrains Mono license: https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt
+Literata license: https://raw.githubusercontent.com/google/fonts/main/ofl/literata/OFL.txt

@@ -1,0 +1,116 @@
+<section
+  class="keyboard-sheet"
+  [class.dragging]="isDragging()"
+  [class.peeking]="keyboardPeek() > 0"
+  [class.numpad-interacting]="numpadDrag() !== null || numpadPeek() > 0"
+  [style.--keyboard-reveal.px]="revealHeight()"
+  [style.--numpad-progress]="numpadProgress()"
+  [style.--keyboard-scale]="keyboardScale()"
+  [style.grid-template-columns]="'minmax(0, 1fr) minmax(0, ' + numpadRatio() + 'fr)'"
+  [attr.aria-label]="'keyboard.label' | translate"
+>
+  <app-pull-tab
+    class="keyboard-handle"
+    icon="keyboard"
+    [scale]="keyboardScale()"
+    [label]="(isOpen() ? 'keyboard.close' : 'keyboard.open') | translate"
+    [description]="'keyboard.dragHint' | translate"
+    [controls]="panelId"
+    [expanded]="isOpen()"
+    (activated)="toggle($event)"
+    (openRequested)="setOpen($event)"
+    (dragStarted)="startDrag()"
+    (dragMoved)="moveDrag($event)"
+    (dragEnded)="endDrag($event)"
+    (dragCancelled)="cancelDrag()"
+    (peekChange)="keyboardPeek.set($event)"
+  />
+  <div
+    #content
+    class="keyboard-content"
+    [id]="panelId"
+    [attr.aria-hidden]="!isOpen()"
+    [inert]="!isOpen()"
+  >
+    <div #mainBody class="main-body">
+      <app-keyboard
+        class="main-keyboard"
+        part="main"
+        [language]="layout.language()"
+        [platform]="layout.platform()"
+        [layout]="layout.layout()"
+        [colorMode]="settings.keyboardColorMode()"
+        [showFunctionRow]="settings.keyboardFunctionRow()"
+        [pressedKeys]="pressedKeys()"
+        [errorKeys]="errorKeys()"
+        [enableGuidance]="settings.keyboardGuidance()"
+        [expectedCharacter]="expectedCharacter()"
+        [requiresCorrection]="requiresCorrection()"
+      />
+      <app-pull-tab
+        #settingsTab
+        class="settings-handle"
+        side="left"
+        direction="right"
+        icon="settings"
+        [scale]="keyboardScale()"
+        [draggable]="false"
+        [peekEnabled]="false"
+        [label]="'keyboard.settings' | translate"
+        [description]="'keyboard.settingsHint' | translate"
+        [expanded]="options()?.isOpen() ?? false"
+        [controls]="options()?.panelId ?? ''"
+        (activated)="toggleOptions()"
+        (openRequested)="setOptionsOpen($event)"
+      />
+    </div>
+    <div #numpadClip class="numpad-clip" [id]="numpadId" [attr.aria-hidden]="!numpadVisible()">
+      <app-keyboard
+        class="numpad-keyboard"
+        part="numpad"
+        [style.aspect-ratio]="'238 / ' + (settings.keyboardFunctionRow() ? 324 : 294)"
+        [language]="layout.language()"
+        [platform]="layout.platform()"
+        [layout]="layout.layout()"
+        [colorMode]="settings.keyboardColorMode()"
+        [showFunctionRow]="settings.keyboardFunctionRow()"
+        [pressedKeys]="pressedKeys()"
+        [errorKeys]="errorKeys()"
+        [enableGuidance]="settings.keyboardGuidance()"
+        [expectedCharacter]="expectedCharacter()"
+        [requiresCorrection]="requiresCorrection()"
+      />
+    </div>
+    <app-pull-tab
+      class="numpad-handle"
+      side="right"
+      direction="right"
+      icon="numpad"
+      [scale]="keyboardScale()"
+      [label]="
+        (settings.keyboardNumpad() ? 'keyboard.hideNumpad' : 'keyboard.showNumpad') | translate
+      "
+      [description]="'keyboard.numpadDragHint' | translate"
+      [controls]="numpadId"
+      [expanded]="numpadVisible()"
+      (activated)="toggleNumpad($event)"
+      (openRequested)="setNumpad($event)"
+      (dragStarted)="startNumpadDrag()"
+      (dragMoved)="moveNumpadDrag($event)"
+      (dragEnded)="endNumpadDrag($event)"
+      (dragCancelled)="numpadDrag.set(null)"
+      (peekChange)="numpadPeek.set($event)"
+    />
+  </div>
+</section>
+@if (settingsAnchor(); as anchor) {
+  <app-popover
+    #options
+    [anchor]="anchor"
+    placement="right"
+    [label]="'keyboard.settings' | translate"
+    (opened)="onOptionsOpened()"
+  >
+    <app-keyboard-options />
+  </app-popover>
+}

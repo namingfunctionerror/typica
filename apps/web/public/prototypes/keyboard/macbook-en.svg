@@ -1,0 +1,606 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="810"
+  height="324"
+  viewBox="0 0 810 324"
+  fill="none"
+  role="img"
+  aria-labelledby="keyboard-title keyboard-description"
+>
+  <title id="keyboard-title">MacBook-style keyboard with English legends</title>
+  <desc id="keyboard-description">
+    Static thin-line ANSI keyboard study for Typica. Each physical key is a separate named SVG
+    group. Neutral outlines on a transparent background. No input handling or layout-switching
+    behavior.
+  </desc>
+  <style>
+    svg {
+      color: #4b4946;
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+    .chassis {
+      fill: none;
+      stroke: #d7d3cd;
+      stroke-width: 1;
+    }
+    .keycap {
+      fill: var(--key-fill, transparent);
+      stroke: var(--key-stroke, #aaa69f);
+      stroke-width: 1.05;
+    }
+    .legends {
+      color: var(--key-ink, #4b4946);
+    }
+    text {
+      fill: currentColor;
+      stroke: none;
+      font-weight: 400;
+    }
+    .legend {
+      font-size: 14px;
+    }
+    .number {
+      font-size: 12px;
+    }
+    .shifted {
+      font-size: 10px;
+    }
+    .modifier {
+      font-size: 7.6px;
+    }
+    .command-symbol {
+      font-size: 14px;
+    }
+    .function-label {
+      font-size: 5.5px;
+    }
+    .icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .homing {
+      stroke: currentColor;
+      stroke-width: 1;
+      stroke-linecap: round;
+      opacity: 0.5;
+    }
+    .indicator {
+      fill: currentColor;
+      opacity: 0.3;
+    }
+  </style>
+  <g id="main-keyboard">
+    <rect class="chassis" x=".5" y=".5" width="809" height="323" rx="17" />
+    <g id="function-row">
+      <g id="key-Escape" data-code="Escape" class="key" transform="translate(18 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends"><text class="modifier" x="8" y="15.5" text-anchor="start">esc</text></g>
+      </g>
+      <g id="key-F1" data-code="F1" class="key" transform="translate(73.71428571428572 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(21.287142857142857 4.43) scale(0.51)">
+            <circle cx="7" cy="7" r="3" />
+            <path d="M7 0v1M7 13v1M0 7h1m12 0h1M2 2l.8.8m8.4 8.4.8.8M12 2l-.8.8m-8.4 8.4L2 12" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F1</text>
+        </g>
+      </g>
+      <g id="key-F2" data-code="F2" class="key" transform="translate(129.42857142857144 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(19.747142857142858 2.8900000000000006) scale(0.73)">
+            <circle cx="7" cy="7" r="3" />
+            <path d="M7 0v1M7 13v1M0 7h1m12 0h1M2 2l.8.8m8.4 8.4.8.8M12 2l-.8.8m-8.4 8.4L2 12" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F2</text>
+        </g>
+      </g>
+      <g id="key-F3" data-code="F3" class="key" transform="translate(185.14285714285714 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <rect x=".5" y="1" width="13" height="11" rx="1.4" />
+            <path d="M5 1v11m0-5h8" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F3</text>
+        </g>
+      </g>
+      <g id="key-F4" data-code="F4" class="key" transform="translate(240.85714285714286 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <rect x="1" y="1" width="4" height="4" rx=".6" />
+            <rect x="9" y="1" width="4" height="4" rx=".6" />
+            <rect x="1" y="9" width="4" height="4" rx=".6" />
+            <rect x="9" y="9" width="4" height="4" rx=".6" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F4</text>
+        </g>
+      </g>
+      <g id="key-F5" data-code="F5" class="key" transform="translate(296.57142857142856 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(21.287142857142857 4.43) scale(0.51)">
+            <path d="M0 10h14M2 13h10M7 2v2M1 5l1.4 1.4M13 5l-1.4 1.4M4 8a3 3 0 0 1 6 0" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F5</text>
+        </g>
+      </g>
+      <g id="key-F6" data-code="F6" class="key" transform="translate(352.2857142857143 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(19.747142857142858 2.8900000000000006) scale(0.73)">
+            <path d="M0 10h14M2 13h10M7 2v2M1 5l1.4 1.4M13 5l-1.4 1.4M4 8a3 3 0 0 1 6 0" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F6</text>
+        </g>
+      </g>
+      <g id="key-F7" data-code="F7" class="key" transform="translate(408 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="m7 2-6 5 6 5V2Zm6 0L7 7l6 5V2Z" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F7</text>
+        </g>
+      </g>
+      <g id="key-F8" data-code="F8" class="key" transform="translate(463.7142857142857 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="m1 2 7 5-7 5V2ZM11 2v10m3-10v10" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F8</text>
+        </g>
+      </g>
+      <g id="key-F9" data-code="F9" class="key" transform="translate(519.4285714285714 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="m1 2 6 5-6 5V2Zm6 0 6 5-6 5V2Z" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F9</text>
+        </g>
+      </g>
+      <g id="key-F10" data-code="F10" class="key" transform="translate(575.1428571428571 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="M1 5h3l4-3v10l-4-3H1V5Zm10 0 4 4m0-4-4 4" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F10</text>
+        </g>
+      </g>
+      <g id="key-F11" data-code="F11" class="key" transform="translate(630.8571428571429 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="M0 5h3l4-3v10L3 9H0V5Zm10-1a5 5 0 0 1 0 6" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F11</text>
+        </g>
+      </g>
+      <g id="key-F12" data-code="F12" class="key" transform="translate(686.5714285714286 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(20.377142857142857 3.5199999999999996) scale(0.64)">
+            <path d="M0 5h3l4-3v10L3 9H0V5Zm10-1a5 5 0 0 1 0 6m2-8a8 8 0 0 1 0 10" />
+          </g>
+          <text class="function-label" x="24.857142857142858" y="21" text-anchor="middle">F12</text>
+        </g>
+      </g>
+      <g id="key-Power" data-code="Power" class="key" transform="translate(742.2857142857143 18)">
+        <rect class="keycap" width="49.714285714285715" height="24" rx="4.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(19.857142857142858 6) scale(0.72)">
+            <path d="M7 0v6M3 2.5a6 6 0 1 0 8 0" />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="typing-keys">
+      <g id="key-Backquote" data-code="Backquote" class="key" transform="translate(18 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">~</text>
+          <text class="number" x="23" y="34" text-anchor="middle">`</text>
+        </g>
+      </g>
+      <g id="key-Digit1" data-code="Digit1" class="key" transform="translate(70 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">!</text>
+          <text class="number" x="23" y="34" text-anchor="middle">1</text>
+        </g>
+      </g>
+      <g id="key-Digit2" data-code="Digit2" class="key" transform="translate(122 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">@</text>
+          <text class="number" x="23" y="34" text-anchor="middle">2</text>
+        </g>
+      </g>
+      <g id="key-Digit3" data-code="Digit3" class="key" transform="translate(174 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">#</text>
+          <text class="number" x="23" y="34" text-anchor="middle">3</text>
+        </g>
+      </g>
+      <g id="key-Digit4" data-code="Digit4" class="key" transform="translate(226 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">$</text>
+          <text class="number" x="23" y="34" text-anchor="middle">4</text>
+        </g>
+      </g>
+      <g id="key-Digit5" data-code="Digit5" class="key" transform="translate(278 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">%</text>
+          <text class="number" x="23" y="34" text-anchor="middle">5</text>
+        </g>
+      </g>
+      <g id="key-Digit6" data-code="Digit6" class="key" transform="translate(330 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">^</text>
+          <text class="number" x="23" y="34" text-anchor="middle">6</text>
+        </g>
+      </g>
+      <g id="key-Digit7" data-code="Digit7" class="key" transform="translate(382 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">&amp;</text>
+          <text class="number" x="23" y="34" text-anchor="middle">7</text>
+        </g>
+      </g>
+      <g id="key-Digit8" data-code="Digit8" class="key" transform="translate(434 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">*</text>
+          <text class="number" x="23" y="34" text-anchor="middle">8</text>
+        </g>
+      </g>
+      <g id="key-Digit9" data-code="Digit9" class="key" transform="translate(486 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">(</text>
+          <text class="number" x="23" y="34" text-anchor="middle">9</text>
+        </g>
+      </g>
+      <g id="key-Digit0" data-code="Digit0" class="key" transform="translate(538 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">)</text>
+          <text class="number" x="23" y="34" text-anchor="middle">0</text>
+        </g>
+      </g>
+      <g id="key-Minus" data-code="Minus" class="key" transform="translate(590 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">_</text>
+          <text class="number" x="23" y="34" text-anchor="middle">-</text>
+        </g>
+      </g>
+      <g id="key-Equal" data-code="Equal" class="key" transform="translate(642 48)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">+</text>
+          <text class="number" x="23" y="34" text-anchor="middle">=</text>
+        </g>
+      </g>
+      <g id="key-Backspace" data-code="Backspace" class="key" transform="translate(694 48)">
+        <rect class="keycap" width="98" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(77 7) scale(0.78)">
+            <path d="M5 2h10v10H5L0 7l5-5Zm3 3 4 4m0-4L8 9" />
+          </g>
+          <text class="modifier" x="90" y="37" text-anchor="end">delete</text>
+        </g>
+      </g>
+      <g id="key-Tab" data-code="Tab" class="key" transform="translate(18 101)">
+        <rect class="keycap" width="72" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(8 7) scale(0.78)">
+            <path d="M1 6h11M9 3l3 3-3 3M13 2v8" />
+          </g>
+          <text class="modifier" x="8" y="37" text-anchor="start">tab</text>
+        </g>
+      </g>
+      <g id="key-KeyQ" data-code="KeyQ" class="key" transform="translate(96 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">Q</text></g>
+      </g>
+      <g id="key-KeyW" data-code="KeyW" class="key" transform="translate(148 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">W</text></g>
+      </g>
+      <g id="key-KeyE" data-code="KeyE" class="key" transform="translate(200 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">E</text></g>
+      </g>
+      <g id="key-KeyR" data-code="KeyR" class="key" transform="translate(252 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">R</text></g>
+      </g>
+      <g id="key-KeyT" data-code="KeyT" class="key" transform="translate(304 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">T</text></g>
+      </g>
+      <g id="key-KeyY" data-code="KeyY" class="key" transform="translate(356 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">Y</text></g>
+      </g>
+      <g id="key-KeyU" data-code="KeyU" class="key" transform="translate(408 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">U</text></g>
+      </g>
+      <g id="key-KeyI" data-code="KeyI" class="key" transform="translate(460 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">I</text></g>
+      </g>
+      <g id="key-KeyO" data-code="KeyO" class="key" transform="translate(512 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">O</text></g>
+      </g>
+      <g id="key-KeyP" data-code="KeyP" class="key" transform="translate(564 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">P</text></g>
+      </g>
+      <g id="key-BracketLeft" data-code="BracketLeft" class="key" transform="translate(616 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">{</text>
+          <text class="number" x="23" y="34" text-anchor="middle">[</text>
+        </g>
+      </g>
+      <g id="key-BracketRight" data-code="BracketRight" class="key" transform="translate(668 101)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">}</text>
+          <text class="number" x="23" y="34" text-anchor="middle">]</text>
+        </g>
+      </g>
+      <g id="key-Backslash" data-code="Backslash" class="key" transform="translate(720 101)">
+        <rect class="keycap" width="72" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="36" y="15" text-anchor="middle">|</text>
+          <text class="number" x="36" y="34" text-anchor="middle">\</text>
+        </g>
+      </g>
+      <g id="key-CapsLock" data-code="CapsLock" class="key" transform="translate(18 154)">
+        <rect class="keycap" width="85" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(8 7) scale(0.78)">
+            <path d="M7 1 1 7h3v4h6V7h3L7 1ZM4 14h6" />
+          </g>
+          <text class="modifier" x="8" y="37" text-anchor="start">caps lock</text>
+          <circle class="indicator" cx="73" cy="11" r="1.15" />
+        </g>
+      </g>
+      <g id="key-KeyA" data-code="KeyA" class="key" transform="translate(109 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">A</text></g>
+      </g>
+      <g id="key-KeyS" data-code="KeyS" class="key" transform="translate(161 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">S</text></g>
+      </g>
+      <g id="key-KeyD" data-code="KeyD" class="key" transform="translate(213 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">D</text></g>
+      </g>
+      <g id="key-KeyF" data-code="KeyF" class="key" transform="translate(265 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="legend" x="23" y="28" text-anchor="middle">F</text>
+          <path class="homing" d="M19.5 38h7" />
+        </g>
+      </g>
+      <g id="key-KeyG" data-code="KeyG" class="key" transform="translate(317 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">G</text></g>
+      </g>
+      <g id="key-KeyH" data-code="KeyH" class="key" transform="translate(369 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">H</text></g>
+      </g>
+      <g id="key-KeyJ" data-code="KeyJ" class="key" transform="translate(421 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="legend" x="23" y="28" text-anchor="middle">J</text>
+          <path class="homing" d="M19.5 38h7" />
+        </g>
+      </g>
+      <g id="key-KeyK" data-code="KeyK" class="key" transform="translate(473 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">K</text></g>
+      </g>
+      <g id="key-KeyL" data-code="KeyL" class="key" transform="translate(525 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">L</text></g>
+      </g>
+      <g id="key-Semicolon" data-code="Semicolon" class="key" transform="translate(577 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">:</text>
+          <text class="number" x="23" y="34" text-anchor="middle">;</text>
+        </g>
+      </g>
+      <g id="key-Quote" data-code="Quote" class="key" transform="translate(629 154)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">&quot;</text>
+          <text class="number" x="23" y="34" text-anchor="middle">'</text>
+        </g>
+      </g>
+      <g id="key-Enter" data-code="Enter" class="key" transform="translate(681 154)">
+        <rect class="keycap" width="111" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(90 7) scale(0.78)">
+            <path d="M13 2v6H2m4-4L2 8l4 4" />
+          </g>
+          <text class="modifier" x="103" y="37" text-anchor="end">return</text>
+        </g>
+      </g>
+      <g id="key-ShiftLeft" data-code="ShiftLeft" class="key" transform="translate(18 207)">
+        <rect class="keycap" width="111" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(8 7) scale(0.78)">
+            <path d="M7 1 1 7h3v6h6V7h3L7 1Z" />
+          </g>
+          <text class="modifier" x="8" y="37" text-anchor="start">shift</text>
+        </g>
+      </g>
+      <g id="key-KeyZ" data-code="KeyZ" class="key" transform="translate(135 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">Z</text></g>
+      </g>
+      <g id="key-KeyX" data-code="KeyX" class="key" transform="translate(187 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">X</text></g>
+      </g>
+      <g id="key-KeyC" data-code="KeyC" class="key" transform="translate(239 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">C</text></g>
+      </g>
+      <g id="key-KeyV" data-code="KeyV" class="key" transform="translate(291 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">V</text></g>
+      </g>
+      <g id="key-KeyB" data-code="KeyB" class="key" transform="translate(343 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">B</text></g>
+      </g>
+      <g id="key-KeyN" data-code="KeyN" class="key" transform="translate(395 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">N</text></g>
+      </g>
+      <g id="key-KeyM" data-code="KeyM" class="key" transform="translate(447 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="legend" x="23" y="28" text-anchor="middle">M</text></g>
+      </g>
+      <g id="key-Comma" data-code="Comma" class="key" transform="translate(499 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">&lt;</text>
+          <text class="number" x="23" y="34" text-anchor="middle">,</text>
+        </g>
+      </g>
+      <g id="key-Period" data-code="Period" class="key" transform="translate(551 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">&gt;</text>
+          <text class="number" x="23" y="34" text-anchor="middle">.</text>
+        </g>
+      </g>
+      <g id="key-Slash" data-code="Slash" class="key" transform="translate(603 207)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="shifted" x="23" y="15" text-anchor="middle">?</text>
+          <text class="number" x="23" y="34" text-anchor="middle">/</text>
+        </g>
+      </g>
+      <g id="key-ShiftRight" data-code="ShiftRight" class="key" transform="translate(655 207)">
+        <rect class="keycap" width="137" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(116 7) scale(0.78)">
+            <path d="M7 1 1 7h3v6h6V7h3L7 1Z" />
+          </g>
+          <text class="modifier" x="129" y="37" text-anchor="end">shift</text>
+        </g>
+      </g>
+      <g id="key-Fn" data-code="Fn" class="key" transform="translate(18 260)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends"><text class="modifier" x="8" y="37" text-anchor="start">fn</text></g>
+      </g>
+      <g id="key-ControlLeft" data-code="ControlLeft" class="key" transform="translate(70 260)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(8 7) scale(0.78)"><path d="m2 9 5-5 5 5" /></g>
+          <text class="modifier" x="8" y="37" text-anchor="start">control</text>
+        </g>
+      </g>
+      <g id="key-AltLeft" data-code="AltLeft" class="key" transform="translate(122 260)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(8 7) scale(0.78)">
+            <path d="M1 2h3l7 11h4M9 2h6" />
+          </g>
+          <text class="modifier" x="8" y="37" text-anchor="start">option</text>
+        </g>
+      </g>
+      <g id="key-MetaLeft" data-code="MetaLeft" class="key" transform="translate(174 260)">
+        <rect class="keycap" width="59" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="command-symbol" x="8" y="19" text-anchor="start">⌘</text>
+          <text class="modifier" x="8" y="37" text-anchor="start">command</text>
+        </g>
+      </g>
+      <g id="key-Space" data-code="Space" class="key" transform="translate(239 260)">
+        <rect class="keycap" width="293" height="46" rx="5.5" />
+        <g class="legends"></g>
+      </g>
+      <g id="key-MetaRight" data-code="MetaRight" class="key" transform="translate(538 260)">
+        <rect class="keycap" width="59" height="46" rx="5.5" />
+        <g class="legends">
+          <text class="command-symbol" x="51" y="19" text-anchor="end">⌘</text>
+          <text class="modifier" x="51" y="37" text-anchor="end">command</text>
+        </g>
+      </g>
+      <g id="key-AltRight" data-code="AltRight" class="key" transform="translate(603 260)">
+        <rect class="keycap" width="46" height="46" rx="5.5" />
+        <g class="legends">
+          <g class="icon" transform="translate(25 7) scale(0.78)">
+            <path d="M1 2h3l7 11h4M9 2h6" />
+          </g>
+          <text class="modifier" x="38" y="37" text-anchor="end">option</text>
+        </g>
+      </g>
+      <g id="key-ArrowLeft" data-code="ArrowLeft" class="key" transform="translate(655 286)">
+        <rect class="keycap" width="41.666666666666664" height="20" rx="5.5" />
+        <g class="legends">
+          <path class="icon" transform="translate(20.833333333333332 7)" d="m2 0-4 3 4 3" />
+        </g>
+      </g>
+      <g
+        id="key-ArrowUp"
+        data-code="ArrowUp"
+        class="key"
+        transform="translate(702.6666666666666 260)"
+      >
+        <rect class="keycap" width="41.666666666666664" height="20" rx="5.5" />
+        <g class="legends">
+          <path class="icon" transform="translate(20.833333333333332 7)" d="m-3 4 3-4 3 4" />
+        </g>
+      </g>
+      <g
+        id="key-ArrowDown"
+        data-code="ArrowDown"
+        class="key"
+        transform="translate(702.6666666666666 286)"
+      >
+        <rect class="keycap" width="41.666666666666664" height="20" rx="5.5" />
+        <g class="legends">
+          <path class="icon" transform="translate(20.833333333333332 7)" d="m-3 0 3 4 3-4" />
+        </g>
+      </g>
+      <g
+        id="key-ArrowRight"
+        data-code="ArrowRight"
+        class="key"
+        transform="translate(750.3333333333334 286)"
+      >
+        <rect class="keycap" width="41.666666666666664" height="20" rx="5.5" />
+        <g class="legends">
+          <path class="icon" transform="translate(20.833333333333332 7)" d="m-2 0 4 3-4 3" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

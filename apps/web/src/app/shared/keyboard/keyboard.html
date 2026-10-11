@@ -1,0 +1,93 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  [attr.viewBox]="viewBox()"
+  [attr.data-platform]="platform()"
+  [attr.data-language]="language()"
+  fill="none"
+  role="img"
+  [attr.aria-label]="label()"
+  focusable="false"
+>
+  @if (sequenceHint()) {
+    <title>{{ sequenceHint() }}</title>
+  }
+  @if (includesMain()) {
+    <rect class="chassis" x=".5" y=".5" width="809" [attr.height]="height() - 1" rx="17" />
+  }
+  @if (includesNumpad()) {
+    <rect
+      class="chassis numpad-chassis"
+      x="838.5"
+      y=".5"
+      width="237"
+      [attr.height]="height() - 1"
+      rx="17"
+    />
+  }
+  @for (key of keys(); track key.code) {
+    <g
+      class="key"
+      [class.pressed]="key.pressed"
+      [class.error]="key.error"
+      [class.guided]="key.guided"
+      [attr.data-code]="key.code"
+      [attr.transform]="key.transform"
+      [style.--key-fill]="key.fill"
+      [style.--key-stroke]="key.stroke"
+      [style.--key-ink]="key.ink"
+      aria-hidden="true"
+    >
+      <rect
+        class="keycap"
+        [attr.width]="key.width"
+        [attr.height]="key.height"
+        [attr.rx]="key.kind === 'function' ? 4.5 : 5.5"
+      />
+      <g class="legends">
+        @if (key.shapes.length) {
+          <g class="icon" [attr.transform]="key.iconTransform">
+            @for (shape of key.shapes; track $index) {
+              @switch (shape.type) {
+                @case ('path') {
+                  <path [attr.d]="shape.d" />
+                }
+                @case ('circle') {
+                  <circle [attr.cx]="shape.x" [attr.cy]="shape.y" [attr.r]="shape.radius" />
+                }
+                @case ('rect') {
+                  <rect
+                    [attr.x]="shape.x"
+                    [attr.y]="shape.y"
+                    [attr.width]="shape.width"
+                    [attr.height]="shape.height"
+                    [attr.rx]="shape.radius"
+                  />
+                }
+              }
+            }
+          </g>
+        }
+        @for (legend of key.legends; track $index) {
+          <text
+            [attr.class]="legend.className"
+            [attr.x]="legend.x"
+            [attr.y]="legend.y"
+            [attr.text-anchor]="legend.anchor"
+            [textContent]="legend.text"
+          ></text>
+        }
+        @if (key.homing) {
+          <path class="homing" [attr.d]="key.homing" />
+        }
+        @if (key.code === 'CapsLock') {
+          <circle class="indicator" cx="73" cy="11" r="1.15" />
+        }
+      </g>
+    </g>
+  }
+  @if (includesMain() && sequenceHint(); as hint) {
+    <text class="sequence-hint" x="405" [attr.y]="height() - 5" text-anchor="middle">
+      {{ expectedCharacter() }} · {{ hint }}
+    </text>
+  }
+</svg>

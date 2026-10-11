@@ -1,0 +1,23 @@
+::highlight(typica-language-wipe) {
+  color: transparent;
+  text-shadow: none;
+}
+
+div[data-language-wipe] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  user-select: none;
+}
+
+div[data-language-wipe] > span {
+  position: fixed;
+  display: block;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  white-space: pre;
+  pointer-events: none;
+}

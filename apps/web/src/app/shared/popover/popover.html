@@ -1,0 +1,13 @@
+<div
+  #panel
+  class="panel"
+  popover="auto"
+  role="dialog"
+  tabindex="-1"
+  [id]="panelId"
+  [attr.aria-label]="label() || null"
+  (toggle)="onToggle($event)"
+>
+  <span class="arrow" aria-hidden="true"></span>
+  <div #content class="content"><ng-content /></div>
+</div>

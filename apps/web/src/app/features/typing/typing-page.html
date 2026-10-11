@@ -1,0 +1,176 @@
+<app-navigation
+  active="practice"
+  [language]="locale.textLanguage()"
+  [availableLanguages]="availableTextLanguages()"
+  (navigate)="navigate($event)"
+  (languageOpened)="trainer.pause()"
+  (languageChange)="changeLanguage($event)"
+  (settingsRequested)="openSettings()"
+/>
+<main
+  [style.--keyboard-space.px]="keyboardDrawer()?.reservedHeight() ?? 0"
+  [class.keyboard-dragging]="keyboardDrawer()?.isDragging()"
+>
+  <section class="workspace" [attr.aria-label]="'typing.label' | translate">
+    <div class="toolbar">
+      @if (locale.showProgress()) {
+        <div class="progress-group">
+          <app-progress-bar
+            [value]="progress().typed"
+            [max]="progress().total"
+            [label]="'typing.progress' | translate"
+          />
+          <app-metric-toggle
+            class="count-label count"
+            [state]="locale.progressUnit()"
+            [text]="progress().typed + ' / ' + progress().total"
+            [suffix]="'catalog.' + locale.progressUnit() | translate"
+            [label]="'typing.switchProgress' | translate"
+            testId="progress"
+            (toggled)="cycleMetric('progress', $event)"
+          />
+        </div>
+      }
+      <div class="text-actions">
+        <app-caret-toggle (changed)="caretChanged($event)" />
+        <button class="text-button" type="button" (click)="nextText()">
+          {{ 'catalog.random' | translate }}
+        </button>
+        <button
+          class="text-button text-settings-button"
+          type="button"
+          (click)="openEditor()"
+          aria-haspopup="dialog"
+        >
+          <img src="icons/text.svg" width="14" height="14" alt="" />
+          {{ 'typing.textSettings' | translate }}
+        </button>
+      </div>
+    </div>
+    <app-typing-text [style.--typing-font-size]="locale.fontSize() + 'px'" />
+    <div class="metrics" [attr.aria-label]="'typing.metrics' | translate">
+      <div>
+        @if (locale.showTime()) {
+          <div class="time" [attr.aria-label]="'typing.elapsedTime' | translate" data-testid="time">
+            <app-animated-time
+              [value]="time()"
+              [animate]="trainer.session().status === 'running'"
+              [recoveryRevision]="trainer.timeRecoveryRevision()"
+            />
+          </div>
+        }
+        @if (locale.showSpeed()) {
+          <div class="speed">
+            <span data-testid="speed">{{ speed() }}</span>
+            <app-metric-toggle
+              class="speed-unit"
+              [state]="locale.speedUnit()"
+              [text]="'units.' + locale.speedUnit() | translate"
+              [label]="'typing.switchSpeed' | translate"
+              (toggled)="cycleMetric('speed', $event)"
+            />
+          </div>
+        }
+        @if (locale.showErrors()) {
+          <div class="errors">
+            {{ 'typing.errors' | translate }}
+            <app-metric-toggle
+              [state]="locale.errorDisplay()"
+              [text]="errorValue()"
+              [label]="'typing.switchErrors' | translate"
+              testId="errors"
+              (toggled)="cycleMetric('errors', $event)"
+            />
+          </div>
+        }
+      </div>
+      <div class="session-actions">
+        <button
+          class="session-button restart"
+          appRestartMotion
+          type="button"
+          [attr.aria-label]="'typing.restart' | translate"
+          [appTooltip]="'typing.restart' | translate"
+          (click)="restart()"
+        >
+          <img src="icons/restart.svg" width="24" height="24" alt="" />
+        </button>
+        <button
+          class="session-button pause"
+          type="button"
+          [disabled]="!trainer.canTogglePause()"
+          [attr.aria-label]="
+            (trainer.session().status === 'running' ? 'typing.pause' : 'typing.resume') | translate
+          "
+          aria-keyshortcuts="Escape"
+          [appTooltip]="'typing.pauseShortcut' | translate: { shortcut: 'Esc' }"
+          (click)="togglePause()"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            @if (trainer.session().status === 'running') {
+              <rect
+                x="6.5"
+                y="4.5"
+                width="3.5"
+                height="15"
+                rx="1"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <rect
+                x="14"
+                y="4.5"
+                width="3.5"
+                height="15"
+                rx="1"
+                fill="currentColor"
+                fill-opacity=".15"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            } @else {
+              <path
+                d="M7 5.3c0-.6.7-1 1.2-.7l10.3 6.7a.85.85 0 0 1 0 1.4L8.2 19.4c-.5.3-1.2-.1-1.2-.7V5.3Z"
+                fill="currentColor"
+                fill-opacity=".15"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            }
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="footnote" aria-live="polite">
+      @if (trainer.session().status === 'finished') {
+        <button type="button" class="text-button complete" (click)="showResults()">
+          {{ 'results.view' | translate }}
+        </button>
+      } @else if (trainer.session().status === 'ready') {
+        <span>{{ 'typing.ready' | translate }}</span>
+      }
+      @if (passageSource(); as source) {
+        <a class="source" [href]="source.url" target="_blank" rel="noopener noreferrer"
+          >{{ source.author }} · {{ source.work }} ↗</a
+        >
+      }
+    </div>
+  </section>
+</main>
+@if (locale.showKeyboard()) {
+  <app-keyboard-drawer (pointerInteracted)="focusTyping()" />
+}
+<app-custom-text-dialog (applied)="focusTyping()" (closed)="focusTyping()" />
+<app-results-dialog
+  [time]="time()"
+  [speed]="speed()"
+  [unit]="'units.' + locale.speedUnit() | translate"
+  (repeat)="restart()"
+  (next)="nextText()"
+  (closed)="focusTyping()"
+/>
+@if (active()) {
+  <app-settings-panel (closed)="focusTyping()" />
+}
+<app-reset-confirm-dialog (resolved)="resolveReset($event)" />

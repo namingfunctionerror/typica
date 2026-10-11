@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('typica.theme') === 'dark' ? 'dark' : 'light';
+      } catch {
+        // Keep the light default when storage is unavailable.
+      }
+    </script>
+    <title>Typica — typing practice</title>
+    <base href="/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Calm typing practice with your own text." />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

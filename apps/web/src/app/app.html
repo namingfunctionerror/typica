@@ -1,0 +1,124 @@
+@if (internalPreview) {
+  @if (previewComponent(); as preview) {
+    <ng-container *ngComponentOutlet="preview" />
+  }
+} @else {
+  @if (
+    screen() === 'home' ||
+    screen() === 'not-found' ||
+    screen() === 'account' ||
+    (screen() === 'practice' && !ready())
+  ) {
+    <app-navigation
+      [active]="screen() === 'account' ? 'account' : screen() === 'practice' ? 'practice' : 'home'"
+      [language]="settings.textLanguage()"
+      (languageChange)="settings.setTextLanguage($event)"
+      (settingsRequested)="homeSettings.open()"
+    />
+    <app-settings-panel #homeSettings />
+  }
+  @if (screen() === 'home') {
+    <main class="home-page">
+      <div class="home-content">
+        <h1>{{ copy().heading }}</h1>
+        <p>{{ copy().description }}</p>
+        <div class="home-actions">
+          <a
+            class="home-action practice-action"
+            [href]="routes.path('practice')"
+            (click)="routes.follow($event, 'practice')"
+            ><span class="home-action-label">Practice</span>
+            <span class="home-pattern seigaiha" aria-hidden="true"></span>
+            <span class="home-action-arrow" aria-hidden="true">↗</span></a
+          >
+          <a
+            class="home-action test-action"
+            [href]="routes.path('test')"
+            (click)="routes.follow($event, 'test')"
+            ><span class="home-action-label">Typing Test</span>
+            <span class="home-pattern ichimatsu" aria-hidden="true"></span>
+            <span class="home-action-arrow" aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+    </main>
+  }
+  @if (screen() === 'practice' || screen() === 'test') {
+    <header class="page-intro">
+      <h1>{{ copy().heading }}</h1>
+      <p>{{ copy().description }}</p>
+    </header>
+  }
+  @if (ready() && practiceVisited()) {
+    <app-typing-page
+      [active]="screen() === 'practice'"
+      [hidden]="screen() !== 'practice'"
+      [attr.inert]="screen() !== 'practice' ? '' : null"
+      (historyRequested)="showHistory()"
+      (timedRequested)="showTimedTest()"
+    />
+  } @else if (screen() === 'practice') {
+    <main class="connection-state" role="status">
+      @if (catalog.error()) {
+        <p>{{ 'history.catalogError' | translate }}</p>
+        <button type="button" (click)="loadCatalog()">{{ 'history.retry' | translate }}</button>
+      } @else {
+        <p>{{ 'history.catalogLoading' | translate }}</p>
+      }
+      <a [href]="routes.path('test')" (click)="routes.follow($event, 'test')">{{
+        'timed.title' | translate
+      }}</a>
+    </main>
+  }
+  @if (screen() === 'test') {
+    <app-timed-test-page
+      [initialOptions]="timedOptions()"
+      (practiceRequested)="closeHistory()"
+      (historyRequested)="showHistory()"
+    />
+  }
+  @if (screen() === 'history') {
+    <app-history-page
+      (close)="closeHistory()"
+      (timedRequested)="showTimedTest()"
+      (timedRepeatRequested)="repeatTimedTest($event)"
+      (repeat)="repeatAttempt($event)"
+    />
+    @if (repeatError()) {
+      <p class="connection-message" role="alert">{{ 'history.repeatError' | translate }}</p>
+    }
+  }
+  @if (screen() === 'account') {
+    <app-account-page />
+  }
+  @if (screen() === 'not-found') {
+    <main class="not-found-page">
+      <p class="not-found-code">404</p>
+      <h1>{{ copy().heading }}</h1>
+      <a class="home-return" [href]="routes.path('home')" (click)="routes.follow($event, 'home')">
+        {{ locale().goHome }}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </main>
+  }
+  <details #interfaceLanguages class="interface-languages">
+    <summary [attr.aria-label]="locale().interface + ': ' + locale().name">
+      <span class="interface-label">{{ locale().interface }}</span>
+      <img [src]="'icons/flags/' + localeFlag() + '.svg'" width="20" height="14" alt="" />
+      <span>{{ locale().lang }}</span>
+    </summary>
+    <nav [attr.aria-label]="locale().interface">
+      @for (language of locales; track language.code) {
+        <a
+          [href]="localePath(language.code)"
+          [lang]="language.lang"
+          [attr.aria-current]="language.code === routes.current().language ? 'true' : null"
+          (click)="switchLocale($event, language.code)"
+          ><img [src]="'icons/flags/' + language.flag + '.svg'" width="20" height="14" alt="" />
+          {{ language.name }}</a
+        >
+      }
+    </nav>
+  </details>
+  <span class="app-version" aria-label="Typica {{ version }}">v{{ version }}</span>
+}

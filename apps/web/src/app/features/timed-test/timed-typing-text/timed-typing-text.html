@@ -1,0 +1,81 @@
+<div
+  class="card"
+  [class.block-caret]="settings.caretStyle() === 'block'"
+  [class.line-caret]="settings.caretStyle() === 'line'"
+  [class.finished]="trainer.status() === 'finished'"
+  [style.--typing-font-size]="settings.fontSize() + 'px'"
+  (wheel)="scrollText($event)"
+>
+  <div
+    #text
+    class="exercise"
+    [lang]="trainer.language()"
+    [style.font-family]="fontFamily()"
+    aria-hidden="true"
+  >
+    @for (word of words(); track word.start) {
+      <span class="word">
+        @for (character of word.characters; track $index) {
+          <span
+            class="letter"
+            [class.correct]="
+              word.start + $index < trainer.input().length && isCorrect(word.start + $index)
+            "
+            [class.incorrect]="
+              word.start + $index < trainer.input().length && !isCorrect(word.start + $index)
+            "
+            [class.current]="word.start + $index === trainer.cursorIndex()"
+            >{{ character }}</span
+          >
+        }
+        @for (
+          character of trainer.extraInput()[word.start + word.characters.length] ?? [];
+          track $index
+        ) {
+          <span class="extra-letter">{{ character }}</span>
+        }
+      </span>
+      @if (word.hasSpace) {
+        <span
+          class="letter word-space"
+          [class.correct]="
+            word.start + word.characters.length < trainer.input().length &&
+            isCorrect(word.start + word.characters.length)
+          "
+          [class.incorrect]="
+            word.start + word.characters.length < trainer.input().length &&
+            !isCorrect(word.start + word.characters.length)
+          "
+          [class.current]="word.start + word.characters.length === trainer.cursorIndex()"
+          >{{ ' ' }}</span
+        >
+      }
+    }
+    @if (trainer.cursorIndex() === trainer.characters().length && trainer.status() !== 'finished') {
+      <span class="letter current trailing-cursor">&#8203;</span>
+    }
+    <div #caret class="typing-caret"></div>
+  </div>
+  <textarea
+    #field
+    class="capture"
+    [lang]="trainer.language()"
+    [attr.aria-label]="'timed.input' | translate"
+    aria-describedby="timed-instructions timed-passage"
+    autocomplete="off"
+    autocapitalize="off"
+    autocorrect="off"
+    spellcheck="false"
+    [readOnly]="inputBlocked()"
+    (beforeinput)="beforeInput($event)"
+    (input)="input($event)"
+    (compositionstart)="compositionStart()"
+    (compositionend)="compositionEnd()"
+    (keydown)="keepAtEnd($event)"
+    (click)="focus()"
+    (paste)="$event.preventDefault()"
+    (drop)="$event.preventDefault()"
+  ></textarea>
+  <p class="sr-only" id="timed-instructions">{{ 'timed.instructions' | translate }}</p>
+  <p class="sr-only" id="timed-passage" [lang]="trainer.language()">{{ visibleText() }}</p>
+</div>

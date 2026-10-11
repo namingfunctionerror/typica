@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <defs>
+    <g id="wave">
+      <path d="M-32 0a32 32 0 0 1 64 0Z" fill="#000"/>
+      <path d="M-32 0a32 32 0 0 1 64 0M-24 0a24 24 0 0 1 48 0M-16 0a16 16 0 0 1 32 0M-8 0a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2.4"/>
+    </g>
+    <mask id="waves" x="0" y="0" width="240" height="160" maskUnits="userSpaceOnUse" style="mask-type:luminance">
+      <rect width="240" height="160" fill="#000"/>
+        <use href="#wave" x="-64" y="-16"/>
+        <use href="#wave" x="0" y="-16"/>
+        <use href="#wave" x="64" y="-16"/>
+        <use href="#wave" x="128" y="-16"/>
+        <use href="#wave" x="192" y="-16"/>
+        <use href="#wave" x="256" y="-16"/>
+        <use href="#wave" x="-32" y="0"/>
+        <use href="#wave" x="32" y="0"/>
+        <use href="#wave" x="96" y="0"/>
+        <use href="#wave" x="160" y="0"/>
+        <use href="#wave" x="224" y="0"/>
+        <use href="#wave" x="288" y="0"/>
+        <use href="#wave" x="-64" y="16"/>
+        <use href="#wave" x="0" y="16"/>
+        <use href="#wave" x="64" y="16"/>
+        <use href="#wave" x="128" y="16"/>
+        <use href="#wave" x="192" y="16"/>
+        <use href="#wave" x="256" y="16"/>
+        <use href="#wave" x="-32" y="32"/>
+        <use href="#wave" x="32" y="32"/>
+        <use href="#wave" x="96" y="32"/>
+        <use href="#wave" x="160" y="32"/>
+        <use href="#wave" x="224" y="32"/>
+        <use href="#wave" x="288" y="32"/>
+        <use href="#wave" x="-64" y="48"/>
+        <use href="#wave" x="0" y="48"/>
+        <use href="#wave" x="64" y="48"/>
+        <use href="#wave" x="128" y="48"/>
+        <use href="#wave" x="192" y="48"/>
+        <use href="#wave" x="256" y="48"/>
+        <use href="#wave" x="-32" y="64"/>
+        <use href="#wave" x="32" y="64"/>
+        <use href="#wave" x="96" y="64"/>
+        <use href="#wave" x="160" y="64"/>
+        <use href="#wave" x="224" y="64"/>
+        <use href="#wave" x="288" y="64"/>
+        <use href="#wave" x="-64" y="80"/>
+        <use href="#wave" x="0" y="80"/>
+        <use href="#wave" x="64" y="80"/>
+        <use href="#wave" x="128" y="80"/>
+        <use href="#wave" x="192" y="80"/>
+        <use href="#wave" x="256" y="80"/>
+        <use href="#wave" x="-32" y="96"/>
+        <use href="#wave" x="32" y="96"/>
+        <use href="#wave" x="96" y="96"/>
+        <use href="#wave" x="160" y="96"/>
+        <use href="#wave" x="224" y="96"/>
+        <use href="#wave" x="288" y="96"/>
+        <use href="#wave" x="-64" y="112"/>
+        <use href="#wave" x="0" y="112"/>
+        <use href="#wave" x="64" y="112"/>
+        <use href="#wave" x="128" y="112"/>
+        <use href="#wave" x="192" y="112"/>
+        <use href="#wave" x="256" y="112"/>
+        <use href="#wave" x="-32" y="128"/>
+        <use href="#wave" x="32" y="128"/>
+        <use href="#wave" x="96" y="128"/>
+        <use href="#wave" x="160" y="128"/>
+        <use href="#wave" x="224" y="128"/>
+        <use href="#wave" x="288" y="128"/>
+        <use href="#wave" x="-64" y="144"/>
+        <use href="#wave" x="0" y="144"/>
+        <use href="#wave" x="64" y="144"/>
+        <use href="#wave" x="128" y="144"/>
+        <use href="#wave" x="192" y="144"/>
+        <use href="#wave" x="256" y="144"/>
+        <use href="#wave" x="-32" y="160"/>
+        <use href="#wave" x="32" y="160"/>
+        <use href="#wave" x="96" y="160"/>
+        <use href="#wave" x="160" y="160"/>
+        <use href="#wave" x="224" y="160"/>
+        <use href="#wave" x="288" y="160"/>
+    </mask>
+  </defs>
+  <rect width="240" height="160" fill="#000" mask="url(#waves)"/>
+</svg>

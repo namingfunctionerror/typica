@@ -1,0 +1,144 @@
+<app-navigation
+  active="timed"
+  [language]="trainer.language()"
+  [preferencesLocked]="trainer.settingsLocked()"
+  (navigate)="navigate($event)"
+  (languageChange)="changeLanguage($event)"
+  (settingsRequested)="openSettings()"
+/>
+<main>
+  <section class="workspace timed-workspace" [attr.aria-label]="'timed.title' | translate">
+    <header class="test-heading">
+      <h2>{{ 'timed.title' | translate }}</h2>
+      <span class="duration-badge">{{ 'timed.duration' | translate }}</span>
+    </header>
+    <div class="toolbar">
+      <div class="progress-group">
+        <app-progress-bar
+          [value]="trainer.remainingMs() / 1000"
+          [max]="30"
+          [label]="'timed.remaining' | translate"
+        />
+        <span class="count">{{ trainer.language() }}</span>
+      </div>
+      <div class="test-options">
+        <app-caret-toggle (changed)="caretChanged($event)" />
+        <button
+          class="option-button"
+          type="button"
+          data-testid="timed-punctuation"
+          [attr.aria-pressed]="trainer.punctuation()"
+          [disabled]="trainer.settingsLocked()"
+          (click)="togglePunctuation()"
+        >
+          <span class="option-symbol" aria-hidden="true">@</span
+          >{{ 'timed.punctuation' | translate }}
+        </button>
+        <button
+          class="option-button"
+          type="button"
+          data-testid="timed-numbers"
+          [attr.aria-pressed]="trainer.numbers()"
+          [disabled]="trainer.settingsLocked()"
+          (click)="toggleNumbers()"
+        >
+          <span class="option-symbol" aria-hidden="true">#</span>{{ 'timed.numbers' | translate }}
+        </button>
+      </div>
+    </div>
+    @if (trainer.status() === 'finished') {
+      <section class="test-result" data-testid="timed-result" aria-labelledby="timed-result-title">
+        <header class="result-heading">
+          <span class="result-mark" aria-hidden="true">✓</span>
+          <div>
+            <h2 #resultHeading id="timed-result-title" tabindex="-1">
+              {{ 'timed.result' | translate }}
+            </h2>
+          </div>
+        </header>
+        <app-timed-results-content
+          [metrics]="trainer.metrics()"
+          [speedUnit]="settings.speedUnit()"
+        />
+        <button
+          class="primary new-test"
+          type="button"
+          data-testid="timed-new-test"
+          (click)="restart()"
+        >
+          {{ 'timed.newTest' | translate }} <span aria-hidden="true">→</span>
+        </button>
+      </section>
+    } @else if (trainer.status() === 'loading' || trainer.status() === 'error') {
+      <section class="connection-state" data-testid="timed-connection" aria-live="polite">
+        <p>{{ trainer.statusMessage() | translate }}</p>
+        @if (trainer.status() === 'error') {
+          <button
+            class="primary new-test"
+            type="button"
+            data-testid="timed-retry"
+            (click)="restart()"
+          >
+            {{ 'timed.retry' | translate }} <span aria-hidden="true">→</span>
+          </button>
+        }
+      </section>
+    } @else {
+      <app-timed-typing-text [style.--typing-font-size]="settings.fontSize() + 'px'" />
+    }
+    @if (trainer.status() !== 'finished') {
+      <div
+        class="metrics"
+        data-testid="timed-live-metrics"
+        [attr.aria-label]="'typing.metrics' | translate"
+        animate.enter="metrics-enter"
+        animate.leave="metrics-leave"
+      >
+        <div>
+          <div
+            class="time"
+            data-testid="timed-time"
+            [class.ending]="trainer.status() === 'running' && trainer.remainingSeconds() <= 5"
+            [attr.aria-label]="'timed.remaining' | translate"
+          >
+            <app-animated-time [value]="time()" [animate]="trainer.status() === 'running'" />
+          </div>
+          <div class="speed">
+            <span data-testid="timed-speed">{{ speed() }}</span
+            ><span>{{ 'units.' + settings.speedUnit() | translate }}</span>
+          </div>
+          <div class="accuracy">
+            <span data-testid="timed-accuracy">{{ trainer.metrics().accuracy.toFixed(1) }}%</span>
+            <span>{{ 'timed.accuracy' | translate }}</span>
+          </div>
+          <div class="errors">
+            {{ 'typing.errors' | translate }}
+            <span data-testid="timed-errors">{{ trainer.metrics().errors }}</span>
+          </div>
+        </div>
+        <div class="session-actions">
+          <button
+            class="session-button restart"
+            appRestartMotion
+            type="button"
+            data-testid="timed-restart"
+            [attr.aria-label]="'typing.restart' | translate"
+            [appTooltip]="'typing.restart' | translate"
+            (click)="restart()"
+          >
+            <img src="icons/restart.svg" width="24" height="24" alt="" />
+          </button>
+        </div>
+      </div>
+    }
+    @if (trainer.status() !== 'finished') {
+      <div class="footnote">
+        <span role="status">{{ trainer.statusMessage() | translate }}</span>
+        @if (trainer.status() === 'ready' || trainer.status() === 'running') {
+          <span class="key-hint">{{ 'timed.hint' | translate }}</span>
+        }
+      </div>
+    }
+  </section>
+</main>
+<app-settings-panel (closed)="focusTyping()" />

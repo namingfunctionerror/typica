@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.demo-text {
+  position: relative;
+  isolation: isolate;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font:
+    20px/1.5 'IBM Plex Mono',
+    monospace;
+}
+.demo-letter {
+  position: relative;
+  z-index: 1;
+  white-space: pre;
+  transition: color var(--typing-color-duration) ease-out;
+}
+.trailing-cursor {
+  display: inline-block;
+  width: 1ch;
+}
+.caret {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  border-radius: 2px;
+  background: var(--caret-ink, var(--ink));
+  pointer-events: none;
+  will-change: transform;
+}
+.caret.positioned {
+  transition:
+    transform var(--caret-move-duration) var(--motion-ease),
+    width var(--caret-move-duration) var(--motion-ease),
+    height var(--caret-move-duration) var(--motion-ease),
+    background-color var(--typing-color-duration) ease-out;
+}
+.caret.line {
+  margin-left: -1px;
+}
+.caret.block {
+  background: var(--caret-fill, var(--border));
+  border-radius: 0.15em;
+}
+.caret.correction {
+  --caret-ink: var(--error);
+  --caret-fill: color-mix(in srgb, var(--error) 22%, transparent);
+}
+.correct {
+  color: var(--success);
+}
+.incorrect {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: cursor-pulse var(--caret-pulse-duration) ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-letter,
+  .caret.positioned {
+    transition: none;
+  }
+}
+@keyframes cursor-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

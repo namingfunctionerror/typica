@@ -1,0 +1,54 @@
+<div class="result-highlight">
+  <div class="result-speed">
+    <strong data-testid="timed-result-speed">{{ speed() }}</strong>
+    <span>{{ 'units.' + speedUnit() | translate }}</span>
+  </div>
+  <div class="result-accuracy">
+    <span>{{ 'timed.accuracy' | translate }}</span>
+    <strong>{{ metrics().accuracy.toFixed(1) }}<span>%</span></strong>
+  </div>
+</div>
+<dl class="result-details">
+  <div>
+    <dt>{{ 'timed.rawSpeed' | translate }}</dt>
+    <dd>
+      {{ rawSpeed() }} <span>{{ 'units.' + speedUnit() | translate }}</span>
+    </dd>
+    <p class="metric-note">{{ 'timed.rawSpeedExplanation' | translate }}</p>
+  </div>
+  <div>
+    <dt>{{ 'timed.correctInput' | translate }}</dt>
+    <dd data-testid="timed-correct-input">
+      <span class="correct-count" data-testid="timed-correct-characters">{{
+        metrics().correctCharacters
+      }}</span
+      ><span class="count-separator" aria-hidden="true"> / </span
+      ><span class="correct-count" data-testid="timed-correct-words">{{
+        metrics().correctWords
+      }}</span>
+    </dd>
+    <p class="metric-note">{{ 'timed.correctInputExplanation' | translate }}</p>
+  </div>
+  <div>
+    <dt>{{ 'timed.totalErrors' | translate }}</dt>
+    <dd>{{ metrics().errors }}</dd>
+  </div>
+  <div class="word-corrections">
+    <dt>{{ 'timed.correctedWords' | translate }}</dt>
+    <dd data-testid="timed-corrected-words">
+      @if (metrics().correctedWords !== null && metrics().errorWords !== null) {
+        {{ metrics().correctedWords }}<span class="denominator"> / {{ metrics().errorWords }}</span>
+      } @else {
+        —
+      }
+    </dd>
+    <p class="metric-note">
+      {{
+        (metrics().correctedWords === null
+          ? 'timed.correctionHistoryUnavailable'
+          : 'timed.correctedWordsExplanation'
+        ) | translate
+      }}
+    </p>
+  </div>
+</dl>

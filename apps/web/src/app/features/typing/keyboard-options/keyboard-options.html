@@ -1,0 +1,49 @@
+<section [attr.aria-label]="'keyboard.settings' | translate">
+  <h3>{{ 'keyboard.settings' | translate }}</h3>
+
+  <app-keyboard-layout-settings idPrefix="keyboard-options" [compact]="true" />
+
+  <label class="toggle-row" for="keyboard-options-guidance">
+    <span>{{ 'settings.keyboardGuidance' | translate }}</span>
+    <input
+      id="keyboard-options-guidance"
+      type="checkbox"
+      role="switch"
+      [checked]="settings.keyboardGuidance()"
+      (change)="settings.setKeyboardGuidance($any($event.target).checked)"
+    />
+  </label>
+
+  <label class="toggle-row" for="keyboard-options-colors">
+    <span>{{ 'settings.keyboardColors' | translate }}</span>
+    <input
+      id="keyboard-options-colors"
+      type="checkbox"
+      role="switch"
+      [checked]="settings.keyboardColorMode() === 'fingers'"
+      (change)="settings.setKeyboardColorMode($any($event.target).checked ? 'fingers' : 'plain')"
+    />
+  </label>
+
+  <label class="toggle-row" for="keyboard-options-numpad">
+    <span>{{ 'settings.keyboardNumpad' | translate }}</span>
+    <input
+      id="keyboard-options-numpad"
+      type="checkbox"
+      role="switch"
+      [checked]="settings.keyboardNumpad()"
+      (change)="settings.setKeyboardNumpad($any($event.target).checked)"
+    />
+  </label>
+
+  <label class="toggle-row" for="keyboard-options-function-row">
+    <span>{{ 'settings.keyboardFunctionRow' | translate }}</span>
+    <input
+      id="keyboard-options-function-row"
+      type="checkbox"
+      role="switch"
+      [checked]="settings.keyboardFunctionRow()"
+      (change)="settings.setKeyboardFunctionRow($any($event.target).checked)"
+    />
+  </label>
+</section>

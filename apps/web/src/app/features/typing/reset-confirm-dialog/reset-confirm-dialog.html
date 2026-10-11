@@ -1,0 +1,20 @@
+<dialog
+  #dialog
+  aria-labelledby="reset-confirm-title"
+  aria-describedby="reset-confirm-description"
+  [appDialogBackdrop]="closeOnBackdrop()"
+  (backdropDismiss)="choose(false)"
+  (cancel)="cancel($event)"
+  (close)="closed()"
+>
+  <h2 id="reset-confirm-title">{{ 'resetConfirm.title' | translate }}</h2>
+  <p id="reset-confirm-description">{{ 'resetConfirm.description' | translate }}</p>
+  <div class="actions">
+    <button #cancelButton type="button" class="secondary" autofocus (click)="choose(false)">
+      {{ 'resetConfirm.cancel' | translate }}
+    </button>
+    <button type="button" class="primary" (click)="choose(true)">
+      {{ 'resetConfirm.confirm' | translate }}
+    </button>
+  </div>
+</dialog>

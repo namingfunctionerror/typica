@@ -1,0 +1,78 @@
+dialog {
+  width: min(940px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  box-sizing: border-box;
+  padding: 24px;
+  overflow: visible;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: var(--backdrop, rgb(37 32 26 / 24%));
+  opacity: 0;
+  transition: opacity 160ms var(--motion-ease);
+}
+dialog.framed::backdrop {
+  opacity: 1;
+}
+.dialog-surface {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  background: var(--page);
+  box-shadow: var(--overlay-shadow, 0 24px 80px rgb(37 32 26 / 14%));
+  opacity: 0;
+  pointer-events: none;
+}
+header {
+  position: relative;
+  opacity: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+h2 {
+  margin: 0;
+  font-size: var(--font-size-18);
+  font-weight: 600;
+}
+p {
+  margin: 7px 0 0;
+  font-size: var(--font-size-12);
+  color: var(--muted);
+}
+button {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 24px;
+  cursor: pointer;
+}
+.expanded-preview {
+  // The chassis travels with the keys throughout expansion and collapse.
+  --keyboard-chassis-fill: var(--page);
+  position: relative;
+  transform-origin: top left;
+}
+.expanded-preview app-keyboard {
+  --keyboard-chassis-fill: var(--page);
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    transition: none;
+  }
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 16px;
+  }
+}

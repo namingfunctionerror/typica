@@ -1,0 +1,40 @@
+<dialog
+  #dialog
+  appResultSurface
+  [style.--result-accent]="'var(--rarity-' + rarity() + ')'"
+  [attr.aria-labelledby]="idPrefix + '-title'"
+  [attr.data-rarity]="rarity()"
+  [appDialogBackdrop]="closeOnBackdrop()"
+  (backdropDismiss)="close()"
+  (close)="onClosed()"
+>
+  <button
+    class="close"
+    type="button"
+    (click)="close()"
+    [attr.aria-label]="'results.close' | translate"
+  >
+    ×
+  </button>
+  @if (presentation(); as result) {
+    <app-results-content
+      [result]="result"
+      [active]="visible()"
+      [revealRevision]="revealRequest()"
+      [idPrefix]="idPrefix"
+      (repeat)="repeatText()"
+      (next)="nextText()"
+    />
+    @if (!preview()) {
+      <p class="save-status" role="status">
+        @if (history.syncError()) {
+          {{ 'history.saveError' | translate }}
+        } @else if (history.pendingCount()) {
+          {{ 'history.pending' | translate: { count: history.pendingCount() } }}
+        } @else {
+          {{ 'history.saved' | translate }}
+        }
+      </p>
+    }
+  }
+</dialog>

@@ -1,0 +1,223 @@
+:host {
+  display: block;
+  min-height: 100svh;
+  --page-top-space: 72px;
+  padding-top: var(--page-top-space);
+  --rail-width: 89px;
+}
+.text-settings-button > img,
+.session-button > img {
+  filter: var(--icon-filter);
+}
+main {
+  margin-left: 89px;
+  height: max(0px, calc(100svh - var(--page-top-space) - var(--keyboard-space, 0px)));
+  overflow: auto;
+  display: grid;
+  place-items: safe center;
+  padding: 0 32px 48px;
+  transition: height 280ms var(--motion-ease);
+}
+main.keyboard-dragging {
+  transition: none;
+}
+// Symmetric side tracks keep the field on the keyboard's center axis.
+// The right track holds metrics without pulling the field to the left.
+.workspace {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 70%) minmax(0, 1fr);
+  gap: 14px 28px;
+}
+.count-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: var(--font-size-11);
+  white-space: nowrap;
+}
+.count-unit {
+  color: var(--muted);
+  font-size: var(--font-size-10);
+}
+.toolbar {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.text-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-left: auto;
+}
+.progress-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.count {
+  color: var(--muted);
+  font-size: var(--font-size-11);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: var(--font-size-12);
+  white-space: nowrap;
+}
+.text-settings-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.text-button:hover {
+  color: var(--ink);
+}
+app-typing-text {
+  grid-column: 2;
+}
+.metrics {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.time {
+  font-size: var(--font-size-20);
+  font-weight: 650;
+  line-height: 26px;
+  margin-bottom: 12px;
+}
+.speed,
+.errors {
+  font-size: var(--font-size-14);
+  white-space: nowrap;
+  line-height: 24px;
+}
+.speed-unit,
+.speed > span:last-child {
+  font-size: var(--font-size-11);
+}
+.speed {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.session-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: -4px;
+}
+.session-button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  border-radius: 5px;
+}
+.session-button:disabled {
+  opacity: 0.35;
+}
+.footnote {
+  grid-column: 2;
+  min-height: 18px;
+  font-size: var(--font-size-12);
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.source {
+  max-width: 100%;
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--font-size-11);
+  text-align: right;
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.complete {
+  color: var(--accent-text);
+}
+// Move metrics below before the side tracks become too narrow.
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolbar,
+  app-typing-text,
+  .metrics,
+  .footnote {
+    grid-column: 1;
+  }
+  .metrics {
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+  }
+  .metrics > div:not(.session-actions) {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .time {
+    margin: 0;
+  }
+  .footnote {
+    grid-row: 4;
+  }
+}
+@media (max-width: 850px) {
+  :host {
+    --rail-width: 48px;
+  }
+  main {
+    margin-left: 48px;
+    padding: 0 24px 32px;
+  }
+}
+@media (max-width: 480px) {
+  :host {
+    --rail-width: 44px;
+  }
+  main {
+    margin-left: 44px;
+    padding: 0 12px 24px;
+  }
+  .progress-group {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .metrics {
+    gap: 8px;
+  }
+  .metrics > div:not(.session-actions) {
+    gap: 8px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main {
+    transition: none;
+  }
+}

@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.sample {
+  display: inline-flex;
+  color: var(--muted);
+  font-size: var(--caret-preview-size, var(--font-size-20));
+  line-height: 1.5;
+  user-select: none;
+}
+
+.typed {
+  color: var(--success);
+}
+
+.caret {
+  position: relative;
+}
+
+.caret:not(.block)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--caret-ink, var(--ink));
+  border-radius: 2px;
+}
+
+.caret.line::after {
+  inset: 0.2em auto 0.2em -1px;
+  width: 2px;
+  height: auto;
+}
+
+.block {
+  align-self: center;
+  line-height: 1.15;
+  border-radius: 0.15em;
+  background: var(--caret-fill, var(--border));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret:not(.block)::after {
+    animation: caret-pulse var(--caret-pulse-duration) ease-in-out infinite;
+  }
+  .block {
+    animation: block-pulse var(--caret-pulse-duration) ease-in-out infinite;
+  }
+}
+
+@keyframes caret-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes block-pulse {
+  0%,
+  100% {
+    background-color: var(--caret-fill, var(--border));
+  }
+  50% {
+    background-color: transparent;
+  }
+}

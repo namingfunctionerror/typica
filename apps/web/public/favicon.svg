@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>.tile{fill:#fefcfa}.letter{fill:#191919}@media(prefers-color-scheme:dark){.tile{fill:#201c19}.letter{fill:#e9ded0}}</style>
+  <rect class="tile" width="64" height="64" rx="14"/>
+  <!-- Lowercase t outlined from the Avenir Next Demi Bold wordmark face. -->
+  <path class="letter" transform="translate(23.472 47.834) scale(1 -1)" d="M0.156 19.968 L0.156 24.960 L4.524 24.960 L4.524 32.188 L10.660 32.188 L10.660 24.960 L16.900 24.960 L16.900 19.968 L10.660 19.968 L10.660 8.372 Q10.660 6.708 11.258 5.616 Q11.856 4.524 13.936 4.524 Q14.560 4.524 15.288 4.654 Q16.016 4.784 16.588 5.044 L16.796 0.156 Q15.964 -0.156 14.820 -0.338 Q13.676 -0.520 12.636 -0.520 Q10.140 -0.520 8.580 0.182 Q7.020 0.884 6.110 2.106 Q5.200 3.328 4.862 4.914 Q4.524 6.500 4.524 8.320 L4.524 19.968 Z"/>
+</svg>

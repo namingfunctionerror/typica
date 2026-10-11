@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  width: max-content;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+.pull-tab {
+  --press-scale: 1;
+  --button-hover-bg: var(--pull-tab-hover, #faf9f6);
+  --button-active-bg: var(--pull-tab-active, #f7f5f2);
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: calc(76px * var(--pull-tab-scale, 1));
+  height: calc(var(--tab-height, 35px) * var(--pull-tab-scale, 1));
+  padding: 0;
+  border: calc(1px * var(--pull-tab-scale, 1)) solid var(--pull-tab-border, #d7d3cd);
+  border-bottom: 0;
+  border-radius: calc(11px * var(--pull-tab-scale, 1)) calc(11px * var(--pull-tab-scale, 1)) 0 0;
+  background: var(--pull-tab-bg, #fff);
+  color: var(--pull-tab-ink, #827c72);
+  touch-action: none;
+  user-select: none;
+}
+:host-context([data-theme='dark']) {
+  --pull-tab-hover: #352d27;
+  --pull-tab-active: #40362e;
+  --pull-tab-border: var(--border);
+  --pull-tab-bg: var(--surface);
+  --pull-tab-ink: var(--muted);
+}
+.draggable {
+  cursor: grab;
+}
+.draggable:active,
+.dragging {
+  cursor: grabbing;
+}
+.pull-tab:focus-visible {
+  outline-offset: calc(-5px * var(--pull-tab-scale, 1));
+}
+.pull-tab svg {
+  transform: scale(var(--pull-tab-scale, 1));
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:host([data-side='left']) .pull-tab,
+:host([data-side='right']) .pull-tab {
+  width: calc(35px * var(--pull-tab-scale, 1));
+  height: calc(64px * var(--pull-tab-scale, 1));
+}
+:host([data-side='left']) .pull-tab {
+  border: calc(1px * var(--pull-tab-scale, 1)) solid var(--pull-tab-border, #d7d3cd);
+  border-right: 0;
+  border-radius: calc(11px * var(--pull-tab-scale, 1)) 0 0 calc(11px * var(--pull-tab-scale, 1));
+}
+:host([data-side='right']) .pull-tab {
+  border: calc(1px * var(--pull-tab-scale, 1)) solid var(--pull-tab-border, #d7d3cd);
+  border-left: 0;
+  border-radius: 0 calc(11px * var(--pull-tab-scale, 1)) calc(11px * var(--pull-tab-scale, 1)) 0;
+}
+@media (any-pointer: coarse) {
+  // Grow only the transparent pointer target, keeping the visible tab in scale.
+  .pull-tab::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translateX(-50%);
+  }
+  :host([data-side='left']) .pull-tab::after,
+  :host([data-side='right']) .pull-tab::after {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+}

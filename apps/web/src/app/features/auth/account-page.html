@@ -1,0 +1,318 @@
+<section class="account" aria-labelledby="account-title">
+  @if (action()?.action === 'verify') {
+    <aside class="verification-card" aria-labelledby="verify-title">
+      <h2 id="verify-title">{{ copy().verifyTitle }}</h2>
+      @if (!action()?.token) {
+        <p class="error" role="alert">{{ copy().errors.invalidLink }}</p>
+      } @else if (auth.user()) {
+        <p>{{ copy().verifyIntro }}</p>
+        <button
+          class="primary"
+          type="button"
+          [disabled]="auth.loading()"
+          (click)="auth.verifyEmail(action()!.token)"
+        >
+          {{ copy().verifyEmail }}
+        </button>
+      } @else {
+        <p>{{ copy().verifySignIn }}</p>
+      }
+    </aside>
+  }
+  @if (action()?.action === 'reset') {
+    <h1 id="account-title">{{ copy().resetTitle }}</h1>
+    @if (action()?.token) {
+      <form
+        id="reset-form"
+        name="reset-password"
+        (submit)="resetPassword($event, resetForm)"
+        #resetForm
+      >
+        <label for="reset-password">{{ copy().newPassword }}</label>
+        <input
+          id="reset-password"
+          name="password"
+          type="password"
+          autocomplete="section-reset new-password"
+          required
+          minlength="12"
+          maxlength="128"
+          [attr.pattern]="passwordPattern"
+          aria-describedby="reset-help"
+        />
+        <p class="hint" id="reset-help">{{ copy().passwordHelp }}</p>
+        <button class="primary" type="submit" [disabled]="auth.loading()">
+          {{ auth.loading() ? copy().waiting : copy().resetPassword }}
+        </button>
+      </form>
+    } @else {
+      <p class="error" role="alert">{{ copy().errors.invalidLink }}</p>
+    }
+    <button type="button" class="text-button" (click)="switchMode('forgot')">
+      {{ copy().sendReset }}
+    </button>
+  } @else if (mode() === 'forgot') {
+    <h1 id="account-title">{{ copy().forgotTitle }}</h1>
+    <p class="intro">{{ copy().forgotIntro }}</p>
+    <form
+      id="recovery-form"
+      name="password-recovery"
+      (submit)="requestReset($event, recoveryForm)"
+      #recoveryForm
+    >
+      <label for="recovery-identifier">{{ copy().identifier }}</label>
+      <input
+        id="recovery-identifier"
+        name="identifier"
+        autocomplete="section-recovery username"
+        required
+        maxlength="254"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      <button class="primary" type="submit" [disabled]="auth.loading()">
+        {{ auth.loading() ? copy().waiting : copy().sendReset }}
+      </button>
+    </form>
+    <button type="button" class="text-button" (click)="switchMode('login')">
+      {{ copy().backToLogin }}
+    </button>
+  } @else if (auth.user(); as user) {
+    <h1 id="account-title">{{ copy().account }}</h1>
+    @if (user.emailVerified) {
+      <p class="intro">{{ copy().savedHistory }}</p>
+    }
+    <div class="email-status">
+      <span class="email">{{ user.email }}</span>
+      <span class="status-badge" [class.verified]="user.emailVerified">{{
+        user.emailVerified ? copy().emailVerified : copy().emailUnverified
+      }}</span>
+    </div>
+    @if (!user.emailVerified) {
+      <aside class="verification-card">
+        <h2>{{ copy().verificationPending }}</h2>
+        <p>{{ copy().verificationPendingHint }}</p>
+        <button
+          class="secondary"
+          type="button"
+          [disabled]="auth.loading()"
+          (click)="auth.resendVerification()"
+        >
+          {{ copy().resendVerification }}
+        </button>
+      </aside>
+      <p class="hint pending-hint">{{ copy().notVerifiedSettings }}</p>
+    } @else {
+      <h2>{{ copy().profileTitle }}</h2>
+      <form
+        id="profile-form"
+        name="profile"
+        (submit)="updateProfile($event, profileForm)"
+        #profileForm
+      >
+        <label for="profile-name">{{ copy().name }}</label>
+        <input
+          id="profile-name"
+          name="displayName"
+          [value]="user.displayName"
+          autocomplete="section-profile name"
+          required
+          maxlength="80"
+        />
+        <label for="profile-username">{{ copy().username }}</label>
+        <input
+          id="profile-username"
+          name="username"
+          [value]="user.username"
+          autocomplete="section-profile username"
+          required
+          minlength="3"
+          maxlength="40"
+          pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-describedby="profile-username-help"
+        />
+        <p class="hint" id="profile-username-help">{{ copy().usernameHelp }}</p>
+        <button class="primary" type="submit" [disabled]="auth.loading()">
+          {{ auth.loading() ? copy().waiting : copy().saveChanges }}
+        </button>
+      </form>
+      <button
+        class="secondary session-action"
+        type="button"
+        [disabled]="auth.loading()"
+        (click)="auth.revokeOtherSessions()"
+      >
+        {{ copy().signOutOthers }}
+      </button>
+      @if (user.hasPassword) {
+        <button type="button" class="text-button" (click)="switchMode('forgot')">
+          {{ copy().forgotTitle }}
+        </button>
+      }
+    }
+    <button
+      class="secondary session-action"
+      type="button"
+      [disabled]="auth.loading()"
+      (click)="auth.logout()"
+    >
+      {{ copy().signOut }}
+    </button>
+  } @else {
+    <h1 id="account-title">{{ mode() === 'login' ? copy().loginTitle : copy().registerTitle }}</h1>
+    <p class="intro">{{ copy().intro }}</p>
+    <div class="tabs" [attr.aria-label]="copy().accountOptions">
+      <button
+        type="button"
+        [class.selected]="mode() === 'login'"
+        [attr.aria-pressed]="mode() === 'login'"
+        (click)="switchMode('login')"
+      >
+        {{ copy().signIn }}
+      </button>
+      <button
+        type="button"
+        [class.selected]="mode() === 'register'"
+        [attr.aria-pressed]="mode() === 'register'"
+        (click)="switchMode('register')"
+      >
+        {{ copy().createAccount }}
+      </button>
+    </div>
+    @if (mode() === 'login') {
+      <form id="login-form" name="login" (submit)="submit($event, loginForm, 'login')" #loginForm>
+        <label for="login-identifier">{{ copy().identifier }}</label>
+        <input
+          id="login-identifier"
+          name="identifier"
+          autocomplete="section-login username"
+          required
+          maxlength="254"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <label for="login-password">{{ copy().password }}</label>
+        <input
+          id="login-password"
+          name="password"
+          type="password"
+          autocomplete="section-login current-password"
+          required
+          maxlength="128"
+        />
+        <button class="primary" type="submit" [disabled]="auth.loading()">
+          {{ auth.loading() ? copy().waiting : copy().signIn }}
+        </button>
+      </form>
+      <button type="button" class="text-button" (click)="switchMode('forgot')">
+        {{ copy().forgotPassword }}
+      </button>
+    } @else {
+      <form
+        id="register-form"
+        name="registration"
+        (submit)="submit($event, registerForm, 'register')"
+        #registerForm
+      >
+        <label for="register-name">{{ copy().name }}</label>
+        <input
+          id="register-name"
+          name="displayName"
+          autocomplete="section-register name"
+          required
+          maxlength="80"
+        />
+        <label for="register-username">{{ copy().username }}</label>
+        <input
+          id="register-username"
+          name="username"
+          autocomplete="section-register username"
+          required
+          minlength="3"
+          maxlength="40"
+          pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-describedby="register-username-help"
+        />
+        <p class="hint" id="register-username-help">{{ copy().usernameHelp }}</p>
+        <label for="register-email">{{ copy().email }}</label>
+        <input
+          id="register-email"
+          name="email"
+          type="email"
+          autocomplete="section-register email"
+          inputmode="email"
+          required
+          maxlength="254"
+        />
+        <label for="register-password">{{ copy().password }}</label>
+        <input
+          id="register-password"
+          name="password"
+          type="password"
+          autocomplete="section-register new-password"
+          required
+          minlength="12"
+          maxlength="128"
+          [attr.pattern]="passwordPattern"
+          aria-describedby="register-password-help"
+        />
+        <p class="hint" id="register-password-help">{{ copy().passwordHelp }}</p>
+        <button class="primary" type="submit" [disabled]="auth.loading()">
+          {{ auth.loading() ? copy().waiting : copy().createAccount }}
+        </button>
+      </form>
+    }
+    @if (auth.providers().length) {
+      <div class="divider">
+        <span>{{ copy().providers }}</span>
+      </div>
+      <div class="providers">
+        @for (provider of auth.providers(); track provider) {
+          <button
+            class="provider"
+            type="button"
+            [disabled]="auth.loading()"
+            (click)="auth.oauth(provider)"
+          >
+            @if (provider === 'google') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.87h5.38a4.61 4.61 0 0 1-1.99 3.03v2.52h3.23c1.89-1.74 2.98-4.3 2.98-7.37ZM12 22c2.7 0 4.96-.9 6.62-2.4l-3.23-2.52c-.89.6-2.02.96-3.39.96-2.6 0-4.8-1.76-5.58-4.13H3.08v2.6A10 10 0 0 0 12 22ZM6.42 13.91a6 6 0 0 1 0-3.82V7.5H3.08a10 10 0 0 0 0 9l3.34-2.59ZM12 5.96c1.47 0 2.79.51 3.82 1.52l2.86-2.87A9.61 9.61 0 0 0 12 2a10 10 0 0 0-8.92 5.5l3.34 2.59C7.2 7.72 9.4 5.96 12 5.96Z"
+                />
+              </svg>
+              Google
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.1 12.3c0-2 1.6-3 1.7-3.1-1-1.4-2.5-1.6-3-1.6-1.3-.2-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.9-3.6 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2 2.6 1.9 1-.1 1.5-.6 2.8-.6s1.7.6 2.8.6c1.2 0 1.9-1 2.6-2 .8-1.2 1.1-2.3 1.2-2.4-.1 0-2.1-.8-2.1-3.5ZM15 6.2c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.2 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"
+                />
+              </svg>
+              Apple
+            }
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (!auth.user() && action()?.action !== 'reset') {
+    <a class="guest-link" [href]="routes.returnPath()" (click)="routes.returnToPrevious($event)"
+      >{{ copy().guest }} <span aria-hidden="true">→</span></a
+    >
+    <p class="guest-note">{{ copy().guestNote }}</p>
+  }
+  @if (auth.notice(); as notice) {
+    <p class="notice" role="status">{{ notice }}</p>
+  }
+  @if (auth.error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  @if (callbackError && !auth.error()) {
+    <p class="error" role="alert">{{ copy().errors.callback }}</p>
+  }
+</section>

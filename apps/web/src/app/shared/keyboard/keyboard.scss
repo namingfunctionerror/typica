@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:host-context([data-theme='dark']) {
+  --keyboard-chassis-fill: var(--surface);
+  --keyboard-chassis-stroke: var(--border);
+  --keyboard-key-stroke: #75675a;
+  --keyboard-ink: var(--ink);
+  --keyboard-guidance-fill: #e8bd5a;
+  --keyboard-guidance-stroke: #f5d995;
+  --finger-pinky-left-fill: #51393b;
+  --finger-pinky-left-stroke: #986c6a;
+  --finger-ring-left-fill: #504333;
+  --finger-ring-left-stroke: #9c835e;
+  --finger-middle-left-fill: #444731;
+  --finger-middle-left-stroke: #858b5a;
+  --finger-index-left-fill: #32483b;
+  --finger-index-left-stroke: #6c9078;
+  --finger-index-right-fill: #34454b;
+  --finger-index-right-stroke: #758e94;
+  --finger-middle-right-fill: #3e4154;
+  --finger-middle-right-stroke: #8084a2;
+  --finger-ring-right-fill: #4a3d50;
+  --finger-ring-right-stroke: #95809e;
+  --finger-pinky-right-fill: #4f3945;
+  --finger-pinky-right-stroke: #9c718a;
+  --finger-thumb-fill: #443d34;
+  --finger-thumb-stroke: #8b7e6b;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--keyboard-max-height, none);
+  object-fit: contain;
+  color: var(--keyboard-ink, #4b4946);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.chassis {
+  fill: var(--keyboard-chassis-fill, none);
+  stroke: var(--keyboard-chassis-stroke, #d7d3cd);
+  stroke-width: 1;
+}
+
+.keycap {
+  fill: var(--key-fill, transparent);
+  stroke: var(--key-stroke, var(--keyboard-key-stroke, #aaa69f));
+  stroke-width: 1.05;
+  transition:
+    fill 220ms ease-out,
+    stroke 220ms ease-out;
+}
+
+.legends {
+  color: var(--key-ink, var(--keyboard-ink, #4b4946));
+  transition: color 220ms ease-out;
+}
+
+.guided .keycap {
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--key-fill) 60%, transparent));
+}
+
+.guided text {
+  font-weight: 650;
+}
+
+.pressed .keycap,
+.pressed .legends {
+  transition: none;
+}
+
+text {
+  fill: currentColor;
+  stroke: none;
+  font-weight: 400;
+}
+
+.legend,
+.command-symbol {
+  font-size: var(--font-size-14);
+}
+
+.number {
+  font-size: var(--font-size-12);
+}
+
+.shifted {
+  font-size: var(--font-size-10);
+}
+
+.modifier {
+  font-size: var(--font-size-7-6);
+}
+
+.function-label {
+  font-size: var(--font-size-5-5);
+}
+
+svg[data-platform='windows'] .function-label {
+  font-size: var(--font-size-8);
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.homing {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.indicator {
+  fill: currentColor;
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keycap,
+  .legends {
+    transition: none;
+  }
+}
+
+.alternate {
+  font-size: var(--font-size-7-6);
+  opacity: 0.75;
+}
+
+.dead {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.sequence-hint {
+  fill: var(--ink);
+  font-size: var(--font-size-10);
+}

@@ -1,0 +1,34 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+button {
+  --caret-preview-size: 19px;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+button:hover {
+  background: var(--button-hover);
+}
+button:active {
+  background: var(--button-pressed);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

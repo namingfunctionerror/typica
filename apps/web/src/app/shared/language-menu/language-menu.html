@@ -1,0 +1,23 @@
+<p class="heading">{{ 'language.label' | translate }}</p>
+<div role="menu" [attr.aria-label]="'language.label' | translate" (keydown)="onKeydown($event)">
+  @for (language of languages(); track language.code) {
+    <button
+      type="button"
+      role="menuitemradio"
+      [lang]="language.locale"
+      [attr.aria-checked]="value() === language.code"
+      [tabIndex]="value() === language.code ? 0 : -1"
+      [attr.data-popover-autofocus]="value() === language.code ? '' : null"
+      [class.selected]="value() === language.code"
+      (click)="valueChange.emit(language.code)"
+    >
+      <img [src]="'icons/flags/' + language.flag + '.svg'" width="24" height="16" alt="" />
+      <span>{{ language.name }}</span>
+      @if (value() === language.code) {
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      }
+    </button>
+  }
+</div>

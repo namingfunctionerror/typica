@@ -1,0 +1,60 @@
+dialog {
+  width: min(580px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 36px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--overlay-shadow, 0 24px 90px rgb(37 32 26 / 16%));
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+  transform-origin: center;
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+dialog::backdrop {
+  background: var(--backdrop, rgb(37 32 26 / 28%));
+  backdrop-filter: blur(3px);
+}
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  font-size: var(--font-size-24);
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 28px 20px 20px;
+  }
+}
+
+dialog.result-surface-active {
+  transform: perspective(1000px) rotateX(var(--result-rotate-x, 0deg))
+    rotateY(var(--result-rotate-y, 0deg));
+  box-shadow:
+    var(--result-shadow-x, 0px) var(--result-shadow-y, 0px) 65px -16px
+      color-mix(in srgb, var(--result-accent) 27%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--result-accent) 18%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog.result-surface-active {
+    transform: none;
+    transition: none;
+  }
+}
+
+.save-status {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}

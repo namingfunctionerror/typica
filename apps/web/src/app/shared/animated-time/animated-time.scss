@@ -1,0 +1,26 @@
+:host {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 180ms ease-out;
+}
+
+:host(.recovering) {
+  color: var(--success);
+  transition: none;
+}
+
+span {
+  display: inline-block;
+}
+
+span:not(.separator) {
+  width: 1ch;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}

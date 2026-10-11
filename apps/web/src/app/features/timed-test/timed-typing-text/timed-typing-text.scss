@@ -1,0 +1,40 @@
+.card {
+  height: min(calc(48px + 7.5 * var(--typing-font-size, 28px)), max(180px, 36svh));
+}
+
+.exercise {
+  overflow-wrap: normal;
+  white-space: normal;
+}
+
+.word {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.word-space {
+  white-space: pre-wrap;
+}
+
+.extra-letter {
+  position: relative;
+  z-index: 1;
+  color: var(--error);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .card {
+    height: min(calc(36px + 7.5 * var(--typing-font-size, 28px)), max(180px, 36svh));
+  }
+
+  .card,
+  .capture {
+    padding: 18px;
+  }
+}

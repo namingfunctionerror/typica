@@ -1,0 +1,61 @@
+<main>
+  <nav [attr.aria-label]="'navigation.label' | translate">
+    <a href="/" class="back-link">← {{ 'resultsGallery.back' | translate }}</a>
+    <app-brand />
+    <button
+      class="theme-button"
+      type="button"
+      (click)="settings.toggleTheme()"
+      [attr.aria-label]="
+        (settings.theme() === 'light' ? 'navigation.darkTheme' : 'navigation.lightTheme')
+          | translate
+      "
+    >
+      <img src="icons/shirt.svg" width="24" height="24" alt="" />
+    </button>
+  </nav>
+  <header>
+    <h1>{{ 'resultsGallery.title' | translate }}</h1>
+    <p>{{ 'resultsGallery.description' | translate }}</p>
+  </header>
+  <div class="gallery">
+    @for (example of examples(); track example.id; let index = $index) {
+      <article
+        class="example"
+        [attr.data-example]="example.id"
+        [attr.aria-labelledby]="'example-' + example.id"
+      >
+        <div class="example-heading">
+          <h2 [id]="'example-' + example.id">
+            {{ example.titleKey | translate: { score: wholeScore(example.result.score) } }}
+          </h2>
+          <p>{{ example.descriptionKey | translate: example.range }}</p>
+        </div>
+        <div
+          class="example-screen"
+          appResultSurface
+          [style.--result-accent]="'var(--rarity-' + rarityOf(example.result) + ')'"
+        >
+          <app-results-content
+            #resultContent
+            [result]="example.result"
+            [showActions]="false"
+            [autoReveal]="true"
+          />
+          <button type="button" class="replay-button" (click)="resultContent.reveal()">
+            {{ 'resultsGallery.replay' | translate }}
+          </button>
+          <button
+            class="open-button"
+            type="button"
+            (click)="openExample(index)"
+            aria-haspopup="dialog"
+          >
+            {{ 'resultsGallery.open' | translate }} <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</main>
+<app-results-dialog [preview]="examples()[selectedIndex()].result" />

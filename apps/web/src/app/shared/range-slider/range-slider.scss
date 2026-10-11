@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+input {
+  --range-track: color-mix(in srgb, var(--muted) 18%, var(--surface));
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+@mixin track {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0 var(--range-fill),
+    var(--range-track) var(--range-fill) 100%
+  );
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+@mixin thumb {
+  appearance: none;
+  width: 4px;
+  height: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: center;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease;
+}
+
+// Keep these selectors separate: browsers discard rules with an unknown pseudo-element.
+input::-webkit-slider-runnable-track {
+  @include track;
+}
+input::-moz-range-track {
+  @include track;
+}
+input::-webkit-slider-thumb {
+  @include thumb;
+  margin-top: -5px;
+}
+input::-moz-range-thumb {
+  @include thumb;
+}
+input:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: scaleX(1.35);
+}
+input:hover:not(:disabled)::-moz-range-thumb {
+  transform: scaleX(1.35);
+}
+input:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scaleX(1.35);
+  background: var(--accent-pressed);
+}
+input:active:not(:disabled)::-moz-range-thumb {
+  transform: scaleX(1.35);
+  background: var(--accent-pressed);
+}
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input::-webkit-slider-thumb {
+    transition: none;
+  }
+  input::-moz-range-thumb {
+    transition: none;
+  }
+}

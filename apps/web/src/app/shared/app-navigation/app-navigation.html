@@ -1,0 +1,231 @@
+<nav class="rail" [attr.aria-label]="'navigation.label' | translate">
+  <div class="rail-actions">
+    <a
+      class="rail-button practice-button"
+      [href]="sectionPath('practice')"
+      [attr.data-testid]="active() === 'timed' ? 'timed-practice' : null"
+      [class.active]="active() === 'practice'"
+      [attr.aria-current]="active() === 'practice' ? 'page' : null"
+      [attr.aria-label]="'timed.practice' | translate"
+      [appTooltip]="'timed.practice' | translate"
+      (click)="selectSection($event, 'practice')"
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M5 4h14v3h-5v13h-4V7H5Z" fill="currentColor" fill-opacity=".1" stroke="none" />
+        <path d="M5 6V4h14v2M12 4v16M9 20h6" />
+        <path class="practice-flash" data-nav-motion="practice" d="M5 6V4h14v2M12 4v16M9 20h6" />
+      </svg>
+    </a>
+    <a
+      class="rail-button timed-test-button"
+      [href]="sectionPath('timed')"
+      [class.active]="active() === 'timed'"
+      [attr.aria-current]="active() === 'timed' ? 'page' : null"
+      [attr.aria-label]="'timed.title' | translate"
+      [appTooltip]="'timed.title' | translate"
+      (click)="selectSection($event, 'timed')"
+      (pointerdown)="stopwatchPointerDown($event)"
+      (pointerup)="stopwatchPointerUp($event)"
+      (pointerleave)="cancelStopwatch()"
+      (pointercancel)="cancelStopwatch()"
+      (blur)="cancelStopwatch()"
+      (keydown)="stopwatchKeyDown($event)"
+      (keyup)="stopwatchKeyUp($event)"
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <defs>
+          <mask
+            [id]="stopwatchMaskId"
+            maskUnits="userSpaceOnUse"
+            maskContentUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="24"
+            height="24"
+          >
+            <rect width="24" height="24" fill="white" stroke="none" />
+            <circle cx="12" cy="14" r="8" fill="black" stroke="none" />
+          </mask>
+        </defs>
+        <g [attr.mask]="'url(#' + stopwatchMaskId + ')'">
+          <path data-nav-motion="stopwatch-cap" d="M9 2h6M12 2v4" />
+        </g>
+        <circle
+          class="stopwatch-face"
+          cx="12"
+          cy="14"
+          r="8"
+          fill="currentColor"
+          fill-opacity=".1"
+        />
+        <path class="stopwatch-fixed-hand" d="M12 14l2.5 1.5" />
+        <path d="M18 7l2-2" />
+        <path class="stopwatch-hand" data-nav-motion="stopwatch-hand" d="M12 10v4" />
+      </svg>
+    </a>
+    <a
+      class="rail-button history-button"
+      [href]="sectionPath('history')"
+      [class.active]="active() === 'history'"
+      [attr.aria-current]="active() === 'history' ? 'page' : null"
+      [attr.aria-label]="'history.title' | translate"
+      [appTooltip]="'history.title' | translate"
+      (click)="selectSection($event, 'history')"
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".1" stroke="none" />
+        <g class="history-ring" data-nav-motion="history-ring">
+          <path d="M3 11a9 9 0 1 1 2.6 7" />
+          <path d="M.94 8.55 3 11 5.45 8.94" transform="rotate(20 3 11)" />
+        </g>
+        <path d="M12 7v5l3 2" />
+      </svg>
+    </a>
+    <a
+      class="rail-button account-button"
+      [href]="sectionPath('account')"
+      (click)="selectSection($event, 'account')"
+      [attr.aria-label]="accountLabel()"
+      [class.active]="active() === 'account'"
+      [attr.aria-current]="active() === 'account' ? 'page' : null"
+      [appTooltip]="accountLabel()"
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2Z" fill="currentColor" fill-opacity=".1" stroke="none" />
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+        <circle cx="12" cy="8" r="4" fill="var(--account-icon-base)" stroke="none" />
+        <circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity=".1" />
+      </svg>
+    </a>
+    <button
+      class="rail-button appearance-button"
+      type="button"
+      (click)="toggleTheme()"
+      [attr.aria-label]="
+        (settings.theme() === 'light' ? 'navigation.darkTheme' : 'navigation.lightTheme')
+          | translate
+      "
+      [appTooltip]="
+        (settings.theme() === 'light' ? 'navigation.darkTheme' : 'navigation.lightTheme')
+          | translate
+      "
+    >
+      <svg
+        class="theme-icon"
+        [class.show-sun]="settings.theme() === 'dark'"
+        width="25"
+        height="25"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <g class="theme-moon" data-nav-motion="theme-moon">
+          <path
+            d="M19.3 17.3A9 9 0 1 1 6.7 4.7 9.8 9.8 0 0 0 19.3 17.3Z"
+            fill="currentColor"
+            fill-opacity=".1"
+          />
+        </g>
+        <g class="theme-sun" data-nav-motion="theme-sun" stroke-width="1.7">
+          <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".1" />
+          <path
+            d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+          />
+        </g>
+      </svg>
+    </button>
+    <button
+      #languageTrigger
+      class="rail-button language-button"
+      type="button"
+      (click)="toggleLanguages()"
+      [disabled]="preferencesLocked()"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="languagePopover.isOpen()"
+      [attr.aria-controls]="languagePopover.panelId"
+      [attr.aria-label]="'language.choose' | translate"
+      [attr.aria-description]="languageInfo().name"
+      [appTooltip]="
+        languagePopover.isOpen() ? '' : ('language.choose' | translate) + ': ' + languageInfo().name
+      "
+    >
+      <span class="language-symbol" aria-hidden="true">
+        <img
+          class="language-flag"
+          [appFlagFade]="'icons/flags/' + languageInfo().flag + '.svg'"
+          width="26"
+          height="18"
+          alt=""
+        />
+      </span>
+      <span class="language-badge" aria-hidden="true">{{ languageCode() }}</span>
+    </button>
+    <app-popover
+      #languagePopover="appPopover"
+      [anchor]="languageTrigger"
+      placement="right"
+      [label]="'language.label' | translate"
+    >
+      <app-language-menu
+        [value]="language()"
+        [availableLanguages]="availableLanguages()"
+        (valueChange)="selectLanguage($event)"
+        (tabOut)="languagePopover.close()"
+      />
+    </app-popover>
+    <button
+      class="rail-button settings-button"
+      type="button"
+      [disabled]="preferencesLocked()"
+      (click)="openSettings()"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'settings.title' | translate"
+      [appTooltip]="'settings.title' | translate"
+    >
+      <img data-nav-motion="gear" src="icons/settings.svg" width="28" height="28" alt="" />
+    </button>
+  </div>
+</nav>
+<app-brand class="brand" />

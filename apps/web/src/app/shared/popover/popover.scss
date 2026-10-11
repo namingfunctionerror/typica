@@ -1,0 +1,73 @@
+:host {
+  display: contents;
+}
+.panel {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--overlay-shadow, 0 6px 24px rgb(63 46 28 / 12%));
+  font: inherit;
+  font-size: var(--font-size-12);
+}
+.panel:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 3px;
+}
+.content {
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  border-radius: inherit;
+}
+.arrow {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: solid var(--border);
+  border-width: 0;
+  background: var(--page);
+  pointer-events: none;
+  transform: rotate(45deg);
+}
+.panel[data-placement='right'] .arrow {
+  top: calc(var(--arrow-y) - 5px);
+  left: -5px;
+  border-width: 0 0 1px 1px;
+}
+.panel[data-placement='left'] .arrow {
+  top: calc(var(--arrow-y) - 5px);
+  right: -5px;
+  border-width: 1px 1px 0 0;
+}
+.panel[data-placement='bottom'] .arrow {
+  top: -5px;
+  left: calc(var(--arrow-x) - 5px);
+  border-width: 1px 0 0 1px;
+}
+.panel[data-placement='top'] .arrow {
+  bottom: -5px;
+  left: calc(var(--arrow-x) - 5px);
+  border-width: 0 1px 1px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel:popover-open {
+    animation: popover-in 120ms ease-out;
+  }
+}
+@keyframes popover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

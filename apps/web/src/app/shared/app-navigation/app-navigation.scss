@@ -1,0 +1,133 @@
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  width: 89px;
+  background: var(--rail);
+  box-shadow: var(--rail-shadow, 0 4px 9.3px 5px rgb(0 0 0 / 8%));
+  overflow-y: auto;
+}
+.rail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, calc((100svh - 390px) / 6), 42px);
+  padding: 12px 0;
+  transform: translateX(-3.5px);
+}
+.rail-button {
+  text-decoration: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+.rail-button.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.account-button {
+  --account-icon-base: var(--rail);
+}
+.account-button.active {
+  --account-icon-base: var(--accent-soft);
+}
+.rail-button:disabled {
+  opacity: 0.35;
+}
+.rail-button > img {
+  filter: var(--icon-filter);
+}
+.language-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 24px;
+  padding: 1px 5px;
+  border: 2px solid var(--page);
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: var(--font-size-9);
+  font-weight: 600;
+  line-height: 13px;
+}
+.language-symbol {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+.language-symbol img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.language-symbol .language-flag {
+  border-radius: 3px;
+}
+.brand {
+  position: absolute;
+  top: 21px;
+  left: 120px;
+}
+@media (max-width: 850px) {
+  .rail {
+    width: 48px;
+  }
+  .rail-actions {
+    transform: none;
+  }
+  .brand {
+    left: 72px;
+  }
+}
+@media (max-width: 480px) {
+  .rail {
+    width: 44px;
+  }
+  .rail-actions {
+    gap: clamp(8px, calc((100svh - 390px) / 6), 28px);
+  }
+  .rail-button {
+    text-decoration: none;
+    width: 38px;
+  }
+  .brand {
+    left: 60px;
+  }
+}
+// SVG part transforms use the icon viewBox, not each path's changing bounds.
+.stopwatch-hand {
+  transform-box: view-box;
+  transform-origin: 12px 14px;
+}
+.history-ring,
+.theme-moon,
+.theme-sun {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.practice-flash {
+  stroke: var(--success);
+  opacity: 0;
+}
+.theme-sun {
+  opacity: 0;
+}
+.show-sun {
+  .theme-moon {
+    opacity: 0;
+  }
+  .theme-sun {
+    opacity: 1;
+  }
+}

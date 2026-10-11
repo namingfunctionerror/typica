@@ -1,0 +1,53 @@
+<button
+  type="button"
+  class="attempt-row"
+  [attr.data-attempt-id]="attempt().id"
+  [attr.data-kind]="attempt().kind"
+  [class.timed-attempt]="attempt().kind === 'timed'"
+  [attr.data-rarity]="rarity()"
+  aria-haspopup="dialog"
+  (click)="open.emit()"
+>
+  <span class="exercise">
+    @if (practice(); as saved) {
+      <strong class="exercise-title" [lang]="saved.origin === 'catalog' ? saved.language : null">
+        {{
+          saved.title ??
+            ((saved.origin === 'custom' ? 'history.customText' : 'history.untitledText')
+              | translate)
+        }}
+      </strong>
+    } @else {
+      <strong class="exercise-title">{{ 'timed.title' | translate }}</strong>
+    }
+    <span class="exercise-meta">
+      <time [attr.datetime]="attempt().finishedAt">{{ date() }}</time>
+      <span class="language-tag" [lang]="attempt().language">{{ languageName() }}</span>
+      @if (attempt().kind === 'timed') {
+        <span class="timed-tag">{{ 'timed.duration' | translate }}</span>
+      }
+    </span>
+  </span>
+  <span class="metric score">
+    <span class="metric-label">{{ 'history.score' | translate }}</span>
+    <strong>{{ score() ?? '—' }}</strong>
+    @if (score() !== null) {
+      <span class="metric-unit">{{ 'results.points' | translate }}</span>
+    }
+  </span>
+  <span class="metric">
+    <span class="metric-label">{{ 'history.speed' | translate }}</span>
+    <strong>{{ speed() }}</strong>
+    <span class="metric-unit">{{ 'units.' + speedUnit() | translate }}</span>
+  </span>
+  <span class="metric">
+    <span class="metric-label">{{ 'history.errors' | translate }}</span>
+    <strong>{{ errorPercentage() }}</strong>
+  </span>
+  <span class="metric">
+    <span class="metric-label">{{ 'history.time' | translate }}</span>
+    <strong>{{ duration() }}</strong>
+  </span>
+  <span class="open-indicator" aria-hidden="true">↗</span>
+  <span class="sr-only">{{ 'history.openResult' | translate }}</span>
+</button>

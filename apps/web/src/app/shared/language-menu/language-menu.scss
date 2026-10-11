@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  width: 244px;
+  max-width: 100%;
+}
+.heading {
+  margin: 2px 8px 8px;
+  color: var(--muted);
+  font-size: var(--font-size-11);
+  font-weight: 500;
+}
+[role='menu'] {
+  display: grid;
+  gap: 4px;
+}
+button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--font-size-13);
+  text-align: left;
+}
+button.selected {
+  background: var(--surface);
+}
+button svg {
+  color: var(--language-check, #327a54);
+}
+button:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: -2px;
+}
+img {
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(25 25 25 / 10%);
+}

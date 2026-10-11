@@ -1,0 +1,202 @@
+<div class="eyebrow">{{ 'results.eyebrow' | translate }}</div>
+<h2 [id]="idPrefix() + '-title'">{{ 'results.titles.' + rarity() | translate }}</h2>
+
+<div class="result-hero" [class.revealing]="revealing()">
+  @if (revealing() && bursts().length) {
+    <div class="result-particles" aria-hidden="true">
+      @for (burst of bursts(); track $index) {
+        <div
+          class="result-burst"
+          [style.left.%]="burst.x"
+          [style.top.%]="burst.y"
+          [style.--burst-delay.ms]="burst.delay"
+        >
+          @for (particle of particles; track $index) {
+            <span
+              class="result-particle"
+              [style.--burst-x.px]="particle.x"
+              [style.--burst-y.px]="particle.y"
+              [style.--burst-rotation]="particle.rotation + 'deg'"
+              [style.animation-delay.ms]="burst.delay + particle.delay"
+              [style.width.px]="particle.size"
+              [style.height.px]="particle.size * 1.5"
+            ></span>
+          }
+        </div>
+      }
+    </div>
+  }
+  <div class="headline-metrics">
+    <div class="result-score">
+      <button
+        class="metric-label"
+        type="button"
+        #scoreInfoTrigger
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="scoreInfo.isOpen()"
+        [attr.aria-controls]="scoreInfo.panelId"
+        (click)="scoreInfo.toggle()"
+      >
+        {{ 'results.score' | translate }} <span aria-hidden="true">ⓘ</span>
+      </button>
+      <strong data-testid="result-score" [attr.aria-label]="score()">{{ displayedScore() }}</strong>
+      <span class="metric-unit">{{ 'results.points' | translate }}</span>
+    </div>
+    <div class="result-speed">
+      <span class="metric-label">{{ 'results.speed' | translate }}</span>
+      <strong data-testid="result-speed" [attr.aria-label]="result().speed">{{
+        displayedSpeed()
+      }}</strong>
+      <span class="metric-unit">{{ result().unit }}</span>
+    </div>
+  </div>
+</div>
+
+@if (showGoal()) {
+  <section
+    class="score-goal"
+    [attr.aria-label]="
+      (maximumReached() ? 'results.goal.completed' : 'results.goal.label') | translate
+    "
+  >
+    <div class="goal-copy">
+      @if (maximumReached()) {
+        <span>{{ 'results.goal.completed' | translate }}</span>
+      } @else {
+        <span>{{ 'results.goal.target' | translate: { target: goal().target } }}</span>
+        <strong>{{ 'results.goal.remaining' | translate: { count: goal().remaining } }}</strong>
+      }
+    </div>
+    <div
+      class="goal-track"
+      role="progressbar"
+      [attr.aria-label]="
+        (maximumReached() ? 'results.goal.completed' : 'results.goal.label') | translate
+      "
+      [attr.aria-valuemin]="goal().start"
+      [attr.aria-valuemax]="goal().target"
+      [attr.aria-valuenow]="maximumReached() ? goal().target : score()"
+      [attr.aria-valuetext]="
+        (maximumReached() ? 'results.goal.completedAccessible' : 'results.goal.accessible')
+          | translate: { score: score(), target: goal().target, count: goal().remaining }
+      "
+    >
+      <span [style.transform]="'scaleX(' + goalProgress() + ')'"></span>
+    </div>
+  </section>
+}
+@if (awards().length) {
+  <section class="result-awards" [attr.aria-label]="'results.awards.label' | translate">
+    @for (award of awards(); track award) {
+      <div class="result-award" [attr.data-award]="award">
+        <strong>{{ 'results.awards.' + award + '.title' | translate }}</strong>
+        <span>{{ 'results.awards.' + award + '.description' | translate }}</span>
+      </div>
+    }
+  </section>
+}
+<dl class="result-details">
+  <div>
+    <dt>{{ 'results.time' | translate }}</dt>
+    <dd data-testid="result-time">{{ result().time }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'results.characters' | translate }}</dt>
+    <dd data-testid="result-characters">{{ result().typedCharacters }}</dd>
+  </div>
+  <div>
+    <dt>
+      <button
+        class="metric-label"
+        type="button"
+        #errorsInfoTrigger
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="errorsInfo.isOpen()"
+        [attr.aria-controls]="errorsInfo.panelId"
+        (click)="errorsInfo.toggle()"
+      >
+        {{ 'results.errors' | translate }} <span aria-hidden="true">ⓘ</span>
+      </button>
+    </dt>
+    <dd>
+      <span data-testid="result-errors">{{ errorValue() }}</span>
+      <span class="secondary-value" data-testid="result-secondary-errors">
+        / {{ secondaryErrorValue() }}</span
+      >
+    </dd>
+  </div>
+  <div>
+    <dt>
+      <button
+        class="metric-label"
+        type="button"
+        #intervalInfoTrigger
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="intervalInfo.isOpen()"
+        [attr.aria-controls]="intervalInfo.panelId"
+        (click)="intervalInfo.toggle()"
+      >
+        {{ 'results.interval' | translate }} <span aria-hidden="true">ⓘ</span>
+      </button>
+    </dt>
+    <dd>
+      <span data-testid="result-interval">{{ interval() ?? '—' }}</span>
+      @if (interval() !== null) {
+        <span class="secondary-value"> {{ 'results.ms' | translate }}</span>
+      }
+    </dd>
+  </div>
+  <div class="difficulty-detail">
+    <dt>{{ 'results.difficulty' | translate }}</dt>
+    <dd class="text-value" data-testid="result-difficulty">
+      @if (result().assessment.difficultyBand; as band) {
+        {{ 'assessment.difficulties.' + band | translate }}
+        <span class="secondary-value">{{ result().assessment.difficulty }} / 100</span>
+      } @else {
+        {{ 'assessment.unrated' | translate }}
+      }
+    </dd>
+  </div>
+</dl>
+@if (result().shortSample) {
+  <p class="sample-note" data-testid="result-short-sample">
+    {{ 'results.shortSample' | translate }}
+  </p>
+}
+<p class="passage">{{ result().passageTitle ?? ('typing.customText' | translate) }}</p>
+@if (showActions()) {
+  <div class="actions">
+    <button type="button" class="secondary" (click)="repeat.emit()">
+      {{ 'results.repeat' | translate }}
+    </button>
+    <button type="button" class="primary" (click)="next.emit()">
+      {{ 'results.next' | translate }} <span aria-hidden="true">→</span>
+    </button>
+  </div>
+}
+<app-popover
+  #scoreInfo="appPopover"
+  [anchor]="scoreInfoTrigger"
+  placement="top"
+  [label]="'results.score' | translate"
+>
+  <p class="metric-explanation">{{ 'results.scoreExplanation' | translate }}</p>
+  <p class="metric-explanation">{{ 'results.scoreLevelsExplanation' | translate }}</p>
+  <p class="metric-explanation">{{ 'results.scoreGoalExplanation' | translate }}</p>
+</app-popover>
+<app-popover
+  #errorsInfo="appPopover"
+  [anchor]="errorsInfoTrigger"
+  placement="top"
+  [label]="'results.errors' | translate"
+>
+  <p class="metric-explanation">{{ 'results.errorsExplanation' | translate }}</p>
+</app-popover>
+<app-popover
+  #intervalInfo="appPopover"
+  [anchor]="intervalInfoTrigger"
+  placement="top"
+  [label]="'results.interval' | translate"
+>
+  <p class="metric-explanation">{{ 'results.intervalExplanation' | translate }}</p>
+</app-popover>

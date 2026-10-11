@@ -1,0 +1,334 @@
+{
+  "locales": [
+    {
+      "code": "en",
+      "prefix": "en",
+      "lang": "en",
+      "name": "English",
+      "interface": "Interface language",
+      "pages": {
+        "home": {
+          "title": "Typing practice, at your own pace — Typica",
+          "heading": "Typing practice, at your own pace",
+          "description": "Choose a focused practice session or a quick typing test."
+        },
+        "practice": {
+          "title": "Typing practice — Typica",
+          "heading": "Typing practice",
+          "description": "Build accuracy with literary passages or your own text, at your own pace."
+        },
+        "test": {
+          "title": "Typing speed test — Typica",
+          "heading": "Typing speed test",
+          "description": "Measure your typing speed and accuracy with a 30-second test."
+        },
+        "history": {
+          "title": "History — Typica",
+          "heading": "History",
+          "description": ""
+        },
+        "account": {
+          "title": "Account — Typica",
+          "heading": "Account",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Page not found — Typica",
+          "heading": "Page not found",
+          "description": ""
+        }
+      },
+      "ogLocale": "en_US",
+      "goHome": "Go to homepage"
+    },
+    {
+      "code": "es",
+      "prefix": "es",
+      "lang": "es",
+      "name": "Español",
+      "interface": "Idioma de la interfaz",
+      "pages": {
+        "home": {
+          "title": "Practica mecanografía a tu ritmo — Typica",
+          "heading": "Practica mecanografía a tu ritmo",
+          "description": "Elige una sesión de práctica o una prueba rápida de mecanografía."
+        },
+        "practice": {
+          "title": "Práctica de mecanografía — Typica",
+          "heading": "Práctica de mecanografía",
+          "description": "Mejora tu precisión con fragmentos literarios o tu propio texto, a tu ritmo."
+        },
+        "test": {
+          "title": "Prueba de velocidad de escritura — Typica",
+          "heading": "Prueba de velocidad de escritura",
+          "description": "Mide tu velocidad y precisión con una prueba de 30 segundos."
+        },
+        "history": {
+          "title": "Historial — Typica",
+          "heading": "Historial",
+          "description": ""
+        },
+        "account": {
+          "title": "Cuenta — Typica",
+          "heading": "Cuenta",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Página no encontrada — Typica",
+          "heading": "Página no encontrada",
+          "description": ""
+        }
+      },
+      "ogLocale": "es_ES",
+      "goHome": "Ir a la página de inicio"
+    },
+    {
+      "code": "pt",
+      "prefix": "pt-br",
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "interface": "Idioma da interface",
+      "pages": {
+        "home": {
+          "title": "Pratique digitação no seu ritmo — Typica",
+          "heading": "Pratique digitação no seu ritmo",
+          "description": "Escolha uma sessão de prática ou um teste rápido de digitação."
+        },
+        "practice": {
+          "title": "Prática de digitação — Typica",
+          "heading": "Prática de digitação",
+          "description": "Melhore a precisão com trechos literários ou seu próprio texto, no seu ritmo."
+        },
+        "test": {
+          "title": "Teste de velocidade de digitação — Typica",
+          "heading": "Teste de velocidade de digitação",
+          "description": "Meça sua velocidade e precisão em um teste de 30 segundos."
+        },
+        "history": {
+          "title": "Histórico — Typica",
+          "heading": "Histórico",
+          "description": ""
+        },
+        "account": {
+          "title": "Conta — Typica",
+          "heading": "Conta",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Página não encontrada — Typica",
+          "heading": "Página não encontrada",
+          "description": ""
+        }
+      },
+      "ogLocale": "pt_BR",
+      "goHome": "Ir para a página inicial"
+    },
+    {
+      "code": "pt-PT",
+      "prefix": "pt-pt",
+      "lang": "pt-PT",
+      "name": "Português (Portugal)",
+      "interface": "Idioma da interface",
+      "pages": {
+        "home": {
+          "title": "Pratique escrita ao seu ritmo — Typica",
+          "heading": "Pratique escrita ao seu ritmo",
+          "description": "Escolha uma sessão de prática ou um teste rápido de escrita."
+        },
+        "practice": {
+          "title": "Prática de escrita — Typica",
+          "heading": "Prática de escrita",
+          "description": "Melhore a precisão com excertos literários ou o seu próprio texto, ao seu ritmo."
+        },
+        "test": {
+          "title": "Teste de velocidade de escrita — Typica",
+          "heading": "Teste de velocidade de escrita",
+          "description": "Meça a sua velocidade e precisão num teste de 30 segundos."
+        },
+        "history": {
+          "title": "Histórico — Typica",
+          "heading": "Histórico",
+          "description": ""
+        },
+        "account": {
+          "title": "Conta — Typica",
+          "heading": "Conta",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Página não encontrada — Typica",
+          "heading": "Página não encontrada",
+          "description": ""
+        }
+      },
+      "ogLocale": "pt_PT",
+      "goHome": "Ir para a página inicial"
+    },
+    {
+      "code": "it",
+      "prefix": "it",
+      "lang": "it",
+      "name": "Italiano",
+      "interface": "Lingua dell’interfaccia",
+      "pages": {
+        "home": {
+          "title": "Esercitati a digitare al tuo ritmo — Typica",
+          "heading": "Esercitati a digitare al tuo ritmo",
+          "description": "Scegli una sessione di pratica o un rapido test di digitazione."
+        },
+        "practice": {
+          "title": "Esercizio di digitazione — Typica",
+          "heading": "Esercizio di digitazione",
+          "description": "Migliora la precisione con brani letterari o il tuo testo, al tuo ritmo."
+        },
+        "test": {
+          "title": "Test di velocità di digitazione — Typica",
+          "heading": "Test di velocità di digitazione",
+          "description": "Misura velocità e precisione con un test di 30 secondi."
+        },
+        "history": {
+          "title": "Cronologia — Typica",
+          "heading": "Cronologia",
+          "description": ""
+        },
+        "account": {
+          "title": "Account — Typica",
+          "heading": "Account",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Pagina non trovata — Typica",
+          "heading": "Pagina non trovata",
+          "description": ""
+        }
+      },
+      "ogLocale": "it_IT",
+      "goHome": "Vai alla pagina iniziale"
+    },
+    {
+      "code": "de",
+      "prefix": "de",
+      "lang": "de",
+      "name": "Deutsch",
+      "interface": "Sprache der Benutzeroberfläche",
+      "pages": {
+        "home": {
+          "title": "Tippen üben in deinem Tempo — Typica",
+          "heading": "Tippen üben in deinem Tempo",
+          "description": "Wähle eine Übung oder einen kurzen Tipptest."
+        },
+        "practice": {
+          "title": "Tippübungen — Typica",
+          "heading": "Tippübungen",
+          "description": "Verbessere deine Genauigkeit mit Literaturauszügen oder eigenen Texten in deinem Tempo."
+        },
+        "test": {
+          "title": "Tippgeschwindigkeit testen — Typica",
+          "heading": "Tippgeschwindigkeit testen",
+          "description": "Miss deine Tippgeschwindigkeit und Genauigkeit in einem 30-Sekunden-Test."
+        },
+        "history": {
+          "title": "Verlauf — Typica",
+          "heading": "Verlauf",
+          "description": ""
+        },
+        "account": {
+          "title": "Konto — Typica",
+          "heading": "Konto",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Seite nicht gefunden — Typica",
+          "heading": "Seite nicht gefunden",
+          "description": ""
+        }
+      },
+      "ogLocale": "de_DE",
+      "goHome": "Zur Startseite"
+    },
+    {
+      "code": "fr",
+      "prefix": "fr",
+      "lang": "fr",
+      "name": "Français",
+      "interface": "Langue de l’interface",
+      "pages": {
+        "home": {
+          "title": "Entraînez-vous à votre rythme — Typica",
+          "heading": "Entraînez-vous à votre rythme",
+          "description": "Choisissez un exercice ou un test de frappe rapide."
+        },
+        "practice": {
+          "title": "Entraînement à la frappe — Typica",
+          "heading": "Entraînement à la frappe",
+          "description": "Améliorez votre précision avec des extraits littéraires ou votre propre texte, à votre rythme."
+        },
+        "test": {
+          "title": "Test de vitesse de frappe — Typica",
+          "heading": "Test de vitesse de frappe",
+          "description": "Mesurez votre vitesse et votre précision avec un test de 30 secondes."
+        },
+        "history": {
+          "title": "Historique — Typica",
+          "heading": "Historique",
+          "description": ""
+        },
+        "account": {
+          "title": "Compte — Typica",
+          "heading": "Compte",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Page introuvable — Typica",
+          "heading": "Page introuvable",
+          "description": ""
+        }
+      },
+      "ogLocale": "fr_FR",
+      "goHome": "Aller à la page d’accueil"
+    },
+    {
+      "code": "ru",
+      "prefix": "ru",
+      "lang": "ru",
+      "name": "Русский",
+      "interface": "Язык интерфейса",
+      "pages": {
+        "home": {
+          "title": "Практика печати в своём темпе — Typica",
+          "heading": "Практика печати в своём темпе",
+          "description": "Выберите спокойную практику или короткий тест скорости печати."
+        },
+        "practice": {
+          "title": "Практика печати — Typica",
+          "heading": "Практика печати",
+          "description": "Развивайте точность на литературных отрывках или собственном тексте в удобном темпе."
+        },
+        "test": {
+          "title": "Тест скорости печати — Typica",
+          "heading": "Тест скорости печати",
+          "description": "Измерьте скорость и точность печати за 30 секунд."
+        },
+        "history": {
+          "title": "История — Typica",
+          "heading": "История",
+          "description": ""
+        },
+        "account": {
+          "title": "Аккаунт — Typica",
+          "heading": "Аккаунт",
+          "description": ""
+        },
+        "not-found": {
+          "title": "Страница не найдена — Typica",
+          "heading": "Страница не найдена",
+          "description": ""
+        }
+      },
+      "ogLocale": "ru_RU",
+      "goHome": "Перейти на главную"
+    }
+  ],
+  "publicPages": ["home", "practice", "test"],
+  "privatePages": ["history", "account"]
+}

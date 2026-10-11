@@ -1,0 +1,75 @@
+// Fixed chrome is captured separately so only the page moves along the canvas.
+app-navigation .rail {
+  view-transition-name: typica-rail;
+}
+app-navigation .brand {
+  view-transition-name: typica-brand;
+}
+.interface-languages {
+  view-transition-name: typica-language;
+}
+.app-version {
+  view-transition-name: typica-version;
+}
+
+html[data-page-transition]::view-transition {
+  pointer-events: none;
+}
+html[data-page-transition]::view-transition-group(*) {
+  animation: none;
+}
+html[data-page-transition]::view-transition-old(*),
+html[data-page-transition]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-page-transition]::view-transition-old(typica-rail),
+html[data-page-transition]::view-transition-old(typica-brand),
+html[data-page-transition]::view-transition-old(typica-language),
+html[data-page-transition]::view-transition-old(typica-version) {
+  display: none;
+}
+html[data-page-transition]::view-transition-old(root),
+html[data-page-transition]::view-transition-new(root) {
+  animation-duration: 550ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: both;
+}
+html[data-page-transition='down']::view-transition-old(root) {
+  animation-name: page-exit-up;
+}
+html[data-page-transition='down']::view-transition-new(root) {
+  animation-name: page-enter-below;
+}
+html[data-page-transition='up']::view-transition-old(root) {
+  animation-name: page-exit-down;
+}
+html[data-page-transition='up']::view-transition-new(root) {
+  animation-name: page-enter-above;
+}
+@keyframes page-exit-up {
+  to {
+    transform: translateY(-100dvh);
+  }
+}
+@keyframes page-enter-below {
+  from {
+    transform: translateY(100dvh);
+  }
+}
+@keyframes page-exit-down {
+  to {
+    transform: translateY(100dvh);
+  }
+}
+@keyframes page-enter-above {
+  from {
+    transform: translateY(-100dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-page-transition]::view-transition-old(root),
+  html[data-page-transition]::view-transition-new(root) {
+    animation: none;
+  }
+}

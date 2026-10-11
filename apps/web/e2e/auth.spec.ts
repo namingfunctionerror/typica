@@ -1,0 +1,273 @@
+import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { AuthSession, HistoryResponse, SavedAttempt } from '@typica/contracts';
+import { accountCopy } from '../src/app/features/auth/account-copy';
+import type { Language } from '../src/app/i18n/languages';
+
+// These flows use the real local API and PostgreSQL, with a fresh cookie jar and
+// fictitious account per test. No identity providers or API requests are mocked.
+test.describe('accounts', { tag: '@real-api' }, () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+    await page.addInitScript(() => localStorage.setItem('typica.textLanguage', 'en'));
+  });
+  async function history(page: Page): Promise<HistoryResponse> {
+    return page.evaluate(async () => {
+      const response = await fetch('/api/history', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`History unavailable: ${response.status}`);
+      return response.json();
+    });
+  }
+  async function session(page: Page): Promise<AuthSession> {
+    return page.evaluate(async () => (await fetch('/api/auth/session')).json());
+  }
+  async function practice(page: Page): Promise<SavedAttempt> {
+    const text = 'gentle tide';
+    await page.goto('/en/practice/');
+    await expect(page.locator('app-typing-text .exercise')).toBeVisible();
+    await page.locator('.text-settings-button').click();
+    await page.locator('#custom-text').fill(text);
+    await page.locator('app-custom-text-dialog .apply').click();
+    await expect(page.locator('app-custom-text-dialog dialog')).not.toBeVisible();
+    await page.locator('.capture').focus();
+    const finished = page.waitForResponse((response) =>
+      /\/api\/attempts\/[^/]+\/finish$/.test(response.url()),
+    );
+    await page.keyboard.type(text, { delay: 45 });
+    await expect(page.locator('app-results-dialog dialog')).toBeVisible();
+    const response = await finished;
+    expect(response.status(), await response.text()).toBe(200);
+    const saved = (await response.json()) as SavedAttempt;
+    await page.keyboard.press('Escape');
+    return saved;
+  }
+
+  async function mailLink(email: string, action: 'verify' | 'reset'): Promise<string> {
+    let url = '';
+    await expect
+      .poll(
+        async () => {
+          const directory = process.env['AUTH_MAIL_DIR'] ?? join(tmpdir(), 'typica-auth-mail');
+          const files = await readdir(directory).catch(() => []);
+          const messages = await Promise.all(
+            files
+              .filter((file) => file.endsWith('.json'))
+              .map(async (file) => JSON.parse(await readFile(join(directory, file), 'utf8'))),
+          );
+          const message = messages
+            .filter((value) => value.to === email && value.action === action)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+          if (message) {
+            const parsed = new URL(message.url);
+            url = parsed.pathname + parsed.search + parsed.hash;
+          }
+          return Boolean(message);
+        },
+        { message: `Wait for local ${action} mail`, timeout: 10000 },
+      )
+      .toBe(true);
+    return url;
+  }
+  async function register(page: Page, email: string, username: string, password: string) {
+    await page
+      .locator('.tabs')
+      .getByRole('button', { name: 'Create account', exact: true })
+      .click();
+    await page.getByLabel('Name', { exact: true }).fill('Test Typist');
+    await page.getByLabel('Username', { exact: true }).fill(username);
+    await page.getByLabel('Email', { exact: true }).fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    const response = page.waitForResponse((value) => value.url().endsWith('/api/auth/register'));
+    await page.locator('#register-form button[type=submit]').click();
+    expect((await response).status()).toBe(201);
+    await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  }
+  async function login(page: Page, identifier: string, password: string) {
+    await page.getByLabel('Email or username', { exact: true }).fill(identifier);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.locator('#login-form button[type=submit]').click();
+  }
+
+  test('guest history is claimed only after confirmation; profile and session controls work', async ({
+    page,
+    context,
+    browser,
+  }, testInfo) => {
+    const id = randomUUID().replaceAll('-', '');
+    const email = `e2e-${id}@example.test`;
+    const username = `typist_${id}`;
+    const password = 'private-test-password1!';
+    const saved = await practice(page);
+    const guestProfile = (await session(page)).profileId;
+    await page.locator('.account-button:visible').click();
+    await register(page, email, username, password);
+    const pending = await session(page);
+    expect(pending.user?.emailVerified).toBe(false);
+    expect(pending.profileId).toBe(guestProfile);
+    expect((await context.cookies()).some((cookie) => cookie.name === 'typica_guest')).toBe(true);
+    await expect(page.locator('#profile-form')).toHaveCount(0);
+    await expect(page.getByText('A little practice, every day')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Continue practicing' })).toHaveCount(0);
+    await page.screenshot({
+      path: testInfo.outputPath('account-pending.png'),
+      animations: 'disabled',
+    });
+    await page.getByRole('button', { name: 'Resend confirmation email' }).click();
+    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.verificationSent);
+    let confirmations = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/auth/email/verify')) confirmations++;
+    });
+    await page.goto(await mailLink(email, 'verify'));
+    await expect(page).toHaveURL(/\/en\/account\/$/);
+    await expect(page.getByRole('button', { name: 'Confirm email', exact: true })).toBeVisible();
+    expect(confirmations).toBe(0);
+    expect((await session(page)).user?.emailVerified).toBe(false);
+    await page.getByRole('button', { name: 'Confirm email', exact: true }).click();
+    await expect(page.locator('#profile-form')).toBeVisible();
+    expect(confirmations).toBe(1);
+    const account = await session(page);
+    expect(account.user?.emailVerified).toBe(true);
+    expect(account.profileId).not.toBe(guestProfile);
+    expect((await history(page)).items.some((attempt) => attempt.id === saved.id)).toBe(true);
+    expect(
+      (await context.cookies()).find((cookie) => cookie.name === 'typica_session'),
+    ).toMatchObject({ httpOnly: true, path: '/api', sameSite: 'Lax' });
+    await page.getByLabel('Name', { exact: true }).fill('Updated Typist');
+    const renamed = `renamed_${id.slice(0, 30)}`;
+    await page.getByLabel('Username', { exact: true }).fill(renamed);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByRole('status')).toHaveText('Profile saved.');
+    expect((await session(page)).user).toMatchObject({
+      displayName: 'Updated Typist',
+      username: renamed,
+    });
+
+    const other = await browser.newContext({
+      baseURL: new URL(page.url()).origin,
+      reducedMotion: 'reduce',
+    });
+    const second = await other.newPage();
+    try {
+      await second.goto('/en/account/');
+      await login(second, renamed.toUpperCase(), password);
+      await expect(second).toHaveURL(/\/en\/$/);
+      expect((await session(second)).user?.id).toBe(account.user?.id);
+      await page.getByRole('button', { name: 'Sign out other sessions' }).click();
+      await expect(page.getByRole('status')).toHaveText('Other sessions have been signed out.');
+      expect((await session(second)).user).toBeNull();
+      expect((await session(page)).user?.id).toBe(account.user?.id);
+    } finally {
+      await other.close();
+    }
+    await page.screenshot({
+      path: testInfo.outputPath('account-verified.png'),
+      animations: 'disabled',
+    });
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.locator('#login-form')).toBeVisible();
+    expect((await session(page)).user).toBeNull();
+    expect((await history(page)).total).toBe(0);
+    expect(
+      await page.evaluate(async (id) => (await fetch(`/api/attempts/${id}`)).status, saved.id),
+    ).toBe(404);
+    await login(page, email, 'incorrect password');
+    await expect(page.getByRole('alert')).toHaveText(accountCopy('en').errors.credentials);
+    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+    await login(page, email, password);
+    await expect(page).toHaveURL(/\/en\/practice\/$/);
+    expect((await history(page)).total).toBe(1);
+  });
+
+  test('password recovery requires a deliberate new password and invalidates the used link', async ({
+    page,
+  }, testInfo) => {
+    const id = randomUUID().replaceAll('-', '');
+    const email = `reset-${id}@example.test`;
+    const username = `reset_${id}`;
+    const password = 'initial-password123!';
+    const replacement = 'replacement-password123!';
+    await page.goto('/en/account/');
+    await register(page, email, username, password);
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.locator('#login-form')).toBeVisible();
+    await page.getByRole('button', { name: 'Forgot password?' }).click();
+    await expect(page.locator('#recovery-form')).toBeVisible();
+    await page.getByLabel('Email or username', { exact: true }).fill(username);
+    await page.getByRole('button', { name: 'Send reset link', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetRequested);
+    const link = await mailLink(email, 'reset');
+    let resets = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/auth/password/reset')) resets++;
+    });
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/en\/account\/$/);
+    await expect(page.locator('#reset-form')).toBeVisible();
+    expect(resets).toBe(0);
+    await page.getByLabel('New password', { exact: true }).fill('long-without-number!');
+    await page.getByRole('button', { name: 'Save new password', exact: true }).click();
+    expect(resets).toBe(0);
+    await page.getByLabel('New password', { exact: true }).fill(replacement);
+    await page.getByRole('button', { name: 'Save new password', exact: true }).click();
+    await expect(page.locator('#login-form')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetDone);
+    expect((await session(page)).user).toBeNull();
+    await login(page, username, password);
+    await expect(page.getByRole('alert')).toHaveText(accountCopy('en').errors.credentials);
+    await login(page, username, replacement);
+    await expect(page).toHaveURL(/\/en\/$/);
+    expect((await session(page)).user?.emailVerified).toBe(true);
+    await page.goto(link);
+    await page.getByLabel('New password', { exact: true }).fill('another-password123!');
+    await page.getByRole('button', { name: 'Save new password', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveText(accountCopy('en').errors.invalidLink);
+    await page.screenshot({
+      path: testInfo.outputPath('account-reset-used-link.png'),
+      animations: 'disabled',
+    });
+  });
+
+  test('account copy follows all locales and registration has independent autofill fields', async ({
+    page,
+  }) => {
+    const locales: { path: string; language: Language }[] = [
+      { path: 'en', language: 'en' },
+      { path: 'es', language: 'es' },
+      { path: 'de', language: 'de' },
+      { path: 'fr', language: 'fr' },
+      { path: 'it', language: 'it' },
+      { path: 'pt-br', language: 'pt' },
+      { path: 'pt-pt', language: 'pt-PT' },
+      { path: 'ru', language: 'ru' },
+    ];
+    for (const locale of locales) {
+      const copy = accountCopy(locale.language);
+      await page.goto(`/${locale.path}/account/`);
+      await expect(page.getByRole('heading', { name: copy.loginTitle, exact: true })).toBeVisible();
+      await expect(page.getByLabel(copy.identifier, { exact: true })).toBeVisible();
+      await expect(page.getByLabel(copy.password, { exact: true })).toHaveAttribute(
+        'autocomplete',
+        'section-login current-password',
+      );
+      await expect(page.locator('.guest-link')).toContainText(copy.guest);
+      await page.getByLabel(copy.identifier, { exact: true }).fill('saved_login');
+      await page.getByLabel(copy.password, { exact: true }).fill('saved password');
+      await page
+        .locator('.tabs')
+        .getByRole('button', { name: copy.createAccount, exact: true })
+        .click();
+      await expect(page.getByLabel(copy.username, { exact: true })).toHaveValue('');
+      await expect(page.getByLabel(copy.email, { exact: true })).toHaveValue('');
+      await expect(page.getByLabel(copy.password, { exact: true })).toHaveValue('');
+      await expect(page.getByLabel(copy.password, { exact: true })).toHaveAttribute(
+        'autocomplete',
+        'section-register new-password',
+      );
+      await expect(page.locator('#register-password-help')).toHaveText(copy.passwordHelp);
+    }
+  });
+});

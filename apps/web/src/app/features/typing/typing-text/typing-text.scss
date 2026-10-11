@@ -1,0 +1,198 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.card {
+  position: relative;
+  // Eight line heights plus padding, capped for shorter screens.
+  height: min(calc(48px + 12 * var(--typing-font-size, 28px)), max(160px, 40svh));
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.card:focus-within {
+  outline: 1px solid var(--focus-ring, #a8b9ae);
+  outline-offset: 4px;
+}
+.exercise {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  padding-inline-end: 8px;
+  padding-block-end: 0.25em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--muted);
+  font-size: var(--typing-font-size, 28px);
+  font-variant-ligatures: none;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  pointer-events: none;
+}
+.letter {
+  position: relative;
+  z-index: 1;
+  transition:
+    color var(--typing-color-duration) ease-out,
+    text-decoration-color var(--typing-color-duration) ease-out;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.correct {
+  color: var(--success);
+}
+.incorrect {
+  color: var(--error);
+  text-decoration-color: var(--error);
+}
+.typing-caret {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  border-radius: 2px;
+  background: var(--caret-ink, var(--ink));
+  will-change: transform;
+}
+.typing-caret.positioned {
+  transition:
+    transform var(--caret-move-duration) var(--motion-ease),
+    width var(--caret-move-duration) var(--motion-ease),
+    height var(--caret-move-duration) var(--motion-ease),
+    background-color var(--typing-color-duration) ease-out,
+    opacity 220ms ease;
+}
+.typing-caret.correction {
+  --caret-ink: var(--error);
+  --caret-fill: color-mix(in srgb, var(--error) 22%, transparent);
+}
+.trailing-cursor {
+  display: inline-block;
+  width: 7px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card:focus-within:not(.paused) .typing-caret {
+    animation: cursor-pulse var(--caret-pulse-duration) ease-in-out infinite;
+  }
+}
+.paused .typing-caret {
+  opacity: 0.35;
+}
+.finished .typing-caret {
+  visibility: hidden;
+}
+.pause-status {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 32px);
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: var(--font-size-11);
+  line-height: 1.4;
+  pointer-events: none;
+}
+.pause-status svg {
+  flex-shrink: 0;
+}
+.pause-status.manual {
+  pointer-events: auto;
+}
+.pause-status.layout-warning {
+  inset: 0;
+  max-width: none;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface) 66%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: var(--ink);
+  text-align: center;
+}
+.layout-message {
+  display: grid;
+  gap: 8px;
+  font-size: var(--font-size-13);
+  line-height: 1.5;
+}
+.layout-message strong {
+  font-weight: 600;
+  font-size: clamp(var(--font-size-17), 2.2vw, var(--font-size-22));
+}
+.layout-message > span {
+  color: var(--muted);
+}
+.pause-status button {
+  padding: 0 0 0 8px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--success);
+  font-size: inherit;
+  cursor: pointer;
+}
+.pause-status button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pause-status button:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 3px;
+}
+@keyframes cursor-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.tab {
+  display: inline-block;
+  width: 2ch;
+}
+.capture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  opacity: 0;
+  resize: none;
+  cursor: text;
+}
+
+.block-caret .typing-caret {
+  background: var(--caret-fill, var(--border));
+  border-radius: 0.15em;
+}
+.block-caret .trailing-cursor {
+  width: 1ch;
+}
+.line-caret .typing-caret {
+  margin-left: -1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .typing-caret.positioned {
+    transition: none;
+  }
+}

@@ -44,3 +44,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Backend and workspace outputs
+.local/
+.env
+**/dist/
+**/node_modules/
+**/.angular/

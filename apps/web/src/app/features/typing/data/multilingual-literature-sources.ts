@@ -1,0 +1,155 @@
+import type { PracticeTextSource } from './practice-text.model';
+
+// Original-language public-domain editions shared by the additional language catalogs.
+export const MULTILINGUAL_LITERATURE_SOURCES = {
+  donQuijote: {
+    kind: 'literature',
+    author: 'Miguel de Cervantes',
+    work: 'Don Quijote de la Mancha',
+    url: 'https://www.gutenberg.org/cache/epub/2000/pg2000-images.html',
+  },
+  marianela: {
+    kind: 'literature',
+    author: 'Benito Pérez Galdós',
+    work: 'Marianela',
+    url: 'https://www.gutenberg.org/cache/epub/17340/pg17340-images.html',
+  },
+  pepitaJimenez: {
+    kind: 'literature',
+    author: 'Juan Valera',
+    work: 'Pepita Jiménez',
+    url: 'https://www.gutenberg.org/cache/epub/17223/pg17223-images.html',
+  },
+  laRegenta: {
+    kind: 'literature',
+    author: 'Leopoldo Alas «Clarín»',
+    work: 'La Regenta',
+    url: 'https://www.gutenberg.org/cache/epub/17073/pg17073-images.html',
+  },
+  pazosDeUlloa: {
+    kind: 'literature',
+    author: 'Emilia Pardo Bazán',
+    work: 'Los pazos de Ulloa',
+    url: 'https://www.gutenberg.org/cache/epub/18005/pg18005-images.html',
+  },
+  domCasmurro: {
+    kind: 'literature',
+    author: 'Machado de Assis',
+    work: 'Dom Casmurro',
+    url: 'https://www.gutenberg.org/cache/epub/55752/pg55752-images.html',
+  },
+  cidadeESerras: {
+    kind: 'literature',
+    author: 'Eça de Queirós',
+    work: 'A Cidade e as Serras',
+    url: 'https://www.gutenberg.org/cache/epub/18220/pg18220-images.html',
+  },
+  iracema: {
+    kind: 'literature',
+    author: 'José de Alencar',
+    work: 'Iracema',
+    url: 'https://www.gutenberg.org/cache/epub/67740/pg67740-images.html',
+  },
+  amorDePerdicao: {
+    kind: 'literature',
+    author: 'Camilo Castelo Branco',
+    work: 'Amor de Perdição',
+    url: 'https://www.gutenberg.org/cache/epub/16425/pg16425-images.html',
+  },
+  morgadinha: {
+    kind: 'literature',
+    author: 'Júlio Dinis',
+    work: 'A Morgadinha dos Canaviais',
+    url: 'https://www.gutenberg.org/cache/epub/29120/pg29120-images.html',
+  },
+  pinocchio: {
+    kind: 'literature',
+    author: 'Carlo Collodi',
+    work: 'Le avventure di Pinocchio',
+    url: 'https://www.gutenberg.org/cache/epub/52484/pg52484-images.html',
+  },
+  promessiSposi: {
+    kind: 'literature',
+    author: 'Alessandro Manzoni',
+    work: 'I promessi sposi',
+    url: 'https://www.gutenberg.org/cache/epub/45334/pg45334-images.html',
+  },
+  dopoIlDivorzio: {
+    kind: 'literature',
+    author: 'Grazia Deledda',
+    work: 'Dopo il divorzio',
+    url: 'https://www.gutenberg.org/cache/epub/43226/pg43226-images.html',
+  },
+  robinsonItaliani: {
+    kind: 'literature',
+    author: 'Emilio Salgari',
+    work: 'I Robinson italiani',
+    url: 'https://www.gutenberg.org/cache/epub/61209/pg61209-images.html',
+  },
+  cavalloNellaLuna: {
+    kind: 'literature',
+    author: 'Luigi Pirandello',
+    work: 'Un cavallo nella luna',
+    url: 'https://www.gutenberg.org/cache/epub/56775/pg56775-images.html',
+  },
+  verwandlung: {
+    kind: 'literature',
+    author: 'Franz Kafka',
+    work: 'Die Verwandlung',
+    url: 'https://www.gutenberg.org/cache/epub/22367/pg22367-images.html',
+  },
+  effiBriest: {
+    kind: 'literature',
+    author: 'Theodor Fontane',
+    work: 'Effi Briest',
+    url: 'https://www.gutenberg.org/cache/epub/5323/pg5323-images.html',
+  },
+  werther: {
+    kind: 'literature',
+    author: 'Johann Wolfgang von Goethe',
+    work: 'Die Leiden des jungen Werther',
+    url: 'https://www.gutenberg.org/cache/epub/2407/pg2407-images.html',
+  },
+  schimmelreiter: {
+    kind: 'literature',
+    author: 'Theodor Storm',
+    work: 'Der Schimmelreiter',
+    url: 'https://www.gutenberg.org/cache/epub/74008/pg74008-images.html',
+  },
+  taugenichts: {
+    kind: 'literature',
+    author: 'Joseph von Eichendorff',
+    work: 'Aus dem Leben eines Taugenichts',
+    url: 'https://www.gutenberg.org/cache/epub/35312/pg35312-images.html',
+  },
+  madameBovary: {
+    kind: 'literature',
+    author: 'Gustave Flaubert',
+    work: 'Madame Bovary',
+    url: 'https://www.gutenberg.org/cache/epub/14155/pg14155-images.html',
+  },
+  troisMousquetaires: {
+    kind: 'literature',
+    author: 'Alexandre Dumas et Auguste Maquet',
+    work: 'Les Trois Mousquetaires',
+    url: 'https://www.gutenberg.org/cache/epub/13951/pg13951-images.html',
+  },
+  tourDuMonde: {
+    kind: 'literature',
+    author: 'Jules Verne',
+    work: 'Le Tour du monde en quatre-vingts jours',
+    url: 'https://www.gutenberg.org/cache/epub/800/pg800-images.html',
+  },
+  miserables: {
+    kind: 'literature',
+    author: 'Victor Hugo',
+    work: 'Les Misérables',
+    url: 'https://www.gutenberg.org/cache/epub/17489/pg17489-images.html',
+  },
+  rougeEtNoir: {
+    kind: 'literature',
+    author: 'Stendhal',
+    work: 'Le Rouge et le Noir',
+    url: 'https://www.gutenberg.org/cache/epub/798/pg798-images.html',
+  },
+} as const satisfies Record<string, PracticeTextSource>;

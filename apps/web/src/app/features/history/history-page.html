@@ -1,0 +1,157 @@
+<app-navigation
+  active="history"
+  [language]="navigationLanguage()"
+  [availableLanguages]="availableLanguages()"
+  (navigate)="navigate($event)"
+  (languageChange)="changeLanguage($event)"
+  (settingsRequested)="openSettings()"
+/>
+<main>
+  <header>
+    <div class="eyebrow">{{ 'history.eyebrow' | translate }}</div>
+    <h1 #heading tabindex="-1">{{ 'history.title' | translate }}</h1>
+    <p>{{ 'history.description' | translate }}</p>
+  </header>
+
+  @if (history.pendingCount()) {
+    <aside class="sync-notice" role="status">
+      <div>
+        <strong>{{ 'history.pending' | translate: { count: history.pendingCount() } }}</strong>
+        <p>
+          {{
+            (history.syncError() ? 'history.saveError' : 'history.pendingDescription') | translate
+          }}
+        </p>
+      </div>
+      <button type="button" class="secondary" [disabled]="retrying()" (click)="retry()">
+        {{ (retrying() ? 'history.syncing' : 'history.syncNow') | translate }}
+      </button>
+    </aside>
+  }
+
+  <section class="history-section" [attr.aria-label]="'history.title' | translate">
+    <div class="toolbar">
+      <p class="result-count" aria-live="polite">
+        {{ 'history.total' | translate: { count: history.total() } }}
+      </p>
+      <div class="language-filter">
+        <label for="history-language">{{ 'history.language' | translate }}</label>
+        <app-select
+          inputId="history-language"
+          [label]="'history.language' | translate"
+          [options]="languageOptions()"
+          [value]="language()"
+          [disabled]="history.loading()"
+          (valueChange)="changeLanguage($event)"
+        />
+      </div>
+    </div>
+
+    @if (history.error() || actionFailed()) {
+      <div class="error-notice" role="alert">
+        <p>{{ 'history.loadError' | translate }}</p>
+        <button type="button" class="secondary" [disabled]="retrying()" (click)="retry()">
+          {{ 'history.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    <div class="history-body" [attr.aria-busy]="history.loading()">
+      @if (history.loading() && !history.items().length) {
+        <div class="empty-state" role="status">
+          <span class="loading-indicator" aria-hidden="true"></span>
+          <p>{{ 'history.loading' | translate }}</p>
+        </div>
+      } @else if (!history.items().length && !history.error() && !actionFailed()) {
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h2>{{ (language() ? 'history.emptyFiltered' : 'history.empty') | translate }}</h2>
+          <p>
+            {{
+              (language() ? 'history.emptyFilteredDescription' : 'history.emptyDescription')
+                | translate
+            }}
+          </p>
+          @if (language()) {
+            <button type="button" class="secondary" (click)="changeLanguage('')">
+              {{ 'history.showAll' | translate }}
+            </button>
+          } @else {
+            <button type="button" class="primary" (click)="close.emit()">
+              {{ 'history.startPractice' | translate }} <span aria-hidden="true">→</span>
+            </button>
+          }
+        </div>
+      } @else if (history.items().length) {
+        <div class="list-heading" aria-hidden="true">
+          <span>{{ 'history.exercise' | translate }}</span>
+          <span>{{ 'history.score' | translate }}</span>
+          <span>{{ 'history.speed' | translate }}</span>
+          <span>{{ 'history.errors' | translate }}</span>
+          <span>{{ 'history.time' | translate }}</span>
+          <span></span>
+        </div>
+        @for (group of groups(); track group.key) {
+          <section class="day-group" [attr.aria-label]="group.label">
+            <h2 class="day-heading">{{ group.label }}</h2>
+            <ul class="attempt-list" [class.refreshing]="history.loading()">
+              @for (attempt of group.attempts; track attempt.kind + ':' + attempt.id) {
+                <li>
+                  <app-history-attempt-row
+                    [attempt]="attempt"
+                    [date]="date(attempt.finishedAt)"
+                    [languageName]="languageName(attempt.language)"
+                    [speed]="speed(attempt)"
+                    [speedUnit]="settings.speedUnit()"
+                    [errorPercentage]="errorPercentage(attempt)"
+                    (open)="openAttempt(attempt)"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    </div>
+
+    @if (history.total() > history.pageSize) {
+      <nav class="pagination" [attr.aria-label]="'history.pagination' | translate">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="history.loading() || history.page() <= 1"
+          (click)="loadPage(history.page() - 1)"
+        >
+          <span aria-hidden="true">←</span> {{ 'history.previous' | translate }}
+        </button>
+        <span aria-live="polite">{{
+          'history.page' | translate: { page: history.page(), total: pageCount() }
+        }}</span>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="history.loading() || history.page() >= pageCount()"
+          (click)="loadPage(history.page() + 1)"
+        >
+          {{ 'history.next' | translate }} <span aria-hidden="true">→</span>
+        </button>
+      </nav>
+    }
+  </section>
+</main>
+
+<app-history-result-dialog
+  [languages]="history.languages()"
+  (repeat)="repeat.emit($event)"
+  (timedRepeat)="timedRepeatRequested.emit($event)"
+/>
+
+<app-settings-panel />

@@ -1,29 +1,35 @@
 {
   "name": "typica",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false",
-    "test:watch": "ng test",
+    "ng": "npm run ng -w @typica/web --",
+    "start": "npm run build:shared && npm run start -w @typica/web --",
+    "build": "npm run build:shared && npm run build -w @typica/api && npm run build -w @typica/web",
+    "watch": "npm run watch -w @typica/web",
+    "test": "npm run build:shared && npm run test -w @typica/web --",
+    "test:watch": "npm run test:watch -w @typica/web",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:shared": "npm run build -w @typica/typing-core && npm run build -w @typica/contracts",
+    "build:api": "npm run build:shared && npm run build -w @typica/api",
+    "start:api": "npm run start -w @typica/api",
+    "db:start": "node scripts/db.mjs start",
+    "db:stop": "node scripts/db.mjs stop",
+    "db:migrate": "npm run migrate -w @typica/api",
+    "db:seed": "npm run seed -w @typica/api -- ../../data/catalog.json",
+    "test:api": "npm run build:api && npm run test -w @typica/api --",
+    "build:web": "npm run build:shared && npm run build -w @typica/web",
+    "dev": "node scripts/dev.mjs",
+    "version:set": "node scripts/version.mjs",
+    "build:production": "NODE_ENV=production npm run build",
+    "start:production": "NODE_ENV=production node apps/api/dist/main.js",
+    "db:seed:history": "node --env-file-if-exists=.env apps/api/dist/cli/seed-history.js",
+    "test:seo": "node scripts/test-prerender.mjs",
+    "test:production": "node --env-file-if-exists=.env scripts/test-production-http.mjs"
   },
   "private": true,
   "packageManager": "npm@11.13.0",
-  "dependencies": {
-    "@angular/common": "22.2.1",
-    "@angular/compiler": "22.2.1",
-    "@angular/core": "22.2.1",
-    "@angular/platform-browser": "22.2.1",
-    "@ngrx/signals": "22.0.1",
-    "@ngx-translate/core": "18.0.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
-  },
   "devDependencies": {
     "@angular/build": "22.2.2",
     "@angular/cli": "22.2.2",
@@ -32,10 +38,16 @@
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "typescript": "6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "embedded-postgres": "18.4.0-beta.17"
   },
   "engines": {
     "node": "^24.15.0",
     "npm": "^11.0.0"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "releaseChannel": "alpha"
 }
