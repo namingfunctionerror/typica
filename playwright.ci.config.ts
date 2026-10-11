@@ -5,7 +5,8 @@ const port = process.env['TYPICA_E2E_PORT'] ?? '4200';
 const origin = `http://127.0.0.1:${port}`;
 
 // Exercise the compiled release UI against CI's disposable database and file outbox.
-export default defineConfig(base, {
+export default defineConfig({
+  ...base,
   testMatch: [
     'auth.spec.ts',
     'backend-history.spec.ts',
