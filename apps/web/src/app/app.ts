@@ -32,6 +32,7 @@ import { localeFor, SITE_LOCALES, type SitePage } from './routing/site-routes';
 import { AppNavigation } from './shared/app-navigation/app-navigation';
 import { SettingsPanel } from './features/typing/settings-panel/settings-panel';
 import { AccountPage } from './features/auth/account-page';
+import { AuthService } from './features/auth/auth.service';
 import { loadResultsPreview } from './routing/preview-loader';
 
 @Component({
@@ -54,6 +55,7 @@ export class App {
   protected readonly catalog = inject(CatalogService);
   private readonly source = inject(TextSourceService);
   private readonly history = inject(HistoryService);
+  private readonly auth = inject(AuthService);
   protected readonly routes = inject(RouteService);
   private readonly metadata = inject(PageMetadataService);
   protected readonly settings = inject(AppSettingsStore);
@@ -87,6 +89,7 @@ export class App {
     } else {
       // The build-time public shell is generated without bootstrapping this browser application.
       this.history.initialize();
+      void this.auth.initialize();
     }
     const dismissOutside = (event: MouseEvent) => {
       const menu = this.interfaceLanguages()?.nativeElement;

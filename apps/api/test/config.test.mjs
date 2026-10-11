@@ -4,6 +4,21 @@ import { readConfig } from '../dist/config.js';
 
 const databaseUrl = 'postgres://typica:typica@127.0.0.1:54329/typica';
 
+test('accounts remain enabled by default and require an explicit boolean to disable', () => {
+  for (const nodeEnv of ['development', 'test', 'production']) {
+    const env = {
+      DATABASE_URL: databaseUrl,
+      WEB_ORIGIN: 'https://typica.run',
+      NODE_ENV: nodeEnv,
+    };
+    assert.equal(readConfig(env).accountsEnabled, true);
+    assert.equal(readConfig({ ...env, ACCOUNTS_ENABLED: 'true' }).accountsEnabled, true);
+    assert.equal(readConfig({ ...env, ACCOUNTS_ENABLED: 'false' }).accountsEnabled, false);
+    for (const value of ['', 'FALSE', '0', 'off', ' true'])
+      assert.throws(() => readConfig({ ...env, ACCOUNTS_ENABLED: value }), /ACCOUNTS_ENABLED/);
+  }
+});
+
 test('local development accepts both loopback hostnames at the configured protocol and port', () => {
   const defaults = readConfig({ DATABASE_URL: databaseUrl });
   assert.equal(defaults.webOrigin, 'http://127.0.0.1:4200');

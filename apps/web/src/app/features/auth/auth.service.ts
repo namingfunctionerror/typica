@@ -25,7 +25,9 @@ export class AuthService {
   private readonly settings = inject(AppSettingsStore);
   readonly user = signal<AuthUser | null>(null);
   readonly providers = signal<AuthProvider[]>([]);
+  readonly accountsEnabled = signal<boolean | null>(null);
   readonly loading = signal(false);
+  private initialization: Promise<void> | undefined;
   private readonly errorKey = signal<AccountErrorKey | null>(null);
   private readonly noticeKey = signal<AccountNoticeKey | null>(null);
   readonly error = computed(() => {
@@ -44,12 +46,18 @@ export class AuthService {
     this.noticeKey.set(key);
   }
 
-  async initialize(): Promise<void> {
+  initialize(): Promise<void> {
+    return (this.initialization ??= this.loadSession());
+  }
+  private async loadSession(): Promise<void> {
+    this.accountsEnabled.set(null);
     this.loading.set(true);
     this.errorKey.set(null);
     try {
       this.session(await apiRequest<AuthSession>('/auth/session'));
     } catch {
+      this.initialization = undefined;
+      this.accountsEnabled.set(false);
       this.errorKey.set('connection');
     } finally {
       this.loading.set(false);
@@ -131,6 +139,7 @@ export class AuthService {
     return apiRequest<T>(path, { method: 'POST', body: JSON.stringify(value) });
   }
   private session(session: AuthSession): void {
+    this.accountsEnabled.set(session.accountsEnabled === true);
     this.user.set(session.user);
     this.providers.set(session.providers);
   }
@@ -145,7 +154,7 @@ export class AuthService {
     this.document.defaultView?.location.assign(path);
   }
   private async run(work: () => Promise<void>, mode?: Operation): Promise<boolean> {
-    if (this.loading()) return false;
+    if (this.loading() || this.accountsEnabled() === false) return false;
     this.loading.set(true);
     this.clearError();
     try {

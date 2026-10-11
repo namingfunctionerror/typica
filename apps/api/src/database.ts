@@ -4,6 +4,7 @@ import { readConfig } from './config.js';
 
 @Injectable()
 export class Database implements OnApplicationShutdown {
+  private readonly accountsEnabled = readConfig().accountsEnabled;
   readonly pool = new pg.Pool({
     connectionString: readConfig().databaseUrl,
     max: 10,
@@ -29,6 +30,11 @@ export class Database implements OnApplicationShutdown {
     );
     if (!result.rows[0]) throw new ConflictException('Profile no longer exists');
     const target = result.rows[0].merged_into_profile_id;
+    if (
+      !this.accountsEnabled &&
+      (target || (await client.query('SELECT id FROM users WHERE profile_id=$1', [id])).rowCount)
+    )
+      throw new ConflictException('Session changed; this attempt belongs to another profile');
     if (!target) return id;
     await client.query('SELECT id FROM profiles WHERE id=$1 FOR UPDATE', [target]);
     return target;

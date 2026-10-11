@@ -21,6 +21,7 @@ import { RouteService } from '../../routing/route.service';
 import { localeFor } from '../../routing/site-routes';
 import { NavigationMotion } from './navigation-motion.service';
 import { FlagFade } from '../flag-fade/flag-fade';
+import { AuthService } from '../../features/auth/auth.service';
 
 export type AppSection = 'home' | 'practice' | 'timed' | 'history' | 'account';
 let nextStopwatchMask = 0;
@@ -43,6 +44,7 @@ export class AppNavigation {
   protected readonly stopwatchMaskId = `stopwatch-cap-mask-${++nextStopwatchMask}`;
   protected readonly settings = inject(AppSettingsStore);
   protected readonly routes = inject(RouteService);
+  protected readonly auth = inject(AuthService);
   protected readonly accountLabel = computed(
     () => localeFor(this.settings.language()).pages.account.heading,
   );
@@ -78,12 +80,22 @@ export class AppNavigation {
   }
 
   protected selectSection(event: MouseEvent, section: AppSection): void {
+    if (section === 'account' && this.auth.accountsEnabled() !== true) {
+      this.blockUnavailableAccount(event);
+      return;
+    }
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     if (section === 'practice' || section === 'timed' || section === 'history')
       this.motion.play(section);
     this.closeOverlays();
     this.routes.follow(event, section === 'timed' ? 'test' : section);
+  }
+
+  protected blockUnavailableAccount(event: Event): void {
+    if (this.auth.accountsEnabled() === true) return;
+    if (event instanceof KeyboardEvent && !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
   }
 
   protected stopwatchPointerDown(event: PointerEvent): void {

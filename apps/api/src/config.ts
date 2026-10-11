@@ -6,10 +6,13 @@ export interface ApiConfig {
   port: number;
   host: string;
   serveWeb: boolean;
+  accountsEnabled: boolean;
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   if (!env['DATABASE_URL']) throw new Error('DATABASE_URL is required');
+  if (env['ACCOUNTS_ENABLED'] !== undefined && !['true', 'false'].includes(env['ACCOUNTS_ENABLED']))
+    throw new Error('ACCOUNTS_ENABLED must be true or false');
   const production = env['NODE_ENV'] === 'production';
   if (production && !env['WEB_ORIGIN']) throw new Error('WEB_ORIGIN is required in production');
   const webOrigin = env['WEB_ORIGIN'] ?? 'http://127.0.0.1:4200';
@@ -47,5 +50,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     port,
     host: env['HOST'] ?? '0.0.0.0',
     serveWeb: env['SERVE_WEB'] === 'true' || (production && env['SERVE_WEB'] !== 'false'),
+    accountsEnabled: env['ACCOUNTS_ENABLED'] !== 'false',
   };
 }

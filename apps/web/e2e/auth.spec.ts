@@ -271,3 +271,54 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     }
   });
 });
+
+test.describe('account availability', () => {
+  const disabledSession: AuthSession = {
+    accountsEnabled: false,
+    user: null,
+    profileId: null,
+    providers: [],
+  };
+
+  test('keeps disabled account navigation visible and blocks every activation', async ({
+    page,
+    context,
+  }) => {
+    await page.route('**/api/auth/session', (route) => route.fulfill({ json: disabledSession }));
+    await page.goto('/ru/');
+    const account = page.locator('.account-button:visible');
+    await expect(account).toBeVisible();
+    await expect(account).toBeDisabled();
+    await expect(account).not.toHaveAttribute('href');
+    await expect(account).toHaveCSS('opacity', '0.35');
+    for (const modifiers of [[], ['Control'], ['Meta'], ['Shift'], ['Alt']] as const) {
+      await account.click({ force: true, modifiers: [...modifiers] });
+    }
+    await account.click({ force: true, button: 'middle' });
+    await account.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/ru\/$/);
+    expect(context.pages()).toHaveLength(1);
+    await expect(page.locator('a.practice-action')).toHaveAttribute('href', '/ru/practice/');
+  });
+
+  test('does not show forms while loading and redirects a disabled direct account visit', async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => (release = resolve));
+    let sessions = 0;
+    await page.route('**/api/auth/session', async (route) => {
+      sessions++;
+      await pending;
+      await route.fulfill({ json: disabledSession });
+    });
+    await page.goto('/ru/account/');
+    await expect(page.locator('.account-button:visible')).toBeDisabled();
+    await expect(page.locator('app-account-page form')).toHaveCount(0);
+    release();
+    await expect(page).toHaveURL(/\/ru\/$/);
+    await expect(page.locator('app-account-page')).toHaveCount(0);
+    expect(sessions).toBe(1);
+  });
+});

@@ -1,4 +1,4 @@
-import { Component, computed, DOCUMENT, inject, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 import { RouteService } from '../../routing/route.service';
 import { AppSettingsStore } from '../../state/app-settings.store';
@@ -31,6 +31,11 @@ export class AccountPage {
       this.document.defaultView?.history.replaceState(null, '', `${url.pathname}${url.search}`);
     }
     void this.auth.initialize();
+    effect(() => {
+      if (this.auth.accountsEnabled() === false && this.routes.current().page === 'account') {
+        this.routes.navigate('home', this.routes.current().language, true);
+      }
+    });
   }
   protected switchMode(mode: 'login' | 'register' | 'forgot'): void {
     if (this.action()?.action === 'reset') this.action.set(null);
@@ -74,7 +79,7 @@ export class AccountPage {
   }
   private values(event: Event, form: HTMLFormElement): FormData | null {
     event.preventDefault();
-    if (this.auth.loading() || !form.checkValidity()) {
+    if (this.auth.accountsEnabled() !== true || this.auth.loading() || !form.checkValidity()) {
       form.reportValidity();
       return null;
     }

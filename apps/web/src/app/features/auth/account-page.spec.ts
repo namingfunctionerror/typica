@@ -8,11 +8,13 @@ import { AppSettingsStore } from '../../state/app-settings.store';
 import { accountCopy } from './account-copy';
 import { AccountPage } from './account-page';
 import { AuthService } from './auth.service';
+import { RouteService } from '../../routing/route.service';
 
 const auth = {
   user: signal<AuthUser | null>(null),
   providers: signal([]),
   loading: signal(false),
+  accountsEnabled: signal<boolean | null>(true),
   error: signal(null),
   notice: signal(null),
   showNotice: vi.fn(),
@@ -27,6 +29,8 @@ describe('AccountPage', () => {
     localStorage.clear();
     vi.clearAllMocks();
     auth.user.set(null);
+    auth.accountsEnabled.set(true);
+    auth.loading.set(false);
     takeAccountAction();
     history.replaceState(null, '', '/en/account/');
     TestBed.configureTestingModule({
@@ -60,6 +64,43 @@ describe('AccountPage', () => {
     expect(fixture.nativeElement.querySelector('.guest-link').textContent).toContain(
       'Продолжить как гость',
     );
+    fixture.destroy();
+  });
+
+  it('never renders account forms before availability is known', () => {
+    auth.accountsEnabled.set(null);
+    auth.loading.set(true);
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="status"]')).not.toBeNull();
+    auth.accountsEnabled.set(true);
+    auth.loading.set(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#login-form')).not.toBeNull();
+    fixture.destroy();
+  });
+
+  it('replaces a disabled direct account visit with the localized home page', () => {
+    history.replaceState(null, '', '/ru/account/');
+    auth.accountsEnabled.set(false);
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(location.pathname).toBe('/ru/');
+    expect(TestBed.inject(RouteService).current()).toEqual({ language: 'ru', page: 'home' });
+    expect(auth.submit).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+
+  it('removes existing forms when accounts become unavailable', () => {
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#login-form')).not.toBeNull();
+    auth.accountsEnabled.set(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(location.pathname).toBe('/en/');
     fixture.destroy();
   });
 

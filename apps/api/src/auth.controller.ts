@@ -1,8 +1,24 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Injectable,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+  ServiceUnavailableException,
+  UseGuards,
+  type CanActivate,
+  type ExecutionContext,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AuthService } from './auth.service.js';
 import { parse } from './validation.js';
+import { readConfig } from './config.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
 const username = z
@@ -25,7 +41,23 @@ const callbackSchema = z.object({
   code: z.string().max(4096).optional(),
   error: z.string().max(200).optional(),
 });
+
+@Injectable()
+class AccountsEnabledGuard implements CanActivate {
+  private readonly accountsEnabled = readConfig().accountsEnabled;
+
+  canActivate(context: ExecutionContext): boolean {
+    // Guard the routed handler rather than URL text, including trailing slashes
+    // and provider callbacks, before validation, cookies, mail or database writes.
+    if (context.getHandler() === AuthController.prototype.session) return true;
+    if (!this.accountsEnabled)
+      throw new ServiceUnavailableException('Accounts are temporarily unavailable');
+    return true;
+  }
+}
+
 @Controller('auth')
+@UseGuards(AccountsEnabledGuard)
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
   @Get('session')

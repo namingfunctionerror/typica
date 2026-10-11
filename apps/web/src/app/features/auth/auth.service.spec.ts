@@ -33,6 +33,82 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe('AuthService account boundaries', () => {
+  it('shares one session request between navigation and account initialization', async () => {
+    let resolveSession!: (value: Response) => void;
+    const fetcher = vi.fn(() => new Promise<Response>((resolve) => (resolveSession = resolve)));
+    vi.stubGlobal('fetch', fetcher);
+    const { service } = setup();
+    expect(service.accountsEnabled()).toBeNull();
+    const first = service.initialize();
+    const second = service.initialize();
+    expect(first).toBe(second);
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(service.accountsEnabled()).toBeNull();
+    resolveSession(
+      new Response(JSON.stringify({ accountsEnabled: true, user: null, providers: [] })),
+    );
+    await Promise.all([first, second]);
+    expect(service.accountsEnabled()).toBe(true);
+    await service.initialize();
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('keeps accounts unavailable when the session request fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 503 })),
+    );
+    const { service, prepare } = setup();
+    await service.initialize();
+    expect(service.accountsEnabled()).toBe(false);
+    expect(service.loading()).toBe(false);
+    await service.submit('login', { identifier: 'reader', password: 'password' });
+    expect(prepare).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('allows a later initialization to recover from a failed capability request', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ accountsEnabled: true, user: null, providers: [] })),
+        ),
+    );
+    const { service } = setup();
+    await service.initialize();
+    expect(service.accountsEnabled()).toBe(false);
+    await service.initialize();
+    expect(service.accountsEnabled()).toBe(true);
+    expect(service.error()).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses an explicitly disabled session without making an auth mutation', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ accountsEnabled: false, user: null, providers: [] })),
+      ),
+    );
+    const { service, prepare } = setup();
+    await service.initialize();
+    expect(service.accountsEnabled()).toBe(false);
+    expect(
+      await service.submit('register', {
+        email: 'reader@example.test',
+        username: 'reader',
+        displayName: 'Reader',
+        password: 'password',
+      }),
+    ).toBe(false);
+    expect(prepare).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it('revokes sign-in even when failed practice records remain pending', async () => {
     vi.stubGlobal(
       'fetch',
@@ -65,6 +141,7 @@ describe('AuthService account boundaries', () => {
             },
             profileId: 'account-profile',
             providers: [],
+            accountsEnabled: true,
           }),
         ),
     );
@@ -105,6 +182,7 @@ describe('AuthService account boundaries', () => {
               },
               profileId: 'guest-profile',
               providers: [],
+              accountsEnabled: true,
             }),
           ),
       ),
@@ -150,6 +228,7 @@ describe('AuthService account boundaries', () => {
               },
               profileId: 'guest-profile',
               providers: [],
+              accountsEnabled: true,
               verificationDeliveryFailed: true,
             }),
           ),

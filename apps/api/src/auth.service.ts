@@ -51,6 +51,7 @@ const userOf = (row: UserRow): AuthUser => ({
 
 @Injectable()
 export class AuthService {
+  private readonly accountsEnabled = readConfig().accountsEnabled;
   private readonly recoveryQueue: {
     user: Pick<UserRow, 'id' | 'email'>;
     action: 'reset' | 'password-changed';
@@ -70,6 +71,9 @@ export class AuthService {
     };
   }
   private async session(request: Request): Promise<SessionRow | null> {
+    // Existing account cookies must not regain access to account history while
+    // the application is running with accounts disabled.
+    if (!this.accountsEnabled) return null;
     const token = cookieToken(request, SESSION_COOKIE);
     if (!token) return null;
     const result = await this.database.pool.query<SessionRow>(
@@ -95,9 +99,10 @@ export class AuthService {
   async status(request: Request): Promise<AuthSession> {
     const session = await this.session(request);
     return {
+      accountsEnabled: this.accountsEnabled,
       user: session ? userOf(session) : null,
       profileId: session?.email_verified_at ? session.profile_id : await this.guestProfile(request),
-      providers: configuredProviders(),
+      providers: this.accountsEnabled ? configuredProviders() : [],
     };
   }
   async owner(request: Request): Promise<string> {
@@ -299,6 +304,7 @@ export class AuthService {
     });
     response.cookie(SESSION_COOKIE, token, { ...this.cookieOptions(), maxAge: AGE_MS });
     return {
+      accountsEnabled: this.accountsEnabled,
       user: userOf(user),
       profileId: user.email_verified_at ? user.profile_id : guestId,
       providers: configuredProviders(),
@@ -592,7 +598,12 @@ export class AuthService {
         );
         return result.rows[0];
       });
-      return { user: userOf(user), profileId: user.profile_id, providers: configuredProviders() };
+      return {
+        accountsEnabled: this.accountsEnabled,
+        user: userOf(user),
+        profileId: user.profile_id,
+        providers: configuredProviders(),
+      };
     } catch (error) {
       if ((error as { code?: string }).code === '23505')
         throw new ConflictException('Username is unavailable');

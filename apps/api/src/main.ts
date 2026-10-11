@@ -5,7 +5,7 @@ import { staticWeb } from './static-web.js';
 import { assertMailConfigured } from './auth-mail.js';
 
 const config = readConfig();
-assertMailConfigured();
+if (config.accountsEnabled) assertMailConfigured();
 const app = await createApp();
 if (config.serveWeb) {
   const directory =

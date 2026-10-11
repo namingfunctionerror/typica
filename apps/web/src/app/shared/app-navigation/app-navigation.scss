@@ -44,6 +44,10 @@
 .rail-button:disabled {
   opacity: 0.35;
 }
+.account-button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 .rail-button > img {
   filter: var(--icon-filter);
 }

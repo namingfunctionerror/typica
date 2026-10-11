@@ -135,6 +135,7 @@ export interface AuthUser {
   hasPassword: boolean;
 }
 export interface AuthSession {
+  accountsEnabled: boolean;
   user: AuthUser | null;
   profileId: string | null;
   providers: AuthProvider[];

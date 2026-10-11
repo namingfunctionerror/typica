@@ -20,7 +20,7 @@ New Railway services cannot opt into the deprecated Config as Code feature, so `
 | Healthcheck path / timeout       | `/api/health` / `120` seconds                                                           |
 | Restart policy / maximum retries | `On Failure` / `3`                                                                      |
 
-Railway stages service and variable changes before applying them. Hold Alt while clicking Deploy to save the changes without starting or redeploying the application. Use a normal Deploy only after all required variables and mail credentials are ready. See [staged changes](https://docs.railway.com/deployments/staged-changes) and the [Config as Code deprecation](https://docs.railway.com/config-as-code).
+Railway stages service and variable changes before applying them. Hold Alt while clicking Deploy to save the changes without starting or redeploying the application. Use a normal Deploy only after all required variables are ready. Account-enabled deployments also require mail credentials. See [staged changes](https://docs.railway.com/deployments/staged-changes) and the [Config as Code deprecation](https://docs.railway.com/config-as-code).
 
 Set these Railway service variables before building:
 
@@ -33,13 +33,20 @@ Set these Railway service variables before building:
 | `COOKIE_SECURE`      | `true`                                                                        |
 | `HOST`               | `0.0.0.0`                                                                     |
 | `INDEXING_ENABLED`   | `true` on the public production service; `false` for preview builds           |
+| `ACCOUNTS_ENABLED`   | `false` for the initial guest-only launch; defaults to `true`                 |
 | `AUTH_MAIL_PROVIDER` | `resend`                                                                      |
 | `AUTH_MAIL_FROM`     | `Typica <noreply@typica.run>`                                                 |
 | `RESEND_API_KEY`     | A sending-only key for the verified `typica.run` domain; secret, runtime only |
 
-Railway injects `PORT`; do not hardcode the public port. Keep `WEB_ORIGIN` and the build-time `PUBLIC_ORIGIN` identical. Startup rejects mismatched origins, missing frontend files, insecure production origins, and explicitly insecure cookies. OAuth credentials are documented in [authentication.md](authentication.md). Never commit `.env` or provider private keys.
+The domain's target port must match the application's `PORT`. The current Railway service explicitly uses `PORT=3000` and target port `3000`. Keep `WEB_ORIGIN` and the build-time `PUBLIC_ORIGIN` identical. Startup rejects mismatched origins, missing frontend files, insecure production origins, and explicitly insecure cookies. OAuth credentials are documented in [authentication.md](authentication.md). Never commit `.env` or provider private keys.
 
-Production startup also requires an explicitly configured email provider, sender and API key. Development and tests always write private local emails, even if provider credentials are inherited; they never send through Resend.
+When accounts are enabled, production startup also requires an explicitly configured email provider, sender and API key. Development and tests always write private local emails, even if provider credentials are inherited; they never send through Resend.
+
+## Initial guest-only launch
+
+The temporary production address is `https://typica-production.up.railway.app`. Use it for both `WEB_ORIGIN` and `PUBLIC_ORIGIN`, with `INDEXING_ENABLED=false` and `ACCOUNTS_ENABLED=false`. Account access is disabled in the navigation and API; practice, typing tests, and guest history remain available. This explicit mode allows production startup without Resend credentials.
+
+After the sending domain is verified and real mail delivery is configured, set `ACCOUNTS_ENABLED=true` and redeploy. Do not use placeholder mail credentials or the development file outbox in production. The account-enabled startup checks remain mandatory.
 
 ## Email from noreply@typica.run
 
@@ -98,7 +105,7 @@ Use a matching preview `PUBLIC_ORIGIN`/`WEB_ORIGIN` with `INDEXING_ENABLED=false
 ## After the domain becomes available
 
 1. Attach `typica.run` to the Railway service and add exactly the DNS records Railway provides in Porkbun. Wait for the valid HTTPS certificate.
-2. Verify the sending domain in Resend, set the mail variables above, and check delivery of confirmation and password-reset emails from `Typica <noreply@typica.run>`.
+2. Verify the sending domain in Resend, set the mail variables above, enable `ACCOUNTS_ENABLED=true`, and check delivery of confirmation and password-reset emails from `Typica <noreply@typica.run>`.
 3. Configure Google/Apple production redirect URIs from `docs/authentication.md` and supply the real provider secrets.
 4. Check `/api/health`, direct navigation to home/practice/test/history/account, one login and guest-to-account history transfer. Check both Portuguese variants and browser back/forward.
 5. Inspect source HTML, canonical URLs, sitemap, robots, social image and private `noindex` headers on the real domain.
