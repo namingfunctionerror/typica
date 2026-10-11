@@ -4,7 +4,21 @@ The planned canonical origin is **https://typica.run**. Domain purchase/DNS, Rai
 
 ## Service and database
 
-Create one Railway service from this repository at its root and attach PostgreSQL. `railway.json` selects the multi-stage `Dockerfile`. The image builds Angular and the API with Node 24, then runs as the unprivileged `node` user. The API listens on `0.0.0.0:$PORT` and serves the frontend from the same origin.
+Create one Railway service from this repository at its root and attach PostgreSQL. The multi-stage `Dockerfile` builds Angular and the API with Node 24, then runs as the unprivileged `node` user. The API listens on `0.0.0.0:$PORT` and serves the frontend from the same origin.
+
+New Railway services cannot opt into the deprecated Config as Code feature, so `railway.json` is a legacy reference and does not configure this new service. Set these values explicitly in the service's Settings:
+
+| Setting                          | Value                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| Source repository / branch       | `namingfunctionerror/typica` / `main`                                                   |
+| Root directory                   | Repository root (leave the override empty)                                              |
+| Builder / Dockerfile path        | `Dockerfile` / `/Dockerfile`                                                            |
+| Start command                    | `node apps/api/dist/main.js`                                                            |
+| Pre-deploy command               | `node apps/api/dist/cli/migrate.js && node apps/api/dist/cli/seed.js data/catalog.json` |
+| Healthcheck path / timeout       | `/api/health` / `120` seconds                                                           |
+| Restart policy / maximum retries | `On Failure` / `3`                                                                      |
+
+Railway stages service and variable changes before applying them. Hold Alt while clicking Deploy to save the changes without starting or redeploying the application. Use a normal Deploy only after all required variables and mail credentials are ready. See [staged changes](https://docs.railway.com/deployments/staged-changes) and the [Config as Code deprecation](https://docs.railway.com/config-as-code).
 
 Set these Railway service variables before building:
 
@@ -41,7 +55,7 @@ The pre-deploy command applies checksum-verified SQL migrations under an advisor
 
 Railway polls `/api/health`, requiring a successful response before switching traffic. This endpoint checks database connectivity, the account-session schema, and a published catalog. Runtime PostgreSQL failure produces HTTP 503. It is a readiness check, not an external uptime monitor.
 
-Configuration references: [Railway config as code](https://docs.railway.com/config-as-code/reference), [health checks](https://docs.railway.com/deployments/healthchecks), and [binding host/port](https://docs.railway.com/networking/troubleshooting/application-failed-to-respond).
+Configuration references: [Railway Dockerfiles](https://docs.railway.com/builds/dockerfiles), [pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command), [health checks](https://docs.railway.com/deployments/healthchecks), and [binding host/port](https://docs.railway.com/networking/troubleshooting/application-failed-to-respond).
 
 ## Build and inspect before deployment
 
