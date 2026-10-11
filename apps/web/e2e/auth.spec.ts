@@ -126,7 +126,11 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     await expect(page.getByRole('button', { name: 'Confirm email', exact: true })).toBeVisible();
     expect(confirmations).toBe(0);
     expect((await session(page)).user?.emailVerified).toBe(false);
-    await page.getByRole('button', { name: 'Confirm email', exact: true }).click();
+    // The profile form can appear in the old document before the same-URL reload.
+    await Promise.all([
+      page.waitForEvent('domcontentloaded'),
+      page.getByRole('button', { name: 'Confirm email', exact: true }).click(),
+    ]);
     await expect(page.locator('#profile-form')).toBeVisible();
     expect(confirmations).toBe(1);
     const account = await session(page);
