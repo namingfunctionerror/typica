@@ -1,0 +1,61 @@
+name: Railway production release
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+    secrets:
+      RAILWAY_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  railway:
+    name: Release checked main commit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: typica-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_PROJECT_ID: 096b6fdc-536c-4ce7-a847-8ae546a8e723
+      RAILWAY_ENVIRONMENT_ID: 179c8e69-f258-49b8-861e-c3d7443e51d7
+      RAILWAY_SERVICE_ID: 390e1017-a97c-41be-8458-80a9eb786e65
+      DEPLOY_COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the pinned Railway CLI
+        run: npm install --global @railway/cli@5.64.2
+      - name: Reject missing credentials and skip superseded commits
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          test -n "$RAILWAY_TOKEN" || { echo '::error::Set the production project token in the RAILWAY_TOKEN Actions secret.'; exit 1; }
+          test "$DEPLOY_COMMIT" = "$GITHUB_SHA" || { echo '::error::Release must use the commit checked by this workflow.'; exit 1; }
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$latest" = "$DEPLOY_COMMIT" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Superseded by a newer main commit; no release started.'
+          fi
+      - name: Deploy and wait for Railway readiness
+        if: steps.release.outputs.current == 'true'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: >-
+          railway up --ci --project "$RAILWAY_PROJECT_ID"
+          --environment "$RAILWAY_ENVIRONMENT_ID" --service "$RAILWAY_SERVICE_ID"
+          --message "GitHub Actions $DEPLOY_COMMIT"

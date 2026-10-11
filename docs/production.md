@@ -1,5 +1,7 @@
 # Production on Railway
 
+GitHub Actions checks and the single production release trigger are documented in [ci-cd.md](ci-cd.md). Keep Railway GitHub autodeploy disabled when using that workflow.
+
 The planned canonical origin is **https://typica.run**. Domain purchase/DNS, Railway deployment, OAuth applications, and Search Console verification still require the owner's external accounts. This repository prepares the release; it does not publish it.
 
 ## Service and database

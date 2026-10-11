@@ -1,0 +1,216 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+
+jobs:
+  quality:
+    name: Formatting and frontend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm test
+
+  api:
+    name: API unit and PostgreSQL integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: typica
+          POSTGRES_PASSWORD: typica-ci
+          POSTGRES_DB: typica_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U typica -d typica_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://typica:typica-ci@127.0.0.1:5432/typica_ci
+      TEST_DATABASE_URL: postgres://typica:typica-ci@127.0.0.1:5432/typica_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Use a private test mail directory
+        run: echo "AUTH_MAIL_DIR=$RUNNER_TEMP/typica-auth-mail" >> "$GITHUB_ENV"
+      - run: npm run test:api
+
+  production:
+    name: Production build, SEO and HTTP (indexing=${{ matrix.indexing }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        indexing: ['true', 'false']
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: typica
+          POSTGRES_PASSWORD: typica-ci
+          POSTGRES_DB: typica_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U typica -d typica_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://typica:typica-ci@127.0.0.1:5432/typica_ci
+      PUBLIC_ORIGIN: https://typica.run
+      INDEXING_ENABLED: ${{ matrix.indexing }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:production
+      - run: npm run test:seo
+      - name: Apply migrations and catalog twice to check idempotency
+        run: |
+          npm run db:migrate
+          npm run db:seed
+          npm run db:migrate
+          npm run db:seed
+      - run: npm run test:production
+
+  browser:
+    name: Browser release scenarios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: typica
+          POSTGRES_PASSWORD: typica-ci
+          POSTGRES_DB: typica_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U typica -d typica_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://typica:typica-ci@127.0.0.1:5432/typica_ci
+      PUBLIC_ORIGIN: https://typica.run
+      INDEXING_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run build:production
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - name: Use a private test mail directory
+        run: echo "AUTH_MAIL_DIR=$RUNNER_TEMP/typica-auth-mail" >> "$GITHUB_ENV"
+      - run: npm run test:e2e:ci
+      - name: Retain browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-failure-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  container:
+    name: Production Docker image and readiness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: typica
+          POSTGRES_PASSWORD: typica-ci
+          POSTGRES_DB: typica_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U typica -d typica_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://typica:typica-ci@127.0.0.1:5432/typica_ci
+      WEB_ORIGIN: https://typica.run
+      # Deliberately invalid mail credentials; this smoke check only makes GET requests.
+      AUTH_MAIL_PROVIDER: resend
+      AUTH_MAIL_FROM: Typica CI <noreply@example.invalid>
+      RESEND_API_KEY: ci-placeholder-never-send
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build the Railway Dockerfile
+        run: >-
+          docker build --build-arg PUBLIC_ORIGIN="$WEB_ORIGIN"
+          --build-arg INDEXING_ENABLED=false --tag typica:ci .
+      - name: Run the production pre-deploy commands
+        run: |
+          docker run --rm --network host --env DATABASE_URL typica:ci node apps/api/dist/cli/migrate.js
+          docker run --rm --network host --env DATABASE_URL typica:ci node apps/api/dist/cli/seed.js data/catalog.json
+      - name: Start the production entry point
+        run: >-
+          docker run --detach --name typica-ci --network host
+          --env DATABASE_URL --env WEB_ORIGIN --env AUTH_MAIL_PROVIDER
+          --env AUTH_MAIL_FROM --env RESEND_API_KEY --env PORT=4300 typica:ci
+      - name: Check container health, routes and indexing headers
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --retry-max-time 120 http://127.0.0.1:4300/api/health
+          curl --fail --silent --show-error http://127.0.0.1:4300/en/practice/ > /dev/null
+          curl --fail --silent --show-error --head http://127.0.0.1:4300/en/ | grep -iq '^X-Robots-Tag: noindex'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4300/unknown)" = 404
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs typica-ci || true
+      - name: Stop the test container
+        if: always()
+        run: docker rm --force typica-ci || true
+
+  deploy:
+    name: Deploy production
+    needs: [quality, api, production, browser, container]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      commit: ${{ github.sha }}
+    secrets:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

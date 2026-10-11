@@ -42,6 +42,7 @@ test('interface navigation preserves a practice session and supports back, forwa
   const textLanguage = await page.evaluate(() => localStorage.getItem('typica.textLanguage'));
   const first = await page.locator('app-typing-text .letter').first().textContent();
   await input.pressSequentially(first ?? 'a');
+  await expect(page.locator('app-typing-text .letter.correct')).toHaveCount(1);
   const progress = await page.locator('app-typing-text .letter.correct').count();
   await page.locator('.interface-languages summary').click();
   await page

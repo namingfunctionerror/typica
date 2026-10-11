@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "test:e2e": "playwright test",
+    "test:e2e:ci": "playwright test --config playwright.ci.config.ts",
     "build:shared": "npm run build -w @typica/typing-core && npm run build -w @typica/contracts",
     "build:api": "npm run build:shared && npm run build -w @typica/api",
     "start:api": "npm run start -w @typica/api",

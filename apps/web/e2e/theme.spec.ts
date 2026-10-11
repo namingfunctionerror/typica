@@ -10,7 +10,7 @@ async function useText(page: Page, text: string): Promise<void> {
   await editor.locator('.apply').click();
 }
 
-test('shirt toggles both themes without changing an active exercise, errors or timer', async ({
+test('theme control toggles both themes without changing an active exercise, errors or timer', async ({
   page,
 }) => {
   await page.goto('/en/practice/');
@@ -90,7 +90,10 @@ for (const viewport of [
     await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(39, 33, 29)');
     await expect(page.locator('.card')).toHaveCSS('background-color', 'rgb(43, 37, 33)');
     await expect(page.locator('.exercise')).toHaveCSS('color', 'rgb(180, 166, 151)');
-    await expect(page.locator('.appearance-button img')).not.toHaveCSS('filter', 'none');
+    await expect(page.locator('.appearance-button .theme-icon')).toHaveClass(/show-sun/);
+    await expect(page.locator('.appearance-button .theme-sun')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.appearance-button .theme-moon')).toHaveCSS('opacity', '0');
+    await expect(page.locator('.appearance-button')).toHaveCSS('color', 'rgb(233, 222, 208)');
     await page.locator('.keyboard-handle button').click();
     await expect(page.locator('.main-keyboard')).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath('dark-main.png'), animations: 'disabled' });
