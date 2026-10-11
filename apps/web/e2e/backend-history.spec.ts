@@ -215,13 +215,20 @@ test.describe('backend history', { tag: '@real-api' }, () => {
     const firstProfile = await (await firstGuest).json();
     const secondProfile = await (await secondGuest).json();
     expect(firstProfile.id).toBe(secondProfile.id);
+    const completedAttempts = new Set<string>();
     for (const target of [page, peer]) {
       await useCustomText(target, 'river');
-      const finished = target.waitForResponse((response) =>
-        /\/api\/attempts\/[^/]+\/finish$/.test(response.url()),
+      // Either tab can flush the shared outbox; ignore duplicate acknowledgements.
+      const finished = context.waitForEvent(
+        'response',
+        (response) =>
+          /\/api\/attempts\/[^/]+\/finish$/.test(response.url()) &&
+          !completedAttempts.has(response.url()),
       );
       await target.keyboard.type('river', { delay: 40 });
-      expect((await finished).status()).toBe(200);
+      const response = await finished;
+      expect(response.status()).toBe(200);
+      completedAttempts.add(response.url());
     }
     expect((await history(page)).total).toBe(2);
     expect((await history(peer)).total).toBe(2);
