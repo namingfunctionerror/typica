@@ -10,15 +10,15 @@ Create one Railway service from this repository at its root and attach PostgreSQ
 
 New Railway services cannot opt into the deprecated Config as Code feature, so `railway.json` is a legacy reference and does not configure this new service. Set these values explicitly in the service's Settings:
 
-| Setting                          | Value                                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------------------- |
-| Source repository / branch       | `namingfunctionerror/typica` / `main`                                                   |
-| Root directory                   | Repository root (leave the override empty)                                              |
-| Builder / Dockerfile path        | `Dockerfile` / `/Dockerfile`                                                            |
-| Start command                    | `node apps/api/dist/main.js`                                                            |
-| Pre-deploy command               | `node apps/api/dist/cli/migrate.js && node apps/api/dist/cli/seed.js data/catalog.json` |
-| Healthcheck path / timeout       | `/api/health` / `120` seconds                                                           |
-| Restart policy / maximum retries | `On Failure` / `3`                                                                      |
+| Setting                          | Value                                                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Source repository / branch       | `namingfunctionerror/typica` / `main`                                                                     |
+| Root directory                   | Repository root (leave the override empty)                                                                |
+| Builder / Dockerfile path        | `Dockerfile` / `/Dockerfile`                                                                              |
+| Start command                    | `node apps/api/dist/main.js`                                                                              |
+| Pre-deploy command               | `/bin/sh -c "node apps/api/dist/cli/migrate.js && exec node apps/api/dist/cli/seed.js data/catalog.json"` |
+| Healthcheck path / timeout       | `/api/health` / `120` seconds                                                                             |
+| Restart policy / maximum retries | `On Failure` / `3`                                                                                        |
 
 Railway stages service and variable changes before applying them. Hold Alt while clicking Deploy to save the changes without starting or redeploying the application. Use a normal Deploy only after all required variables are ready. Account-enabled deployments also require mail credentials. See [staged changes](https://docs.railway.com/deployments/staged-changes) and the [Config as Code deprecation](https://docs.railway.com/config-as-code).
 
@@ -61,6 +61,8 @@ Locally, emails are private JSON files under the operating system temporary dire
 Provider instructions: [Resend verified domains](https://resend.com/docs/dashboard/domains/introduction), [Porkbun DNS editor](https://kb.porkbun.com/article/231-how-to-add-dns-records-on-porkbun).
 
 The pre-deploy command applies checksum-verified SQL migrations under an advisory lock and then loads `data/catalog.json`. The catalog loader is idempotent, keeps old immutable versions for history, and marks entries omitted from the catalog unpublished. It does not seed demo users or results. Migration/seed failures stop deployment before the new service receives traffic.
+
+Docker commands run in exec form, so the explicit `/bin/sh -c` wrapper is required to interpret `&&` and run both migrations and the catalog seed. Migrations alone do not satisfy health readiness: the database must also contain a published catalog.
 
 Railway polls `/api/health`, requiring a successful response before switching traffic. This endpoint checks database connectivity, the account-session schema, and a published catalog. Runtime PostgreSQL failure produces HTTP 503. It is a readiness check, not an external uptime monitor.
 

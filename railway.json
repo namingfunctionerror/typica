@@ -2,7 +2,7 @@
   "$schema": "https://railway.com/railway.schema.json",
   "build": { "builder": "DOCKERFILE", "dockerfilePath": "Dockerfile" },
   "deploy": {
-    "preDeployCommand": "node apps/api/dist/cli/migrate.js && node apps/api/dist/cli/seed.js data/catalog.json",
+    "preDeployCommand": "/bin/sh -c \"node apps/api/dist/cli/migrate.js && exec node apps/api/dist/cli/seed.js data/catalog.json\"",
     "startCommand": "node apps/api/dist/main.js",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 120,

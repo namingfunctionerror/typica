@@ -182,9 +182,9 @@ jobs:
           docker build --build-arg PUBLIC_ORIGIN="$WEB_ORIGIN"
           --build-arg INDEXING_ENABLED=false --tag typica:ci .
       - name: Run the production pre-deploy commands
-        run: |
-          docker run --rm --network host --env DATABASE_URL --env WEB_ORIGIN typica:ci node apps/api/dist/cli/migrate.js
-          docker run --rm --network host --env DATABASE_URL --env WEB_ORIGIN typica:ci node apps/api/dist/cli/seed.js data/catalog.json
+        run: >-
+          docker run --rm --network host --env DATABASE_URL --env WEB_ORIGIN typica:ci
+          /bin/sh -c "node apps/api/dist/cli/migrate.js && exec node apps/api/dist/cli/seed.js data/catalog.json"
       - name: Start the production entry point
         run: >-
           docker run --detach --name typica-ci --network host

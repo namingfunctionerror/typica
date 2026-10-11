@@ -35,7 +35,9 @@ The non-secret Railway identifiers are fixed in the deploy workflow:
 - Environment: `179c8e69-f258-49b8-861e-c3d7443e51d7` (`production`).
 - App service: `390e1017-a97c-41be-8458-80a9eb786e65` (`typica`).
 
-Before enabling delivery, read the current service settings and confirm Dockerfile `/Dockerfile`, start `node apps/api/dist/main.js`, pre-deploy `node apps/api/dist/cli/migrate.js && node apps/api/dist/cli/seed.js data/catalog.json`, health `/api/health` with a 120-second timeout, and restart on failure with three retries. `railway.json` is only a legacy reference for this service. See [production.md](production.md) for the production contract.
+Before enabling delivery, read the current service settings and confirm Dockerfile `/Dockerfile`, start `node apps/api/dist/main.js`, pre-deploy `/bin/sh -c "node apps/api/dist/cli/migrate.js && exec node apps/api/dist/cli/seed.js data/catalog.json"`, health `/api/health` with a 120-second timeout, and restart on failure with three retries. `railway.json` is only a legacy reference for this service. See [production.md](production.md) for the production contract.
+
+Docker commands run in exec form and require an explicit shell to interpret `&&`. Keep the `/bin/sh -c` wrapper so both migrations and catalog seeding run; migrations alone leave health readiness unsatisfied without a published catalog.
 
 For the initial Railway-generated domain, set identical HTTPS `PUBLIC_ORIGIN` and `WEB_ORIGIN` in Railway and `INDEXING_ENABLED=false`. `PUBLIC_ORIGIN` is consumed during the Docker build. The initial guest-only launch uses `ACCOUNTS_ENABLED=false` and does not need Resend. When enabling accounts, configure `AUTH_MAIL_PROVIDER=resend`, a valid `AUTH_MAIL_FROM`, and a sending-only `RESEND_API_KEY` for a verified sender before setting `ACCOUNTS_ENABLED=true`. Do not enable the delivery gate until the project token and the configuration for the chosen account mode are ready. Enabling the gate does not replay old pushes; rerun the latest successful `CI` run on `main` or push a new commit.
 
