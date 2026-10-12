@@ -119,6 +119,93 @@ describe('PageTransitionService', () => {
     expect(document.documentElement.dataset['pageTransition']).toBeUndefined();
   });
 
+  it('waits for the mounted destination before completing its native update', async () => {
+    service.trackPageRendering();
+    const update = vi.fn();
+    service.run(route('home'), route('test'), update);
+    const rendered = transitions[0].callback() as Promise<void>;
+    const complete = vi.fn();
+    void rendered.then(complete);
+    expect(update).toHaveBeenCalledOnce();
+    service.pageRendered('home');
+    await Promise.resolve();
+    expect(complete).not.toHaveBeenCalled();
+    expect(scroll).not.toHaveBeenCalled();
+    service.pageRendered('test');
+    await rendered;
+    expect(complete).toHaveBeenCalledOnce();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('registers rendering readiness before invoking the route update', async () => {
+    service.trackPageRendering();
+    const update = vi.fn(() => service.pageRendered('history'));
+    service.run(route('home'), route('history'), update);
+    await transitions[0].callback();
+    expect(update).toHaveBeenCalledOnce();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('releases an obsolete render wait without completing the newer destination', async () => {
+    service.trackPageRendering();
+    service.run(route('home'), route('history'), vi.fn());
+    const obsolete = transitions[0].callback() as Promise<void>;
+    service.run(route('history'), route('account'), vi.fn());
+    await obsolete;
+    const current = transitions[1].callback() as Promise<void>;
+    const complete = vi.fn();
+    void current.then(complete);
+    service.pageRendered('history');
+    await Promise.resolve();
+    expect(complete).not.toHaveBeenCalled();
+    expect(scroll).not.toHaveBeenCalled();
+    service.pageRendered('account');
+    await current;
+    expect(complete).toHaveBeenCalledOnce();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('releases a pending render wait when destroyed', async () => {
+    service.trackPageRendering();
+    service.run(route('home'), route('history'), vi.fn());
+    const rendered = transitions[0].callback() as Promise<void>;
+    TestBed.resetTestingModule();
+    await rendered;
+    expect(transitions[0].skip).toHaveBeenCalledOnce();
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('releases a render wait when the browser finishes the active transition early', async () => {
+    service.trackPageRendering();
+    service.run(route('home'), route('history'), vi.fn());
+    const rendered = transitions[0].callback() as Promise<void>;
+    transitions[0].finished.resolve();
+    await rendered;
+    service.pageRendered('history');
+    expect(scroll).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset['pageTransition']).toBeUndefined();
+  });
+
+  it.each(['settings', 'system'] as const)(
+    'releases a pending render wait when %s disables motion',
+    async (source) => {
+      service.trackPageRendering();
+      service.run(route('home'), route('history'), vi.fn());
+      const rendered = transitions[0].callback() as Promise<void>;
+      if (source === 'settings') {
+        enabled.set(false);
+        TestBed.tick();
+      } else {
+        reducedMotion = true;
+        preferenceListeners.forEach((listener) => listener());
+      }
+      await rendered;
+      expect(transitions[0].skip).toHaveBeenCalledOnce();
+      expect(scroll).not.toHaveBeenCalled();
+      expect(document.documentElement.dataset['pageTransition']).toBeUndefined();
+    },
+  );
+
   it('wipes a locale change without invoking page snapshots or scrolling', () => {
     let wipe!: LanguageWipe;
     vi.spyOn(LanguageWipe.prototype, 'start').mockImplementation(function (this: LanguageWipe) {

@@ -3,6 +3,7 @@ import {
   DOCUMENT,
   DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -10,9 +11,10 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
   type Type,
 } from '@angular/core';
-import { NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { SavedAttempt } from '@typica/contracts';
 import { TypingPage } from './features/typing/typing-page';
@@ -28,6 +30,7 @@ import type { WordOptions } from '@typica/typing-core';
 import { AppSettingsStore } from './state/app-settings.store';
 import { RouteService } from './routing/route.service';
 import { PageMetadataService } from './routing/page-metadata.service';
+import { PageTransitionService } from './routing/page-transition.service';
 import { localeFor, SITE_LOCALES, type SitePage } from './routing/site-routes';
 import { AppNavigation } from './shared/app-navigation/app-navigation';
 import { SettingsPanel } from './features/typing/settings-panel/settings-panel';
@@ -42,6 +45,7 @@ import { loadResultsPreview } from './routing/preview-loader';
     HistoryPage,
     TranslatePipe,
     NgComponentOutlet,
+    NgTemplateOutlet,
     AppNavigation,
     SettingsPanel,
     AccountPage,
@@ -58,6 +62,7 @@ export class App {
   private readonly auth = inject(AuthService);
   protected readonly routes = inject(RouteService);
   private readonly metadata = inject(PageMetadataService);
+  private readonly transitions = inject(PageTransitionService);
   protected readonly settings = inject(AppSettingsStore);
   protected readonly version = APP_VERSION;
   protected readonly internalPreview =
@@ -77,7 +82,33 @@ export class App {
   protected readonly ready = signal(false);
   protected readonly repeatError = signal(false);
   protected readonly practiceVisited = signal(this.screen() === 'practice');
-  private readonly trainer = viewChild(TypingPage);
+  protected readonly settingsRequested = signal(false);
+  // A class-based query would keep the deferred practice page in the initial bundle.
+  private readonly trainer = viewChild<TypingPage>('trainer');
+  private readonly timedPage = viewChild('timedPage');
+  private readonly historyPage = viewChild('historyPage');
+  private readonly accountPage = viewChild('accountPage');
+  private readonly shellNav = viewChild('shellNav');
+  private readonly pageFailures = viewChildren<ElementRef<HTMLElement>>('pageFailure');
+  private readonly homeSettings = viewChild<SettingsPanel>('homeSettings');
+  private readonly pendingPassage = signal<PracticeText | null>(null);
+  // Keep navigation available while the destination's JavaScript is being fetched.
+  protected readonly shellNavigation = computed(() => {
+    switch (this.screen()) {
+      case 'practice':
+        return !this.trainer();
+      case 'test':
+        return !this.timedPage();
+      case 'history':
+        return !this.historyPage();
+      default:
+        return true;
+    }
+  });
+  protected readonly navigationSection = computed(() => {
+    const screen = this.screen();
+    return screen === 'test' ? 'timed' : screen === 'not-found' ? 'home' : screen;
+  });
   private readonly interfaceLanguages =
     viewChild<ElementRef<HTMLDetailsElement>>('interfaceLanguages');
   private catalogLoading = false;
@@ -91,6 +122,7 @@ export class App {
       this.history.initialize();
       void this.auth.initialize();
     }
+    this.transitions.trackPageRendering();
     const dismissOutside = (event: MouseEvent) => {
       const menu = this.interfaceLanguages()?.nativeElement;
       if (menu?.open && !event.composedPath().includes(menu)) this.closeLocales();
@@ -132,6 +164,51 @@ export class App {
           this.routes.navigate(route.page, language);
       });
     });
+    afterRenderEffect(() => {
+      const passage = this.pendingPassage();
+      const trainer = this.trainer();
+      if (!passage || !trainer || this.screen() !== 'practice') return;
+      untracked(() => {
+        this.pendingPassage.set(null);
+        trainer.repeatPassage(passage);
+      });
+    });
+    afterRenderEffect(() => {
+      if (!this.shellNavigation()) {
+        this.settingsRequested.set(false);
+        return;
+      }
+      const panel = this.homeSettings();
+      if (this.settingsRequested() && panel) {
+        this.settingsRequested.set(false);
+        untracked(() => panel.open());
+      }
+    });
+    afterRenderEffect(() => {
+      const page = this.screen();
+      const failed = this.pageFailures().length > 0;
+      const shell = this.shellNav();
+      let rendered: boolean;
+      switch (page) {
+        case 'practice':
+          rendered =
+            (!!this.trainer() && !shell) || (!this.ready() && this.catalog.error()) || failed;
+          break;
+        case 'test':
+          rendered = (!!this.timedPage() && !shell) || failed;
+          break;
+        case 'history':
+          rendered = (!!this.historyPage() && !shell) || failed;
+          break;
+        case 'account':
+          rendered = !!this.accountPage() || failed;
+          break;
+        default:
+          rendered = true;
+      }
+      // Native snapshots must wait for both the page and its final navigation to render.
+      if (rendered) untracked(() => this.transitions.pageRendered(page));
+    });
   }
 
   protected async loadCatalog(): Promise<void> {
@@ -152,6 +229,9 @@ export class App {
   }
   protected showHistory(): void {
     this.routes.navigate('history');
+  }
+  protected reloadPage(): void {
+    this.document.location.reload();
   }
   protected closeHistory(): void {
     this.repeatError.set(false);
@@ -194,9 +274,8 @@ export class App {
       const text = await this.catalog.version(attempt.textVersionId);
       if (!isLanguage(text.language)) throw new Error('Unsupported language');
       this.practiceVisited.set(true);
+      this.pendingPassage.set(text as PracticeText);
       this.closeHistory();
-      // The trainer may mount for the first time when repeating directly from history.
-      setTimeout(() => this.trainer()?.repeatPassage(text as PracticeText));
     } catch {
       this.repeatError.set(true);
     }

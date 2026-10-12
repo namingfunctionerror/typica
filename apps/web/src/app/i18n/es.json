@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Typica — práctica de mecanografía",
-    "description": "Practica la mecanografía con calma y con tu propio texto."
+    "description": "Practica la mecanografía con calma y con tu propio texto.",
+    "loading": "Cargando…",
+    "loadError": "No se ha podido cargar esta página. Recárgala e inténtalo de nuevo.",
+    "reload": "Recargar página"
   },
   "language": {
     "label": "Idioma del texto",

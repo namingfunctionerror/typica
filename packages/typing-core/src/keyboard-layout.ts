@@ -1,24 +1,13 @@
 import type { KeyboardPlatform } from './keyboard-platform.js';
 import { LANGUAGES, type Language } from './languages.js';
 import { characterLayers, type CharacterLayer } from './keyboard-character-maps.js';
-
-export type KeyboardLayout = 'qwerty' | 'azerty' | 'qwertz' | 'jcuken' | 'dvorak' | 'colemak';
-export type KeyboardLayoutPreference = 'auto' | KeyboardLayout;
-
-export const KEYBOARD_LAYOUT_NAMES: Readonly<Record<KeyboardLayout, string>> = {
-  qwerty: 'QWERTY',
-  azerty: 'AZERTY',
-  qwertz: 'QWERTZ',
-  jcuken: 'ЙЦУКЕН',
-  dvorak: 'Dvorak',
-  colemak: 'Colemak',
-};
-
-export function isKeyboardLayoutPreference(value: unknown): value is KeyboardLayoutPreference {
-  return (
-    value === 'auto' || (typeof value === 'string' && Object.hasOwn(KEYBOARD_LAYOUT_NAMES, value))
-  );
-}
+import type { KeyboardLayout, KeyboardLayoutPreference } from './keyboard-layout-preference.js';
+export {
+  KEYBOARD_LAYOUT_NAMES,
+  isKeyboardLayoutPreference,
+  type KeyboardLayout,
+  type KeyboardLayoutPreference,
+} from './keyboard-layout-preference.js';
 
 export function keyboardLayoutsForLanguage(language: Language): readonly KeyboardLayout[] {
   if (language === 'en') return ['qwerty', 'dvorak', 'colemak'];

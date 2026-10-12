@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Typica — Tipptraining",
-    "description": "Entspannt tippen üben mit deinem eigenen Text."
+    "description": "Entspannt tippen üben mit deinem eigenen Text.",
+    "loading": "Wird geladen…",
+    "loadError": "Diese Seite konnte nicht geladen werden. Bitte lade sie neu und versuche es noch einmal.",
+    "reload": "Seite neu laden"
   },
   "language": {
     "label": "Textsprache",

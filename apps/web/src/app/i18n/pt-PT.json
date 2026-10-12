@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Typica — treino de escrita",
-    "description": "Pratique a escrita ao teclado com tranquilidade e com o seu próprio texto."
+    "description": "Pratique a escrita ao teclado com tranquilidade e com o seu próprio texto.",
+    "loading": "A carregar…",
+    "loadError": "Não foi possível carregar esta página. Recarregue-a e tente novamente.",
+    "reload": "Recarregar página"
   },
   "language": {
     "label": "Língua do texto",

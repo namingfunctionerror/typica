@@ -3,6 +3,7 @@ export * from './typing-score.js';
 export * from './text-assessment.js';
 export * from './languages.js';
 export * from './keyboard-platform.js';
+export * from './keyboard-layout-preference.js';
 export * from './keyboard-layout.js';
 export * from './keyboard-character-maps.js';
 export * from './word-generator.js';

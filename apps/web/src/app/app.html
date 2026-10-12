@@ -3,20 +3,32 @@
     <ng-container *ngComponentOutlet="preview" />
   }
 } @else {
-  @if (
-    screen() === 'home' ||
-    screen() === 'not-found' ||
-    screen() === 'account' ||
-    (screen() === 'practice' && !ready())
-  ) {
+  @if (shellNavigation()) {
     <app-navigation
-      [active]="screen() === 'account' ? 'account' : screen() === 'practice' ? 'practice' : 'home'"
+      #shellNav
+      [active]="navigationSection()"
       [language]="settings.textLanguage()"
       (languageChange)="settings.setTextLanguage($event)"
-      (settingsRequested)="homeSettings.open()"
+      (settingsRequested)="settingsRequested.set(true)"
     />
-    <app-settings-panel #homeSettings />
+    @defer (when settingsRequested()) {
+      <app-settings-panel #homeSettings />
+    } @error {
+      <main class="connection-state" role="alert">
+        <p>{{ 'app.loadError' | translate }}</p>
+        <button type="button" (click)="reloadPage()">{{ 'app.reload' | translate }}</button>
+      </main>
+    }
   }
+  <ng-template #pageLoading>
+    <main class="connection-state" role="status">{{ 'app.loading' | translate }}</main>
+  </ng-template>
+  <ng-template #pageError>
+    <main #pageFailure class="connection-state" role="alert">
+      <p>{{ 'app.loadError' | translate }}</p>
+      <button type="button" (click)="reloadPage()">{{ 'app.reload' | translate }}</button>
+    </main>
+  </ng-template>
   @if (screen() === 'home') {
     <main class="home-page">
       <div class="home-content">
@@ -49,15 +61,27 @@
       <p>{{ copy().description }}</p>
     </header>
   }
-  @if (ready() && practiceVisited()) {
-    <app-typing-page
-      [active]="screen() === 'practice'"
-      [hidden]="screen() !== 'practice'"
-      [attr.inert]="screen() !== 'practice' ? '' : null"
-      (historyRequested)="showHistory()"
-      (timedRequested)="showTimedTest()"
-    />
-  } @else if (screen() === 'practice') {
+  @if (practiceVisited()) {
+    @defer (when ready(); prefetch on immediate) {
+      <app-typing-page
+        #trainer
+        [active]="screen() === 'practice'"
+        [hidden]="screen() !== 'practice'"
+        [attr.inert]="screen() !== 'practice' ? '' : null"
+        (historyRequested)="showHistory()"
+        (timedRequested)="showTimedTest()"
+      />
+    } @loading (after 150ms) {
+      @if (screen() === 'practice') {
+        <ng-container [ngTemplateOutlet]="pageLoading" />
+      }
+    } @error {
+      @if (screen() === 'practice') {
+        <ng-container [ngTemplateOutlet]="pageError" />
+      }
+    }
+  }
+  @if (screen() === 'practice' && !ready()) {
     <main class="connection-state" role="status">
       @if (catalog.error()) {
         <p>{{ 'history.catalogError' | translate }}</p>
@@ -71,25 +95,45 @@
     </main>
   }
   @if (screen() === 'test') {
-    <app-timed-test-page
-      [initialOptions]="timedOptions()"
-      (practiceRequested)="closeHistory()"
-      (historyRequested)="showHistory()"
-    />
+    @defer (on immediate) {
+      <app-timed-test-page
+        #timedPage
+        [initialOptions]="timedOptions()"
+        (practiceRequested)="closeHistory()"
+        (historyRequested)="showHistory()"
+      />
+    } @loading (after 150ms) {
+      <ng-container [ngTemplateOutlet]="pageLoading" />
+    } @error {
+      <ng-container [ngTemplateOutlet]="pageError" />
+    }
   }
   @if (screen() === 'history') {
-    <app-history-page
-      (close)="closeHistory()"
-      (timedRequested)="showTimedTest()"
-      (timedRepeatRequested)="repeatTimedTest($event)"
-      (repeat)="repeatAttempt($event)"
-    />
+    @defer (on immediate) {
+      <app-history-page
+        #historyPage
+        (close)="closeHistory()"
+        (timedRequested)="showTimedTest()"
+        (timedRepeatRequested)="repeatTimedTest($event)"
+        (repeat)="repeatAttempt($event)"
+      />
+    } @loading (after 150ms) {
+      <ng-container [ngTemplateOutlet]="pageLoading" />
+    } @error {
+      <ng-container [ngTemplateOutlet]="pageError" />
+    }
     @if (repeatError()) {
       <p class="connection-message" role="alert">{{ 'history.repeatError' | translate }}</p>
     }
   }
   @if (screen() === 'account') {
-    <app-account-page />
+    @defer (on immediate) {
+      <app-account-page #accountPage />
+    } @loading (after 150ms) {
+      <ng-container [ngTemplateOutlet]="pageLoading" />
+    } @error {
+      <ng-container [ngTemplateOutlet]="pageError" />
+    }
   }
   @if (screen() === 'not-found') {
     <main class="not-found-page">

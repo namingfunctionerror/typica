@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Typica — typing practice",
-    "description": "Calm typing practice with your own text."
+    "description": "Calm typing practice with your own text.",
+    "loading": "Loading…",
+    "loadError": "This page could not be loaded. Please reload and try again.",
+    "reload": "Reload page"
   },
   "language": {
     "label": "Text language",

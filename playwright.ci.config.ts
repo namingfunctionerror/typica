@@ -17,6 +17,7 @@ export default defineConfig({
     'multilingual.spec.ts',
     'theme.spec.ts',
     'page-transitions.spec.ts',
+    'lazy-loading.spec.ts',
   ],
   workers: 2,
   forbidOnly: true,

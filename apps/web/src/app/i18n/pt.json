@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Typica — prática de digitação",
-    "description": "Pratique digitação com tranquilidade e com seu próprio texto."
+    "description": "Pratique digitação com tranquilidade e com seu próprio texto.",
+    "loading": "Carregando…",
+    "loadError": "Não foi possível carregar esta página. Recarregue e tente novamente.",
+    "reload": "Recarregar página"
   },
   "language": {
     "label": "Idioma do texto",

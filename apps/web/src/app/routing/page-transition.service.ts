@@ -32,6 +32,8 @@ export class PageTransitionService implements RouteTransition {
   private active: ViewTransition | undefined;
   private languageWipe: LanguageWipe | undefined;
   private runVersion = 0;
+  private trackRendering = false;
+  private pendingRender: { page: RoutePage; version: number; resolve: () => void } | undefined;
 
   constructor() {
     effect(() => {
@@ -46,6 +48,19 @@ export class PageTransitionService implements RouteTransition {
       this.cancel();
       this.reducedMotion?.removeEventListener('change', preferenceChanged);
     });
+  }
+
+  trackPageRendering(): void {
+    this.trackRendering = true;
+  }
+
+  pageRendered(page: RoutePage): void {
+    const pending = this.pendingRender;
+    if (!pending || pending.page !== page || pending.version !== this.runVersion) return;
+    this.pendingRender = undefined;
+    this.resetScroll();
+    // Focus and other render effects must settle before the browser captures the destination.
+    setTimeout(pending.resolve);
   }
 
   run(from: SiteRoute, to: SiteRoute, update: () => void, animate = true): void {
@@ -83,14 +98,18 @@ export class PageTransitionService implements RouteTransition {
     try {
       const transition = this.document.startViewTransition(() => {
         if (version !== this.runVersion) return;
-        update();
-        // The new snapshot must include Angular's rendered destination, not just new signals.
+        // The new snapshot must include the mounted destination and its settled navigation.
         return new Promise<void>((resolve) => {
+          if (this.trackRendering) {
+            this.pendingRender = { page: to.page, version, resolve };
+            update();
+            return;
+          }
+          update();
           afterNextRender(
             {
               read: () => {
                 if (version === this.runVersion) this.resetScroll();
-                // Let follow-up renders (focus and page effects) settle before capturing.
                 setTimeout(resolve);
               },
             },
@@ -118,6 +137,9 @@ export class PageTransitionService implements RouteTransition {
   }
 
   private cancel(commitLocale = false): void {
+    const pending = this.pendingRender;
+    this.pendingRender = undefined;
+    pending?.resolve();
     this.languageWipe?.cancel(commitLocale);
     this.languageWipe = undefined;
     this.active?.skipTransition();
@@ -127,6 +149,11 @@ export class PageTransitionService implements RouteTransition {
 
   private finish(transition: ViewTransition): void {
     if (this.active !== transition) return;
+    const pending = this.pendingRender;
+    if (pending?.version === this.runVersion) {
+      this.pendingRender = undefined;
+      pending.resolve();
+    }
     this.active = undefined;
     delete this.document.documentElement.dataset['pageTransition'];
   }
