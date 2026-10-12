@@ -6,6 +6,12 @@
     "loadError": "Não foi possível carregar esta página. Recarregue e tente novamente.",
     "reload": "Recarregar página"
   },
+  "cookies": {
+    "title": "Cookies no Typica",
+    "description": "Os cookies necessários mantêm o site funcionando e permitem entrar na conta e salvar seus resultados. Também salvamos as configurações no navegador.",
+    "agreement": "Ao continuar usando o site, você concorda com o uso de cookies e armazenamento local.",
+    "dismiss": "Entendi"
+  },
   "language": {
     "label": "Idioma do texto",
     "choose": "Escolher o idioma do texto"

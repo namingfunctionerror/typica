@@ -1,0 +1,35 @@
+@if (visible()) {
+  <section
+    class="cookie-notice"
+    role="region"
+    aria-labelledby="cookie-notice-title"
+    animate.enter="cookie-notice-enter"
+    animate.leave="cookie-notice-leave"
+  >
+    <svg
+      class="cookie-icon"
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M27.5 17A6 6 0 0 1 21 10.5a6 6 0 0 1-5.5-6.4A12 12 0 1 0 28 16.9Z" />
+      <circle cx="10" cy="13" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="20" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="22" r="1" fill="currentColor" stroke="none" />
+    </svg>
+    <div class="cookie-copy">
+      <h2 id="cookie-notice-title">{{ 'cookies.title' | translate }}</h2>
+      <p>{{ 'cookies.description' | translate }}</p>
+      <p class="cookie-agreement">{{ 'cookies.agreement' | translate }}</p>
+    </div>
+    <button type="button" class="primary" (click)="dismiss()">
+      {{ 'cookies.dismiss' | translate }}
+    </button>
+  </section>
+}

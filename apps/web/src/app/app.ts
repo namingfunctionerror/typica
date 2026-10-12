@@ -37,6 +37,7 @@ import { SettingsPanel } from './features/typing/settings-panel/settings-panel';
 import { AccountPage } from './features/auth/account-page';
 import { AuthService } from './features/auth/auth.service';
 import { loadResultsPreview } from './routing/preview-loader';
+import { CookieNotice } from './shared/cookie-notice/cookie-notice';
 
 @Component({
   imports: [
@@ -49,6 +50,7 @@ import { loadResultsPreview } from './routing/preview-loader';
     AppNavigation,
     SettingsPanel,
     AccountPage,
+    CookieNotice,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',

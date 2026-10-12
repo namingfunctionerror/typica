@@ -6,6 +6,12 @@
     "loadError": "This page could not be loaded. Please reload and try again.",
     "reload": "Reload page"
   },
+  "cookies": {
+    "title": "Cookies on Typica",
+    "description": "Essential cookies keep the site working, let you sign in and save your results. We also save settings in your browser.",
+    "agreement": "By continuing to use the site, you agree to the use of cookies and local storage.",
+    "dismiss": "Got it"
+  },
   "language": {
     "label": "Text language",
     "choose": "Choose text language"
