@@ -118,7 +118,9 @@ test.describe('accounts', { tag: '@real-api' }, () => {
       animations: 'disabled',
     });
     await page.getByRole('button', { name: 'Resend confirmation email' }).click();
-    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.verificationSent);
+    await expect(page.locator('app-account-page .notice')).toHaveText(
+      accountCopy('en').notices.verificationSent,
+    );
     let confirmations = 0;
     page.on('request', (request) => {
       if (request.url().endsWith('/api/auth/email/verify')) confirmations++;
@@ -144,7 +146,7 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     ).toMatchObject({ httpOnly: true, path: '/api', sameSite: 'Lax' });
     await page.getByLabel('Display name', { exact: true }).fill('Updated Typist');
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByRole('status')).toHaveText('Profile saved.');
+    await expect(page.locator('app-account-page .notice')).toHaveText('Profile saved.');
     expect((await session(page)).user).toMatchObject({
       displayName: 'Updated Typist',
     });
@@ -160,7 +162,9 @@ test.describe('accounts', { tag: '@real-api' }, () => {
       await expect(second).toHaveURL(/\/en\/$/);
       expect((await session(second)).user?.id).toBe(account.user?.id);
       await page.getByRole('button', { name: 'Sign out other sessions' }).click();
-      await expect(page.getByRole('status')).toHaveText('Other sessions have been signed out.');
+      await expect(page.locator('app-account-page .notice')).toHaveText(
+        'Other sessions have been signed out.',
+      );
       expect((await session(second)).user).toBeNull();
       expect((await session(page)).user?.id).toBe(account.user?.id);
     } finally {
@@ -200,7 +204,9 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     await expect(page.locator('#recovery-form')).toBeVisible();
     await page.getByLabel('Email or username', { exact: true }).fill(email);
     await page.getByRole('button', { name: 'Send reset link', exact: true }).click();
-    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetRequested);
+    await expect(page.locator('app-account-page .notice')).toHaveText(
+      accountCopy('en').notices.resetRequested,
+    );
     const link = await mailLink(email, 'reset');
     let resets = 0;
     page.on('request', (request) => {
@@ -216,7 +222,9 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     await page.getByLabel('New password', { exact: true }).fill(replacement);
     await page.getByRole('button', { name: 'Save new password', exact: true }).click();
     await expect(page.locator('#login-form')).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetDone);
+    await expect(page.locator('app-account-page .notice')).toHaveText(
+      accountCopy('en').notices.resetDone,
+    );
     expect((await session(page)).user).toBeNull();
     await login(page, email, password);
     await expect(page.getByRole('alert')).toHaveText(accountCopy('en').errors.credentials);
@@ -231,6 +239,69 @@ test.describe('accounts', { tag: '@real-api' }, () => {
       path: testInfo.outputPath('account-reset-used-link.png'),
       animations: 'disabled',
     });
+  });
+
+  test('profile password reset sends one link only after confirmation, without entering an email', async ({
+    page,
+  }, testInfo) => {
+    const email = `profile-reset-${randomUUID()}@example.test`;
+    await page.goto('/en/account/');
+    await register(page, email, 'profile-reset-password1!');
+    await page.goto(await mailLink(email, 'verify'));
+    await Promise.all([
+      page.waitForEvent('domcontentloaded'),
+      page.getByRole('button', { name: 'Confirm email', exact: true }).click(),
+    ]);
+    await expect(page.locator('#profile-name')).toBeVisible();
+    const dialog = page.locator('.password-reset-dialog');
+    const trigger = page.getByRole('button', { name: 'Reset your password', exact: true });
+    let requests = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/auth/password/request-current')) requests++;
+    });
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(email);
+    await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+    await page.screenshot({
+      path: testInfo.outputPath('profile-reset-confirmation.png'),
+      animations: 'disabled',
+    });
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await trigger.click();
+    await page.mouse.click(8, 8);
+    await expect(dialog).not.toBeVisible();
+    expect(requests).toBe(0);
+    const directory = process.env['AUTH_MAIL_DIR'] ?? join(tmpdir(), 'typica-auth-mail');
+    const messages = await Promise.all(
+      (await readdir(directory))
+        .filter((file) => file.endsWith('.json'))
+        .map(async (file) => JSON.parse(await readFile(join(directory, file), 'utf8'))),
+    );
+    expect(
+      messages.filter((message) => message.to === email && message.action === 'reset'),
+    ).toHaveLength(0);
+    await trigger.click();
+    const sent = page.waitForResponse((response) =>
+      response.url().endsWith('/api/auth/password/request-current'),
+    );
+    await dialog.getByRole('button', { name: 'Send reset link', exact: true }).click();
+    const response = await sent;
+    expect(response.status()).toBe(200);
+    expect(response.request().postDataJSON()).toEqual({ locale: 'en' });
+    await expect(dialog).not.toBeVisible();
+    await expect(page.locator('app-account-page .notice')).toHaveText(
+      accountCopy('en').notices.currentResetRequested,
+    );
+    await expect(page).toHaveURL(/\/en\/account\/$/);
+    await expect(page.locator('#recovery-form')).toHaveCount(0);
+    expect(requests).toBe(1);
+    expect(await mailLink(email, 'reset')).toContain('action=reset');
+    expect((await session(page)).user?.email).toBe(email);
   });
 
   test('account copy follows all locales and registration has independent autofill fields', async ({

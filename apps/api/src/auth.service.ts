@@ -399,9 +399,11 @@ export class AuthService {
     user: Pick<UserRow, 'id' | 'email'>,
     purpose: 'verify' | 'reset',
     locale = 'en',
+    request?: Request,
   ): Promise<void> {
     const token = await this.database.transaction(async (client) => {
       await client.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [user.id]);
+      if (request) await this.assertCurrentSession(client, request, user.id);
       const recent = await client.query(
         `SELECT token_hash FROM account_action_tokens
         WHERE user_id=$1 AND purpose=$2 AND expires_at>now() AND created_at>now()-interval '60 seconds'`,
@@ -500,6 +502,18 @@ export class AuthService {
     // Do not await provider latency only for existing users: the generic response
     // must not expose account existence through a slow or unavailable mail service.
     if (user) this.enqueueAccountMail(user, 'reset', locale);
+    return { status: 'sent' };
+  }
+  async requestCurrentPasswordReset(
+    request: Request,
+    locale?: string,
+  ): Promise<{ status: 'sent' }> {
+    const user = await this.requireAccount(request);
+    assertMailConfigured();
+    await this.rateLimit(request, user.email);
+    // The recipient comes only from the authenticated account. Unlike the public
+    // recovery request, this known-account flow can report a delivery failure.
+    await this.deliverAction(user, 'reset', locale, request);
     return { status: 'sent' };
   }
   private enqueueAccountMail(

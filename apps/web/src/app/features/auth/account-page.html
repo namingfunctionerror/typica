@@ -150,9 +150,44 @@
           {{ copy().signOutOthers }}
         </button>
         @if (user.hasPassword) {
-          <button type="button" class="text-button" (click)="switchMode('forgot')">
+          <button
+            type="button"
+            class="text-button"
+            [disabled]="auth.loading()"
+            (click)="openPasswordReset()"
+          >
             {{ copy().forgotTitle }}
           </button>
+          <dialog
+            #passwordResetDialog
+            class="password-reset-dialog"
+            aria-labelledby="password-reset-confirm-title"
+            aria-describedby="password-reset-confirm-description"
+            [appDialogBackdrop]="true"
+            (backdropDismiss)="closePasswordReset()"
+            (cancel)="cancelPasswordReset($event)"
+            (close)="passwordResetClosed()"
+          >
+            <h2 id="password-reset-confirm-title">{{ copy().resetConfirmTitle }}</h2>
+            <p id="password-reset-confirm-description">
+              {{ copy().resetConfirmIntro }} <strong>{{ user.email }}</strong
+              >.
+            </p>
+            <div class="dialog-actions">
+              <button
+                #passwordResetCancel
+                type="button"
+                class="secondary"
+                autofocus
+                (click)="closePasswordReset()"
+              >
+                {{ copy().resetConfirmCancel }}
+              </button>
+              <button type="button" class="primary" (click)="closePasswordReset(true)">
+                {{ copy().sendReset }}
+              </button>
+            </div>
+          </dialog>
         }
       }
       <button

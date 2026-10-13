@@ -683,6 +683,111 @@ test('expired reset links fail and reset does not sign out an unrelated account'
   assert.equal((await request('/auth/session', { cookie: target.cookie })).body.user, null);
 });
 
+test('profile reset derives its recipient from the current verified account and reports delivery', async () => {
+  assert.equal(
+    (await request('/auth/password/request-current', { method: 'POST', body: {} })).response.status,
+    401,
+  );
+  const pending = await pendingRegistration(undefined);
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: pending.cookie,
+        body: {},
+      })
+    ).response.status,
+    403,
+  );
+  const account = await register(undefined);
+  const other = await register(undefined);
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: account.cookie,
+        body: { identifier: other.body.user.email },
+      })
+    ).response.status,
+    400,
+  );
+  const sent = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: { locale: 'ru' },
+  });
+  assert.equal(sent.response.status, 200);
+  assert.deepEqual(sent.body, { status: 'sent' });
+  const token = await actionToken(account.body.user.email, 'reset');
+  assert.ok(!JSON.stringify(sent.body).includes(token));
+  assert.match(
+    (await actionMail(account.body.user.email, 'reset')).url,
+    /\/ru\/account\/\?action=reset#token=/,
+  );
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM account_action_tokens WHERE user_id=$1 AND purpose='reset'", [
+        other.body.user.id,
+      ])
+    ).rowCount,
+    0,
+  );
+  const duplicate = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: {},
+  });
+  assert.equal(duplicate.response.status, 200);
+  assert.equal(await actionToken(account.body.user.email, 'reset'), token);
+  await request('/auth/logout', { method: 'POST', cookie: account.cookie, body: {} });
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: account.cookie,
+        body: {},
+      })
+    ).response.status,
+    401,
+  );
+});
+
+test('profile reset reports mail delivery failure and allows a retry', async () => {
+  const account = await register(undefined);
+  const { writeFile } = await import('node:fs/promises');
+  const blocker = join(mailDirectory, 'reset-blocker');
+  await writeFile(blocker, 'blocked', { mode: 0o600 });
+  const previous = process.env.AUTH_MAIL_DIR;
+  process.env.AUTH_MAIL_DIR = blocker;
+  let failed;
+  try {
+    failed = await request('/auth/password/request-current', {
+      method: 'POST',
+      cookie: account.cookie,
+      body: {},
+    });
+  } finally {
+    process.env.AUTH_MAIL_DIR = previous;
+    await rm(blocker);
+  }
+  assert.equal(failed.response.status, 503);
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM account_action_tokens WHERE user_id=$1 AND purpose='reset'", [
+        account.body.user.id,
+      ])
+    ).rowCount,
+    0,
+  );
+  const retry = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: {},
+  });
+  assert.equal(retry.response.status, 200);
+  assert.ok(await actionMail(account.body.user.email, 'reset'));
+});
+
 test('verified account settings update names and revoke only other sessions; old passwords still log in', async () => {
   const account = await register(undefined);
   const other = await request('/auth/login', {

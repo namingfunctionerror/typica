@@ -240,4 +240,34 @@ describe('AuthService account boundaries', () => {
     language.set('ru');
     expect(service.error()).toContain('Аккаунт сохранён');
   });
+
+  it('requests a current-account reset without submitting an email or navigating', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ status: 'sent' })));
+    vi.stubGlobal('fetch', fetcher);
+    const { service, assign, language } = setup();
+    language.set('pt-PT');
+    await service.requestCurrentReset();
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      '/api/auth/password/request-current',
+      expect.objectContaining({ body: JSON.stringify({ locale: 'pt-pt' }) }),
+    );
+    expect(service.notice()).toBe(
+      'Foi enviada uma ligação para o teu e-mail. Consulta a tua caixa de entrada.',
+    );
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('reports a localized delivery failure for current-account reset', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 503 })),
+    );
+    const { service, assign, language } = setup();
+    await service.requestCurrentReset();
+    expect(service.notice()).toBeNull();
+    expect(service.error()).toContain('reset link');
+    language.set('ru');
+    expect(service.error()).toContain('ссылку для смены пароля');
+    expect(assign).not.toHaveBeenCalled();
+  });
 });

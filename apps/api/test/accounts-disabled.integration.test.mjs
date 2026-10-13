@@ -143,6 +143,7 @@ test('all account operations and callbacks fail before cookies, mail or database
     '/auth/email/resend',
     '/auth/email/verify',
     '/auth/password/request',
+    '/auth/password/request-current',
     '/auth/password/reset',
     '/auth/profile',
     '/auth/sessions/revoke',

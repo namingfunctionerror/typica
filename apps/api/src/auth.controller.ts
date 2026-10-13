@@ -144,6 +144,12 @@ export class AuthController {
     const value = parse(z.object({ identifier, locale }).strict(), body);
     return this.auth.requestPasswordReset(request, value.identifier, value.locale);
   }
+  @Post('password/request-current')
+  @HttpCode(200)
+  requestCurrentReset(@Req() request: Request, @Body() body: unknown) {
+    const value = parse(z.object({ locale }).strict(), body);
+    return this.auth.requestCurrentPasswordReset(request, value.locale);
+  }
   @Post('password/reset')
   @HttpCode(200)
   reset(

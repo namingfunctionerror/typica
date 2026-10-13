@@ -15,7 +15,15 @@ type Credentials =
   | { identifier: string; password: string }
   | { email: string; displayName: string; password: string };
 type Operation =
-  'login' | 'register' | 'logout' | 'verify' | 'reset' | 'profile' | 'request' | 'resend';
+  | 'login'
+  | 'register'
+  | 'logout'
+  | 'verify'
+  | 'reset'
+  | 'profile'
+  | 'request'
+  | 'resend'
+  | 'currentReset';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -104,6 +112,12 @@ export class AuthService {
       this.noticeKey.set('resetRequested');
     }, 'request');
   }
+  async requestCurrentReset(): Promise<void> {
+    await this.run(async () => {
+      await this.post('/auth/password/request-current', { locale: this.locale() });
+      this.noticeKey.set('currentResetRequested');
+    }, 'currentReset');
+  }
   async resetPassword(token: string, password: string): Promise<void> {
     await this.run(async () => {
       await this.post('/auth/password/reset', { token, password });
@@ -164,6 +178,7 @@ export class AuthService {
       if (error instanceof ApiError) {
         let key: AccountErrorKey = 'update';
         if (error.status === 429) key = 'rateLimit';
+        else if (mode === 'currentReset' && error.status >= 500) key = 'resetDelivery';
         else if (mode === 'resend' && error.status >= 500) key = 'emailDelivery';
         else if (mode === 'logout') key = 'signOut';
         else if (mode === 'verify' && [401, 403].includes(error.status)) key = 'wrongAccount';
