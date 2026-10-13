@@ -85,6 +85,8 @@ for (const viewport of [
   }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.goto('/en/practice/');
+    if (viewport.width === 390)
+      await page.getByRole('button', { name: 'Got it', exact: true }).click();
     await page.locator('.appearance-button').click();
     await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(32, 28, 25)');
     await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(39, 33, 29)');
