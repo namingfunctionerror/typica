@@ -17,7 +17,7 @@ async function useText(page: Page, text: string): Promise<void> {
 for (const action of [
   { button: 'Restart', cancelWithEscape: false },
   { button: 'Random text', cancelWithEscape: true },
-  { button: 'Choose text language', cancelWithEscape: true },
+  { button: 'Choose practice language', cancelWithEscape: true },
 ]) {
   test(`${action.button} waits for confirmation, preserves a canceled session and pauses its timer`, async ({
     page,
@@ -31,7 +31,7 @@ for (const action of [
     const time = await page.getByTestId('time').innerText();
     const trigger = page.getByRole('button', { name: action.button, exact: true });
     const triggerAction = async () => {
-      if (action.button === 'Choose text language') await chooseLanguage(page, 'ru');
+      if (action.button === 'Choose practice language') await chooseLanguage(page, 'ru');
       else await trigger.click();
     };
     await triggerAction();
@@ -94,7 +94,7 @@ for (const action of [
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.exercise')).toHaveAttribute(
       'lang',
-      action.button === 'Choose text language' ? 'ru' : 'en',
+      action.button === 'Choose practice language' ? 'ru' : 'en',
     );
   });
 }
@@ -142,7 +142,7 @@ for (const action of [
   'Next text',
   'Restart',
   'Random text',
-  'Choose text language',
+  'Choose practice language',
 ]) {
   test(`${action} starts directly after a completed session`, async ({ page }) => {
     await page.goto('/en/practice/');
@@ -158,7 +158,7 @@ for (const action of [
       await page.keyboard.press('Escape');
       await expect(results(page)).not.toBeVisible();
       await expect(field(page)).toHaveValue('cat');
-      if (action === 'Choose text language') await chooseLanguage(page, 'ru');
+      if (action === 'Choose practice language') await chooseLanguage(page, 'ru');
       else await page.getByRole('button', { name: action, exact: true }).click();
     }
     await expect(confirmation(page)).not.toBeVisible();
@@ -173,7 +173,7 @@ for (const action of [
     else await expect(page.locator('.exercise')).not.toHaveText('cat');
     await expect(page.locator('.exercise')).toHaveAttribute(
       'lang',
-      action === 'Choose text language' ? 'ru' : 'en',
+      action === 'Choose practice language' ? 'ru' : 'en',
     );
   });
 }

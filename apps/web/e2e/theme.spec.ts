@@ -99,7 +99,7 @@ for (const viewport of [
     await page.screenshot({ path: testInfo.outputPath('dark-main.png'), animations: 'disabled' });
     await page.locator('.keyboard-handle button').click();
     await page.locator('.language-button').click();
-    const languages = page.getByRole('dialog', { name: 'Text language', exact: true });
+    const languages = page.getByRole('dialog', { name: 'Practice language', exact: true });
     await expect(languages).toHaveCSS('background-color', 'rgb(32, 28, 25)');
     await expect(page.getByRole('menuitemradio', { name: 'English', exact: true })).toHaveCSS(
       'color',

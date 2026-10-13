@@ -74,9 +74,9 @@ for (const viewport of [
   }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.goto('/en/practice/');
-    const trigger = page.getByRole('button', { name: 'Choose text language', exact: true });
+    const trigger = page.getByRole('button', { name: 'Choose practice language', exact: true });
     await trigger.click();
-    const panel = page.getByRole('dialog', { name: 'Text language', exact: true });
+    const panel = page.getByRole('dialog', { name: 'Practice language', exact: true });
     await expect(panel).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     const english = page.getByRole('menuitemradio', { name: 'English', exact: true });
@@ -101,7 +101,7 @@ for (const viewport of [
     await expect(panel).toHaveAttribute('data-placement', 'right');
     await expect(panel.locator('.arrow')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('language-menu.png') });
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('End');
     await expect(russian).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(panel).not.toBeVisible();
@@ -123,7 +123,7 @@ test('opening, dismissing and selecting the current language pause without reset
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('ab');
   const trigger = page.locator('.language-button');
-  const panel = page.getByRole('dialog', { name: 'Text language', exact: true });
+  const panel = page.getByRole('dialog', { name: 'Practice language', exact: true });
   await trigger.click();
   await expect(page.locator('.card')).toHaveClass(/paused/);
   const time = await page.getByTestId('time').innerText();
@@ -141,7 +141,7 @@ test('opening, dismissing and selecting the current language pause without reset
   await expect(page.locator('.capture')).toHaveValue('ab');
   await expect(page.locator('.exercise')).toHaveText('abcdef');
   await trigger.click();
-  await page.locator('.brand').click();
+  await page.getByRole('textbox', { name: 'Typing input', exact: true }).click();
   await expect(panel).not.toBeVisible();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.card')).toHaveClass(/paused/);
