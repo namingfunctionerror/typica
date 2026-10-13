@@ -52,6 +52,7 @@
             <span class="home-action-arrow" aria-hidden="true">↗</span></a
           >
         </div>
+        <a class="privacy-link" href="/privacy/">{{ 'app.privacy' | translate }}</a>
       </div>
     </main>
   }
@@ -134,6 +135,9 @@
     } @error {
       <ng-container [ngTemplateOutlet]="pageError" />
     }
+    <footer class="account-privacy">
+      <a class="privacy-link" href="/privacy/">{{ 'app.privacy' | translate }}</a>
+    </footer>
   }
   @if (screen() === 'not-found') {
     <main class="not-found-page">

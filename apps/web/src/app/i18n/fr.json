@@ -4,7 +4,8 @@
     "description": "Entraînez-vous à taper sereinement avec votre propre texte.",
     "loading": "Chargement…",
     "loadError": "Cette page n’a pas pu être chargée. Rechargez-la et réessayez.",
-    "reload": "Recharger la page"
+    "reload": "Recharger la page",
+    "privacy": "Politique de confidentialité"
   },
   "cookies": {
     "title": "Cookies sur Typica",

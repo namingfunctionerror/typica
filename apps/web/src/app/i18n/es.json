@@ -4,7 +4,8 @@
     "description": "Practica la mecanografía con calma y con tu propio texto.",
     "loading": "Cargando…",
     "loadError": "No se ha podido cargar esta página. Recárgala e inténtalo de nuevo.",
-    "reload": "Recargar página"
+    "reload": "Recargar página",
+    "privacy": "Política de privacidad"
   },
   "cookies": {
     "title": "Cookies en Typica",

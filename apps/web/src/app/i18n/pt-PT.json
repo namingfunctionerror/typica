@@ -4,7 +4,8 @@
     "description": "Pratique a escrita ao teclado com tranquilidade e com o seu próprio texto.",
     "loading": "A carregar…",
     "loadError": "Não foi possível carregar esta página. Recarregue-a e tente novamente.",
-    "reload": "Recarregar página"
+    "reload": "Recarregar página",
+    "privacy": "Política de privacidade"
   },
   "cookies": {
     "title": "Cookies no Typica",

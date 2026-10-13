@@ -11,6 +11,8 @@ test('production routes, redirects, assets, private noindex and real 404 respons
   let server;
   try {
     await mkdir(join(directory, 'en/history'), { recursive: true });
+    await mkdir(join(directory, 'privacy'), { recursive: true });
+    await writeFile(join(directory, 'privacy/index.html'), '<h1>Privacy policy</h1>');
     await writeFile(join(directory, 'en/index.html'), '<h1>Practice and Typing Test</h1>');
     await writeFile(
       join(directory, 'en/history/index.html'),
@@ -47,6 +49,15 @@ test('production routes, redirects, assets, private noindex and real 404 respons
     const home = await fetch(base + '/en/');
     assert.equal(home.status, 200);
     assert.equal(home.headers.get('x-robots-tag'), null);
+    const privacyRedirect = await fetch(base + '/privacy?source=account', { redirect: 'manual' });
+    assert.equal(privacyRedirect.status, 308);
+    assert.equal(privacyRedirect.headers.get('location'), '/privacy/?source=account');
+    const privacy = await fetch(base + '/privacy/');
+    assert.equal(privacy.status, 200);
+    assert.match(privacy.headers.get('content-type'), /text\/html/);
+    assert.equal(privacy.headers.get('cache-control'), 'no-cache');
+    assert.equal(privacy.headers.get('x-robots-tag'), null);
+    assert.equal(await privacy.text(), '<h1>Privacy policy</h1>');
     const history = await fetch(base + '/en/history/');
     assert.equal(history.status, 200);
     assert.match(history.headers.get('x-robots-tag'), /noindex/);
@@ -55,6 +66,8 @@ test('production routes, redirects, assets, private noindex and real 404 respons
       '/unknown',
       '/en/history/index.html',
       '/route-manifest.json',
+      '/privacy/index.html',
+      '/privacy/unknown/',
       '/prototypes/keyboard/',
     ]) {
       assert.equal((await fetch(base + path)).status, 404, path);

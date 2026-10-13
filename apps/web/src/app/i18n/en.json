@@ -4,7 +4,8 @@
     "description": "Calm typing practice with your own text.",
     "loading": "Loading…",
     "loadError": "This page could not be loaded. Please reload and try again.",
-    "reload": "Reload page"
+    "reload": "Reload page",
+    "privacy": "Privacy policy"
   },
   "cookies": {
     "title": "Cookies on Typica",

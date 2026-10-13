@@ -4,7 +4,8 @@
     "description": "Esercitati a digitare con calma e con il tuo testo.",
     "loading": "Caricamento…",
     "loadError": "Impossibile caricare questa pagina. Ricaricala e riprova.",
-    "reload": "Ricarica la pagina"
+    "reload": "Ricarica la pagina",
+    "privacy": "Informativa sulla privacy"
   },
   "cookies": {
     "title": "Cookie su Typica",

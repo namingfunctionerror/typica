@@ -7,6 +7,15 @@ const output = resolve(root, 'apps/web/dist/typica/browser');
 const data = JSON.parse(
   await readFile(resolve(root, 'apps/web/src/app/routing/site-data.json'), 'utf8'),
 );
+const privacyLabels = Object.fromEntries(
+  await Promise.all(
+    data.locales.map(async (locale) => [
+      locale.code,
+      JSON.parse(await readFile(resolve(root, `apps/web/src/app/i18n/${locale.code}.json`), 'utf8'))
+        .app.privacy,
+    ]),
+  ),
+);
 const rawOrigin = process.env.PUBLIC_ORIGIN?.trim();
 let origin = null;
 if (rawOrigin) {
@@ -62,6 +71,7 @@ const style = `<style id="static-shell-style">
 #static-app .ichimatsu::before{opacity:.10;mask-image:url('/patterns/ichimatsu.svg')}
 #static-app .static-languages{display:flex;gap:16px;flex-wrap:wrap;margin-top:36px;font-size:12px}
 #static-app .static-languages a{color:inherit}
+#static-app .static-privacy{display:inline-block;margin-top:24px;font-size:12px;color:var(--muted,#666461);text-underline-offset:3px}
 #static-app.not-found{place-items:center;text-align:center}
 #static-app .not-found-code{font-size:clamp(112px,18vw,200px);font-weight:500;line-height:1;letter-spacing:-.06em;color:var(--muted,#666461);margin:0 0 20px}
 #static-app .home-return{display:inline-flex;align-items:center;gap:24px;margin-top:32px;padding:16px 24px;min-height:56px;border:1px solid var(--border,#d9d5cf);border-radius:16px;background:var(--surface,#f7f5f2);color:var(--ink,#191919);text-decoration:none;transition:background 150ms ease,transform 150ms ease}
@@ -120,10 +130,11 @@ function render(locale, page) {
         `<a href="${pathFor(alternate, page === 'not-found' ? 'home' : page)}" lang="${alternate.lang}">${escape(alternate.name)}</a>`,
     )
     .join('');
+  const privacyLink = `<a class="static-privacy" href="/privacy/">${escape(privacyLabels[locale.code])}</a>`;
   const content =
     page === 'not-found'
       ? `<main id="static-app" class="not-found"><div class="not-found-code" aria-hidden="true">404</div><h1>${escape(copy.heading)}</h1><a class="home-return" href="${pathFor(locale, 'home')}">${escape(locale.goHome)}<span aria-hidden="true">↗</span></a></main>`
-      : `<main id="static-app"><a class="static-brand" href="${pathFor(locale, 'home')}">typica.</a><h1>${escape(copy.heading)}</h1><p>${escape(copy.description)}</p>${actions}<nav class="static-languages" aria-label="${escape(locale.interface)}">${languages}</nav></main>`;
+      : `<main id="static-app"><a class="static-brand" href="${pathFor(locale, 'home')}">typica.</a><h1>${escape(copy.heading)}</h1><p>${escape(copy.description)}</p>${actions}<nav class="static-languages" aria-label="${escape(locale.interface)}">${languages}</nav>${privacyLink}</main>`;
   return template
     .replace(/<html\b([^>]*)lang="[^"]*"/, `<html$1lang="${locale.lang}"`)
     .replace(/<title>[\s\S]*?<\/title>/g, '')

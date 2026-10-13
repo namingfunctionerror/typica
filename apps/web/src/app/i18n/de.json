@@ -4,7 +4,8 @@
     "description": "Entspannt tippen üben mit deinem eigenen Text.",
     "loading": "Wird geladen…",
     "loadError": "Diese Seite konnte nicht geladen werden. Bitte lade sie neu und versuche es noch einmal.",
-    "reload": "Seite neu laden"
+    "reload": "Seite neu laden",
+    "privacy": "Datenschutzerklärung"
   },
   "cookies": {
     "title": "Cookies auf Typica",

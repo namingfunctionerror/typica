@@ -25,7 +25,10 @@ export async function staticWeb(
     );
   const routes = new Map(manifest.routes.map((route) => [route.path, route]));
   const redirects = new Map(manifest.redirects.map((redirect) => [redirect.from, redirect.to]));
-  for (const route of manifest.routes) {
+  // The privacy notice is a standalone document, outside the localized app shell.
+  routes.set('/privacy/', { path: '/privacy/', file: 'privacy/index.html', private: false });
+  redirects.set('/privacy', '/privacy/');
+  for (const route of routes.values()) {
     const file = resolve(root, route.file);
     if (!file.startsWith(root + sep)) throw new Error('Invalid frontend route manifest');
     await stat(file);

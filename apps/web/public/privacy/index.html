@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy — Typica</title>
+    <meta
+      name="description"
+      content="How Typica handles account data, typing history, browser storage and analytics."
+    />
+    <link rel="canonical" href="https://typica.run/privacy/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+        color: #191919;
+        background: #fefcfa;
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      header,
+      main,
+      footer {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 0 28px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 32px;
+        padding-bottom: 64px;
+      }
+      a {
+        color: #347653;
+        text-underline-offset: 4px;
+      }
+      a:focus-visible {
+        outline: 2px solid #347653;
+        outline-offset: 5px;
+        border-radius: 3px;
+      }
+      .brand {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: -1.4px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .home-link {
+        font-size: 14px;
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-size: clamp(36px, 6vw, 52px);
+        font-weight: 500;
+        letter-spacing: -2px;
+        line-height: 1.15;
+      }
+      .date {
+        margin: 0 0 32px;
+        color: #666461;
+        font-size: 14px;
+      }
+      .intro {
+        padding: 24px;
+        border: 1px solid #d9d5cf;
+        border-radius: 20px;
+        background: #f7f5f2;
+      }
+      h2 {
+        margin: 40px 0 12px;
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: -0.4px;
+      }
+      p {
+        margin: 0 0 16px;
+        font-size: 16px;
+        line-height: 1.75;
+      }
+      .intro p:last-child {
+        margin-bottom: 0;
+      }
+      footer {
+        padding-top: 40px;
+        padding-bottom: 40px;
+        color: #666461;
+      }
+      footer p {
+        margin: 0;
+        font-size: 14px;
+      }
+      @media (max-width: 480px) {
+        header,
+        main,
+        footer {
+          padding-left: 22px;
+          padding-right: 22px;
+        }
+        header {
+          padding-top: 24px;
+          padding-bottom: 40px;
+        }
+        .intro {
+          padding: 20px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          color: #e9ded0;
+          background: #201c19;
+        }
+        a {
+          color: #b8cba8;
+        }
+        a:focus-visible {
+          outline-color: #b8cba8;
+        }
+        .date,
+        footer {
+          color: #b4a697;
+        }
+        .intro {
+          border-color: #51463c;
+          background: #2b2521;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/en/" aria-label="Typica home">typica.</a>
+      <a class="home-link" href="/en/">Back to Typica</a>
+    </header>
+    <main>
+      <h1>Privacy policy</h1>
+      <p class="date">Effective date: 13 October 2026</p>
+      <div class="intro">
+        <p>
+          Typica operates this typing practice service at typica.run. This notice describes the data
+          used to provide sign-in, save your results and understand how the service is used.
+        </p>
+        <p>
+          For privacy questions or data requests, contact
+          <a href="mailto:support@typica.run">support@typica.run</a>.
+        </p>
+      </div>
+
+      <h2>Accounts and Google sign-in</h2>
+      <p>
+        Account records include your email address, display name, account identifiers and
+        verification status. For password accounts, we store a salted password hash, rather than the
+        password itself.
+      </p>
+      <p>
+        If you choose Google sign-in, we request only the OpenID, email and profile permissions. We
+        use your Google account identifier, verified email address and name to authenticate you and
+        create or access your Typica account. We do not store Google access, refresh or identity
+        tokens, or your profile photo.
+      </p>
+
+      <h2>Typing practice and saved history</h2>
+      <p>
+        We save practice dates, exercise language, settings used for a result, and performance
+        statistics such as speed, accuracy and errors. Signed-in accounts can access their saved
+        history across devices. Guest results are associated with a browser's guest profile and can
+        transfer to an account when you sign in.
+      </p>
+      <p>
+        Custom text used for ordinary practice stays in your browser; its body and typed content are
+        not uploaded as saved history. Results still include statistics and text assessment
+        information. Timed tests save the generated target text, submitted input, extra characters
+        and error/correction history so the server can calculate and preserve results.
+      </p>
+
+      <h2>Cookies and browser storage</h2>
+      <p>
+        Essential cookies keep you signed in or associate results with a guest profile. Account and
+        guest cookies last up to 30 days; a temporary sign-in cookie lasts up to 10 minutes. Guest
+        cookie expiry renews when you resume practice.
+      </p>
+      <p>
+        Browser storage saves preferences, a catalog cache, profile identifiers and pending result
+        updates for synchronization. Clearing site data removes this local information and signs you
+        out, but does not delete saved server records.
+      </p>
+
+      <h2>Usage analytics</h2>
+      <p>
+        On the production site, we use PostHog's European endpoint to understand visits and practice
+        usage. It receives a pseudonymous browser identifier stored locally, page views and
+        departures, page URLs, referral and campaign information, browser/device information, and
+        practice start/completion events with mode, language and exercise source.
+      </p>
+      <p>
+        We do not link this analytics identifier to your account or send PostHog your email, Google
+        account identifier, practice text or typed input. Session recordings and automatic capture
+        of clicks and form fields are disabled.
+      </p>
+
+      <h2>Service providers and security</h2>
+      <p>
+        Railway hosts the application and PostgreSQL database. Resend processes recipient email
+        addresses and the contents of account verification, password reset and password-change
+        emails, including action links. Google processes the authentication request when you choose
+        Google sign-in. PostHog processes the analytics described above.
+      </p>
+      <p>
+        Porkbun forwards messages sent to support@typica.run to our Gmail inbox. Porkbun and Google
+        process sender addresses and message content to deliver and receive these messages.
+      </p>
+      <p>
+        For sign-in abuse prevention, the server uses hashed IP-address and email rate-limit
+        identifiers with 15-minute enforcement windows. Session cookies and one-time account action
+        tokens are stored as hashes on the server.
+      </p>
+
+      <h2>Retention and your choices</h2>
+      <p>
+        Saved accounts and typing history currently have no automatic deletion schedule. Expiring a
+        session or signing out does not delete that data. There is currently no in-app account
+        deletion control.
+      </p>
+      <p>
+        You can update your display name, sign out, revoke other account sessions and clear your
+        browser's site data. To request access, correction or deletion of account data and saved
+        history, email
+        <a href="mailto:support@typica.run">support@typica.run</a>. We may need to verify that the
+        request concerns your account before making changes.
+      </p>
+    </main>
+    <footer>
+      <p>Typica · <a href="/en/">Return to the homepage</a></p>
+    </footer>
+  </body>
+</html>
