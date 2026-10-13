@@ -1,25 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { HistoryResponse, TimedTestSnapshot } from '@typica/contracts';
+import type { HistoryResponse, TimedTestSnapshot, TimedTestPreview } from '@typica/contracts';
 
 const timedPage = (page: Page) => page.locator('app-timed-test-page');
 const input = (page: Page) => timedPage(page).locator('app-timed-typing-text .capture');
 const letters = (page: Page) => timedPage(page).locator('app-timed-typing-text .letter');
 const generatedText = async (page: Page) => (await letters(page).allTextContents()).join('');
 const sessionUrl = (id: string) => `/api/timed-tests/${id}`;
-type PreparedTest = TimedTestSnapshot & { text: string };
+type PreparedTest = TimedTestPreview;
 
-async function createSession(
+async function prepareSession(
   page: Page,
   action: () => Promise<unknown> = () => page.goto('/en/test/'),
 ): Promise<PreparedTest> {
   const created = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/api/timed-tests' &&
+      new URL(response.url()).pathname === '/api/timed-tests/preview' &&
       response.request().method() === 'POST' &&
       response.ok(),
   );
   await action();
-  const snapshot: TimedTestSnapshot = await (await created).json();
+  const snapshot: TimedTestPreview = await (await created).json();
   await expect(input(page)).toBeEditable();
   expect(typeof snapshot.text).toBe('string');
   await expect
@@ -32,10 +32,9 @@ async function createSession(
       );
     })
     .toBe(true);
-  expect(snapshot.status).toBe('ready');
-  expect(snapshot.startedAt).toBeNull();
-  expect(snapshot.deadlineAt).toBeNull();
-  expect(snapshot.metrics).toBeNull();
+  expect(snapshot.previewToken).toBeTruthy();
+  expect(snapshot.expiresAt).toBeGreaterThan(Date.now());
+  expect((await page.request.get(sessionUrl(snapshot.id))).status()).toBe(404);
   return snapshot as PreparedTest;
 }
 
@@ -54,20 +53,22 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('typica.language', 'en');
     localStorage.setItem('typica.textLanguage', 'en');
+    localStorage.setItem('typica.cookie-notice.v1', '1');
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('uses three requests for a real 30-second attempt and verifies corrected errors in its final result', async ({
+test('uses a stateless preview and three requests for a real 30-second attempt and verifies corrected errors in its final result', async ({
   page,
 }, testInfo) => {
   test.setTimeout(60_000);
   const requests: { method: string; path: string }[] = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith('/api/timed-tests')) requests.push({ method: request.method(), path });
+    if (path.startsWith('/api/timed-tests') && request.method() === 'POST')
+      requests.push({ method: request.method(), path });
   });
-  const initial = await createSession(page);
+  const initial = await prepareSession(page);
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');
   await expect(page.getByTestId('timed-result')).not.toBeVisible();
 
@@ -117,6 +118,7 @@ test('uses three requests for a real 30-second attempt and verifies corrected er
   expect(metrics.correctedWords).toBe(1);
   expect(metrics.errorWords).toBe(1);
   expect(requests).toEqual([
+    { method: 'POST', path: '/api/timed-tests/preview' },
     { method: 'POST', path: '/api/timed-tests' },
     { method: 'POST', path: `${sessionUrl(initial.id)}/start` },
     { method: 'POST', path: `${sessionUrl(initial.id)}/finish` },
@@ -180,7 +182,7 @@ test('uses three requests for a real 30-second attempt and verifies corrected er
   expect((await readSession(page, initial.id)).metrics).toEqual(metrics);
   await expect(result).toHaveText(frozenResult!);
 
-  const restarted = await createSession(page, () => page.getByTestId('timed-new-test').click());
+  const restarted = await prepareSession(page, () => page.getByTestId('timed-new-test').click());
   expect(restarted.id).not.toBe(initial.id);
   await expect(result).not.toBeVisible();
   await expect(input(page)).toHaveValue('');
@@ -213,31 +215,31 @@ test('uses three requests for a real 30-second attempt and verifies corrected er
 test('mixes server-generated numbers and special characters independently and together', async ({
   page,
 }) => {
-  await createSession(page);
+  await prepareSession(page);
   const numbers = page.getByTestId('timed-numbers');
   const punctuation = page.getByTestId('timed-punctuation');
   await expect(numbers).toHaveAttribute('aria-pressed', 'false');
   await expect(punctuation).toHaveAttribute('aria-pressed', 'false');
   expect(await generatedText(page)).toMatch(/^[a-z\s]+$/i);
 
-  const numbered = await createSession(page, () => numbers.click());
+  const numbered = await prepareSession(page, () => numbers.click());
   expect(numbered.options.numbers).toBe(true);
   await expect(numbers).toHaveAttribute('aria-pressed', 'true');
   await expect(input(page)).toBeFocused();
   expect(await generatedText(page)).toMatch(/\d/);
   expect(await generatedText(page)).not.toMatch(/[^\p{L}\p{N}\s]/u);
-  const mixed = await createSession(page, () => punctuation.click());
+  const mixed = await prepareSession(page, () => punctuation.click());
   expect(mixed.options.punctuation).toBe(true);
   expect(mixed.options.numbers).toBe(true);
   await expect(punctuation).toHaveAttribute('aria-pressed', 'true');
   expect(await generatedText(page)).toMatch(/\d/);
   expect(await generatedText(page)).toMatch(/[^\p{L}\p{N}\s]/u);
 
-  await createSession(page, () => numbers.click());
+  await prepareSession(page, () => numbers.click());
   await expect(numbers).toHaveAttribute('aria-pressed', 'false');
   expect(await generatedText(page)).not.toMatch(/\d/);
   expect(await generatedText(page)).toMatch(/[^\p{L}\p{N}\s]/u);
-  await createSession(page, () => punctuation.click());
+  await prepareSession(page, () => punctuation.click());
   await expect(punctuation).toHaveAttribute('aria-pressed', 'false');
   expect(await generatedText(page)).toMatch(/^[a-z\s]+$/i);
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');
@@ -246,7 +248,7 @@ test('mixes server-generated numbers and special characters independently and to
 test('corrects errors with Backspace, advances with Space and replaces an active session', async ({
   page,
 }) => {
-  const initial = await createSession(page);
+  const initial = await prepareSession(page);
   const firstWord = initial.text.split(' ')[0];
   const wrong = firstWord[0] === 'x' ? 'z' : 'x';
   await input(page).focus();
@@ -262,7 +264,7 @@ test('corrects errors with Backspace, advances with Space and replaces an active
   await expect(page.getByTestId('timed-time')).not.toHaveText('00:30');
   expect(Number(await page.getByTestId('timed-speed').innerText())).toBeGreaterThan(0);
 
-  const restarted = await createSession(page, () => page.getByTestId('timed-restart').click());
+  const restarted = await prepareSession(page, () => page.getByTestId('timed-restart').click());
   expect(restarted.id).not.toBe(initial.id);
   expect((await readSession(page, initial.id)).status).toBe('abandoned');
   await expect(input(page)).toHaveValue('');
@@ -278,9 +280,9 @@ test('reveals more prepared words while preserving the prefix without extra requ
   const requests: string[] = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith('/api/timed-tests')) requests.push(path);
+    if (path.startsWith('/api/timed-tests') && request.method() === 'POST') requests.push(path);
   });
-  const initial = await createSession(page);
+  const initial = await prepareSession(page);
   const visible = await generatedText(page);
   const typed = initial.text.slice(0, Math.max(1, visible.length - 170));
   await input(page).focus();
@@ -290,7 +292,11 @@ test('reveals more prepared words while preserving the prefix without extra requ
   const expanded = await generatedText(page);
   expect(expanded.startsWith(visible)).toBe(true);
   expect(initial.text.startsWith(expanded)).toBe(true);
-  expect(requests).toEqual(['/api/timed-tests', `${sessionUrl(initial.id)}/start`]);
+  expect(requests).toEqual([
+    '/api/timed-tests/preview',
+    '/api/timed-tests',
+    `${sessionUrl(initial.id)}/start`,
+  ]);
   await expect(page.getByTestId('timed-errors')).toHaveText('0');
   await expect(page.getByTestId('timed-result')).not.toBeVisible();
 });
@@ -306,7 +312,7 @@ test('preserves paused practice and closes its popover when browser Back opens t
   await editor.locator('.apply').click();
   await page.keyboard.insertText('a');
   await expect(practice.getByTestId('time')).toHaveText('00:01');
-  await createSession(page, () => practice.locator('.timed-test-button').click());
+  await prepareSession(page, () => practice.locator('.timed-test-button').click());
   await expect(page).toHaveURL(/\/en\/test\/$/);
   await expect(timedPage(page)).toBeVisible();
   await expect(practice).not.toBeVisible();
@@ -337,7 +343,7 @@ test('preserves paused practice and closes its popover when browser Back opens t
 test('applies appearance settings, separates interface and text languages, and corrects skipped and extra letters', async ({
   page,
 }, testInfo) => {
-  const initial = await createSession(page);
+  const initial = await prepareSession(page);
   const view = timedPage(page);
   const field = input(page);
   const exercise = view.locator('.exercise');
@@ -368,7 +374,7 @@ test('applies appearance settings, separates interface and text languages, and c
   await expect(exercise).toHaveAttribute('lang', 'en');
   expect(initial.text.startsWith(await generatedText(page))).toBe(true);
   await view.locator('.language-button').click();
-  const russian = await createSession(page, () =>
+  const russian = await prepareSession(page, () =>
     view.getByRole('menuitemradio', { name: 'Русский', exact: true }).click(),
   );
   expect(russian.options.language).toBe('ru');
@@ -382,7 +388,7 @@ test('applies appearance settings, separates interface and text languages, and c
   await field.press('ControlOrMeta+V');
   await expect(field).toHaveValue('');
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');
-  expect((await readSession(page, russian.id)).status).toBe('ready');
+  expect((await page.request.get(sessionUrl(russian.id))).status()).toBe(404);
 
   // Pick a word with several letters so an early Space actually skips characters.
   const words = russian.text.split(' ');
@@ -424,10 +430,10 @@ test('applies appearance settings, separates interface and text languages, and c
   await expect(page.getByTestId('timed-result')).not.toBeVisible();
 });
 
-test('blocks typing without a server session and retries against the real backend', async ({
+test('blocks typing without a server preview and retries against the real backend', async ({
   page,
 }) => {
-  await page.route('**/api/timed-tests', (route) => route.abort());
+  await page.route('**/api/timed-tests/preview', (route) => route.abort());
   await page.goto('/en/test/');
   await expect(page.getByTestId('timed-connection')).toBeVisible();
   await expect(page.getByTestId('timed-retry')).toBeVisible();
@@ -438,8 +444,8 @@ test('blocks typing without a server session and retries against the real backen
   await expect(page.getByTestId('timed-result')).not.toBeVisible();
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');
 
-  await page.unroute('**/api/timed-tests');
-  await createSession(page, () => page.getByTestId('timed-retry').click());
+  await page.unroute('**/api/timed-tests/preview');
+  await prepareSession(page, () => page.getByTestId('timed-retry').click());
   await expect(page.getByTestId('timed-retry')).not.toBeVisible();
   await expect(input(page)).toBeFocused();
 });
@@ -447,7 +453,7 @@ test('blocks typing without a server session and retries against the real backen
 test('blocks a failed start and cannot invent a result by advancing the browser clock', async ({
   page,
 }) => {
-  const initial = await createSession(page);
+  const initial = await prepareSession(page);
   await page.route('**/api/timed-tests/*/start', (route) => route.abort());
   await input(page).focus();
   await typeText(page, initial.text[0]);
@@ -464,10 +470,39 @@ test('blocks a failed start and cannot invent a result by advancing the browser 
   await page.clock.resume();
 
   await page.unroute('**/api/timed-tests/*/start');
-  const retried = await createSession(page, () => page.getByTestId('timed-retry').click());
+  const retried = await prepareSession(page, () => page.getByTestId('timed-retry').click());
   expect(retried.id).not.toBe(initial.id);
   await expect(input(page)).toHaveValue('');
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');
+});
+
+test('creates only after typing and blocks a failed creation without replacing its preview', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') requests.push(new URL(request.url()).pathname);
+  });
+  const prepared = await prepareSession(page);
+  const visible = await generatedText(page);
+  await page.route('**/api/timed-tests', (route) => route.abort());
+  expect(requests.filter((path) => path === '/api/timed-tests')).toHaveLength(0);
+  await input(page).focus();
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Space');
+  await expect(input(page)).toHaveValue('');
+  expect(requests.filter((path) => path === '/api/timed-tests')).toHaveLength(0);
+  expect(prepared.text.startsWith(visible)).toBe(true);
+  await typeText(page, prepared.text[0]);
+  await expect(page.getByTestId('timed-retry')).toBeVisible();
+  expect(requests.filter((path) => path === '/api/timed-tests')).toHaveLength(2);
+  expect((await page.request.get(sessionUrl(prepared.id))).status()).toBe(404);
+  await expect(page.getByTestId('timed-result')).not.toBeVisible();
+  await page.unroute('**/api/timed-tests');
+  const retried = await prepareSession(page, () => page.getByTestId('timed-retry').click());
+  expect(retried.id).not.toBe(prepared.id);
+  await expect(input(page)).toHaveValue('');
+  await expect(input(page)).toBeFocused();
 });
 
 test('uses a direct URL with the real test backend and fits a narrow dark viewport', async ({
@@ -476,7 +511,7 @@ test('uses a direct URL with the real test backend and fits a narrow dark viewpo
   await page.route('**/api/catalog**', (route) => route.abort());
   await page.addInitScript(() => localStorage.setItem('typica.theme', 'dark'));
   await page.setViewportSize({ width: 390, height: 844 });
-  await createSession(page);
+  await prepareSession(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(input(page)).toBeVisible();
   await expect(page.getByTestId('timed-time')).toHaveText('00:30');

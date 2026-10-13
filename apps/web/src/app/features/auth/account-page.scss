@@ -154,10 +154,9 @@ a:focus-visible {
   margin: 0 auto;
   max-width: 300px;
 }
-.email {
-  font-size: 13px;
+input:disabled {
   color: var(--muted);
-  overflow-wrap: anywhere;
+  cursor: default;
 }
 .error {
   color: var(--error-strong);
@@ -188,19 +187,14 @@ h2 {
 .text-button:hover {
   color: var(--ink);
 }
-.email-status {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 26px;
-}
 .status-badge {
+  align-self: flex-start;
   color: var(--muted);
   font-size: 11px;
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 4px 8px;
+  margin: -10px 0 24px;
 }
 .status-badge.verified {
   color: var(--accent);
@@ -242,4 +236,48 @@ h2 {
 button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+.password-reset-dialog {
+  width: min(460px, calc(100vw - 40px));
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--overlay-shadow, 0 20px 80px rgb(0 0 0 / 12%));
+}
+.password-reset-dialog::backdrop {
+  background: var(--backdrop, rgb(37 32 26 / 24%));
+}
+.password-reset-dialog h2 {
+  margin: 0 0 10px;
+  font-size: var(--font-size-22);
+  font-weight: 500;
+}
+.password-reset-dialog p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.dialog-actions button {
+  flex: 1;
+  width: auto;
+  padding: 10px 14px;
+}
+@media (max-width: 480px) {
+  .password-reset-dialog {
+    padding: 20px;
+  }
+  .dialog-actions {
+    flex-direction: column;
+  }
 }

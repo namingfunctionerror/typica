@@ -1,6 +1,6 @@
 import { EnvironmentInjector, Injector, signal, type DestroyableInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { TimedTestSnapshot, TimedTestEvent } from '@typica/contracts';
+import type { TimedTestSnapshot, TimedTestEvent, TimedTestPreview } from '@typica/contracts';
 import {
   createTimedSession,
   eraseTimedText,
@@ -50,6 +50,16 @@ function snapshot(overrides: Partial<TimedTestSnapshot> = {}): TimedTestSnapshot
   };
 }
 
+function preview(options = OPTIONS): TimedTestPreview {
+  return {
+    id: 'session-1',
+    options,
+    text: TEXT,
+    previewToken: JSON.stringify(options),
+    expiresAt: EPOCH + 86_400_000,
+  };
+}
+
 function started(startedAt = EPOCH, serverNow = EPOCH + performance.now()): TimedTestSnapshot {
   return snapshot({
     status: 'running',
@@ -61,7 +71,7 @@ function started(startedAt = EPOCH, serverNow = EPOCH + performance.now()): Time
   });
 }
 
-describe('TimedTestStore three-request protocol', () => {
+describe('TimedTestStore preview and attempt protocol', () => {
   let injector: DestroyableInjector;
   let store: InstanceType<typeof TimedTestStore>;
   let destroyed: boolean;
@@ -83,9 +93,12 @@ describe('TimedTestStore three-request protocol', () => {
     transport = vi.fn(async (url: string, init?: RequestInit): Promise<Response> => {
       expect(init?.method).toBe('POST');
       if (url.endsWith('/abandon')) return reply(undefined, 204);
+      if (url === '/api/timed-tests/preview') return reply(preview(JSON.parse(String(init?.body))));
       if (url === '/api/timed-tests') {
         serverStartedAt = null;
-        return reply(snapshot({ options: JSON.parse(String(init?.body)) }));
+        return reply(
+          snapshot({ options: JSON.parse(JSON.parse(String(init?.body)).previewToken) }),
+        );
       }
       if (url.endsWith('/start')) {
         expect(init?.body).toBe('{}');
@@ -153,8 +166,9 @@ describe('TimedTestStore three-request protocol', () => {
     store.initialize(options);
     store.initialize();
     await settle();
-    expect(calls(transport, '/timed-tests')).toHaveLength(1);
-    expect(JSON.parse(String(calls(transport, '/timed-tests')[0][1].body))).toEqual(options);
+    expect(calls(transport, '/preview')).toHaveLength(1);
+    expect(calls(transport, '/timed-tests')).toHaveLength(0);
+    expect(JSON.parse(String(calls(transport, '/preview')[0][1].body))).toEqual(options);
     expect(store.session().options).toEqual(options);
   });
 
@@ -166,7 +180,7 @@ describe('TimedTestStore three-request protocol', () => {
     vi.useRealTimers();
   });
 
-  it('enables server text after create and starts only on accepted input without generating words', async () => {
+  it('shows stateless server text and creates only on accepted input without generating words', async () => {
     expect(guest.ensureGuest).toHaveBeenCalledOnce();
     expect(store.status()).toBe('ready');
     expect(store.text()).toBe(TEXT);
@@ -191,13 +205,13 @@ describe('TimedTestStore three-request protocol', () => {
     });
   });
 
-  it('makes exactly three requests and submits the bounded action journal at the end', async () => {
+  it('makes one preview and three attempt requests and submits the bounded action journal at the end', async () => {
     store.type('x');
     store.erase();
     store.type('cat dog');
     await settle();
     await vi.advanceTimersByTimeAsync(29_999);
-    expect(transport).toHaveBeenCalledTimes(2);
+    expect(transport).toHaveBeenCalledTimes(3);
     expect(store.status()).toBe('running');
     await vi.advanceTimersByTimeAsync(1);
     expect(store.status()).toBe('finalizing');
@@ -205,6 +219,7 @@ describe('TimedTestStore three-request protocol', () => {
     await vi.advanceTimersByTimeAsync(25);
     expect(store.status()).toBe('finished');
     expect(transport.mock.calls.map(([url]) => url)).toEqual([
+      '/api/timed-tests/preview',
       '/api/timed-tests',
       '/api/timed-tests/session-1/start',
       '/api/timed-tests/session-1/finish',
@@ -229,7 +244,9 @@ describe('TimedTestStore three-request protocol', () => {
 
   it('never extends local typing for a slow start ACK and waits conservatively before finishing', async () => {
     const ack = deferred<Response>();
-    transport.mockImplementationOnce(() => ack.promise);
+    transport
+      .mockImplementationOnce(transport.getMockImplementation()!)
+      .mockImplementationOnce(() => ack.promise);
     store.type('c');
     await vi.advanceTimersByTimeAsync(2_000);
     store.type('a');
@@ -249,7 +266,9 @@ describe('TimedTestStore three-request protocol', () => {
   });
 
   it('retries the same start once after a lost acknowledgement without resetting local time', async () => {
-    transport.mockRejectedValueOnce(new TypeError('Lost ACK'));
+    transport
+      .mockImplementationOnce(transport.getMockImplementation()!)
+      .mockRejectedValueOnce(new TypeError('Lost ACK'));
     store.type('c');
     await settle();
     expect(calls(transport, '/start')).toHaveLength(2);
@@ -289,6 +308,7 @@ describe('TimedTestStore three-request protocol', () => {
         store.type('c');
         await settle();
       }
+      if (phase === 'start') transport.mockImplementationOnce(transport.getMockImplementation()!);
       transport
         .mockRejectedValueOnce(new TypeError('Offline'))
         .mockRejectedValueOnce(new TypeError('Offline'));
@@ -310,7 +330,9 @@ describe('TimedTestStore three-request protocol', () => {
   );
 
   it.each([401, 409, 429])('does not retry a rejected start (%i)', async (status) => {
-    transport.mockResolvedValueOnce(reply({}, status));
+    transport
+      .mockImplementationOnce(transport.getMockImplementation()!)
+      .mockResolvedValueOnce(reply({}, status));
     store.type('c');
     await settle();
     expect(calls(transport, '/start')).toHaveLength(1);
@@ -319,16 +341,22 @@ describe('TimedTestStore three-request protocol', () => {
   });
 
   it('bounds slow requests to two five-second attempts', async () => {
-    transport.mockImplementation(
-      (_url: string, init?: RequestInit) =>
-        new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener(
-            'abort',
-            () => reject(new DOMException('Aborted', 'AbortError')),
-            { once: true },
-          );
-        }),
-    );
+    const original = transport.getMockImplementation() as (
+      url: string,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    transport
+      .mockImplementation(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener(
+              'abort',
+              () => reject(new DOMException('Aborted', 'AbortError')),
+              { once: true },
+            );
+          }),
+      )
+      .mockImplementationOnce(original);
     store.type('c');
     await vi.advanceTimersByTimeAsync(9_999);
     expect(store.status()).toBe('running');
@@ -377,8 +405,11 @@ describe('TimedTestStore three-request protocol', () => {
 
   it('does not replace a new session with an old start response', async () => {
     const ack = deferred<Response>();
-    transport.mockImplementationOnce(() => ack.promise);
+    transport
+      .mockImplementationOnce(transport.getMockImplementation()!)
+      .mockImplementationOnce(() => ack.promise);
     store.type('c');
+    await settle();
     store.restart();
     await settle();
     expect(store.status()).toBe('ready');
@@ -413,39 +444,137 @@ describe('TimedTestStore three-request protocol', () => {
     expect(store.input()).toEqual([]);
   });
 
-  it('serializes overlapping creates and keeps only the newest options', async () => {
-    const creation = deferred<Response>();
+  it('keeps only the latest overlapping preview without creating or abandoning attempts', async () => {
+    const preparation = deferred<Response>();
     const original = transport.getMockImplementation() as (
       url: string,
       init?: RequestInit,
     ) => Promise<Response>;
-    let creationCount = 0;
+    let preparations = 0;
     transport.mockImplementation((url: string, init?: RequestInit) => {
-      if (url === '/api/timed-tests' && ++creationCount === 1) return creation.promise;
+      if (url === '/api/timed-tests/preview' && ++preparations === 1) return preparation.promise;
       return original(url, init);
     });
     store.configure({ numbers: true });
     await settle();
     store.configure({ punctuation: true });
     await settle();
-    expect(creationCount).toBe(1);
-    expect(store.status()).toBe('loading');
-    creation.resolve(reply(snapshot({ id: 'discarded', options: { ...OPTIONS, numbers: true } })));
-    await settle();
-    expect(creationCount).toBe(2);
     expect(store.status()).toBe('ready');
+    preparation.resolve(reply(preview({ ...OPTIONS, numbers: true })));
+    await settle();
     expect(store.numbers()).toBe(true);
     expect(store.punctuation()).toBe(true);
-    expect(calls(transport, '/discarded/abandon')).toHaveLength(1);
+    expect(store.snapshot()).toBeNull();
+    expect(calls(transport, '/timed-tests')).toHaveLength(0);
+    expect(calls(transport, '/abandon')).toHaveLength(0);
   });
 
-  it('fails create without automatically creating another attempt and supports explicit retry', async () => {
+  it('creates no attempt across options, languages and restarts until a printable character is accepted', async () => {
+    for (const options of [{ numbers: true }, { punctuation: true }, { language: 'ru' as const }]) {
+      store.configure(options);
+      await settle();
+      store.erase();
+      store.type(' ');
+      store.type('\n');
+    }
+    store.restart();
+    await settle();
+    expect(calls(transport, '/timed-tests')).toHaveLength(0);
+    expect(calls(transport, '/start')).toHaveLength(0);
+    expect(calls(transport, '/abandon')).toHaveLength(0);
+    expect(store.snapshot()).toBeNull();
+    expect(store.remainingMs()).toBe(30_000);
+    store.type('c');
+    await settle();
+    expect(calls(transport, '/timed-tests')).toHaveLength(1);
+    expect(calls(transport, '/start')).toHaveLength(1);
+    expect(store.language()).toBe('ru');
+  });
+
+  it('preserves the preview, first characters, corrections and timer while creation is pending', async () => {
+    const creation = deferred<Response>();
+    transport.mockImplementationOnce(() => creation.promise);
+    store.type('c');
+    await vi.advanceTimersByTimeAsync(2_000);
+    store.type('x');
+    store.erase();
+    store.type('at');
+    expect(store.snapshot()).toBeNull();
+    expect(store.input()).toEqual(['c', 'a', 't']);
+    expect(store.remainingMs()).toBe(28_000);
+    expect(store.text()).toBe(TEXT);
+    creation.resolve(reply(snapshot()));
+    await settle();
+    expect(store.status()).toBe('running');
+    expect(store.input()).toEqual(['c', 'a', 't']);
+    expect(store.remainingMs()).toBe(28_000);
+    await vi.advanceTimersByTimeAsync(30_025);
+    expect(store.status()).toBe('finished');
+    expect(store.metrics().correctCharacters).toBe(3);
+    expect(store.metrics().correctedErrors).toBe(1);
+  });
+
+  it('retries a lost creation acknowledgement with the same token and accepts reordered persisted options', async () => {
+    transport
+      .mockRejectedValueOnce(new TypeError('Lost create ACK'))
+      .mockResolvedValueOnce(
+        reply(snapshot({ options: { numbers: false, language: 'en', punctuation: false } })),
+      );
+    store.type('c');
+    await settle();
+    expect(calls(transport, '/timed-tests')).toHaveLength(2);
+    expect(calls(transport, '/timed-tests').map(([, init]) => init?.body)).toEqual([
+      JSON.stringify({ previewToken: preview().previewToken }),
+      JSON.stringify({ previewToken: preview().previewToken }),
+    ]);
+    expect(calls(transport, '/start')).toHaveLength(1);
+    expect(store.input()).toEqual(['c']);
+    expect(store.status()).toBe('running');
+    await vi.advanceTimersByTimeAsync(30_025);
+    expect(store.status()).toBe('finished');
+    expect(store.metrics().typedCharacters).toBe(1);
+  });
+
+  it.each([
+    { ...OPTIONS, language: 'ru' as const },
+    { ...OPTIONS, numbers: true },
+    { ...OPTIONS, punctuation: true },
+  ])('rejects a creation acknowledgement with different option values: %j', async (options) => {
+    transport.mockResolvedValueOnce(reply(snapshot({ options })));
+    store.type('c');
+    await settle();
+    expect(calls(transport, '/timed-tests')).toHaveLength(1);
+    expect(calls(transport, '/start')).toHaveLength(0);
+    expect(store.status()).toBe('error');
+    expect(store.snapshot()).toBeNull();
+    expect(store.input()).toEqual(['c']);
+    expect(analytics.practiceCompleted).not.toHaveBeenCalled();
+  });
+
+  it('abandons an obsolete creation acknowledgement without changing the replacement preview', async () => {
+    const creation = deferred<Response>();
+    transport.mockImplementationOnce(() => creation.promise);
+    store.type('c');
+    store.restart();
+    await settle();
+    creation.resolve(reply(snapshot({ id: 'discarded' })));
+    await settle();
+    expect(store.status()).toBe('ready');
+    expect(store.input()).toEqual([]);
+    expect(store.snapshot()).toBeNull();
+    expect(calls(transport, '/discarded/abandon')).toHaveLength(1);
+    expect(calls(transport, '/start')).toHaveLength(0);
+  });
+
+  it('fails preparation without creating an attempt and supports explicit retry', async () => {
     const original = transport.getMockImplementation() as (
       url: string,
       init?: RequestInit,
     ) => Promise<Response>;
     transport.mockImplementation((url: string, init?: RequestInit) =>
-      url === '/api/timed-tests' ? Promise.reject(new TypeError('Offline')) : original(url, init),
+      url === '/api/timed-tests/preview'
+        ? Promise.reject(new TypeError('Offline'))
+        : original(url, init),
     );
     store.restart();
     await settle();
@@ -460,8 +589,11 @@ describe('TimedTestStore three-request protocol', () => {
 
   it('aborts pending start on destruction and never submits a later result', async () => {
     const ack = deferred<Response>();
-    transport.mockImplementationOnce(() => ack.promise);
+    transport
+      .mockImplementationOnce(transport.getMockImplementation()!)
+      .mockImplementationOnce(() => ack.promise);
     store.type('c');
+    await settle();
     const signal = calls(transport, '/start')[0][1]?.signal;
     injector.destroy();
     destroyed = true;

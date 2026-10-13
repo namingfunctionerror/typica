@@ -48,9 +48,38 @@ async function dragNumpad(page: Page, distance: number, cancel = false): Promise
   );
 }
 
+test('prefers settings to the left and falls back right when the viewport narrows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2400, height: 1024 });
+  await openKeyboard(page);
+  await settingsHandle(page).click();
+  const panel = drawer(page).locator('app-popover > [popover]');
+  await expect(panel).toHaveAttribute('data-placement', 'left');
+  await expect
+    .poll(async () => {
+      const anchor = (await settingsHandle(page).boundingBox())!;
+      const bounds = (await panel.boundingBox())!;
+      return Math.abs(anchor.x - bounds.x - bounds.width - 10);
+    })
+    .toBeLessThan(2);
+
+  await page.setViewportSize({ width: 646, height: 680 });
+  await expect(panel).toHaveAttribute('data-placement', 'right');
+  await expect
+    .poll(async () => {
+      const anchor = (await settingsHandle(page).boundingBox())!;
+      const bounds = (await panel.boundingBox())!;
+      return Math.abs(bounds.x - anchor.x - anchor.width - 10);
+    })
+    .toBeLessThan(2);
+  await expect(options(page).locator('#keyboard-options-layout')).toBeInViewport();
+});
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/practice/');
+  await page.getByRole('button', { name: 'Got it', exact: true }).click();
 });
 
 test('opens and closes the numpad by click and horizontal drag, persisting the result', async ({

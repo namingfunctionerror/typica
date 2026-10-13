@@ -34,6 +34,10 @@ export class PageTransitionService implements RouteTransition {
   private runVersion = 0;
   private trackRendering = false;
   private pendingRender: { page: RoutePage; version: number; resolve: () => void } | undefined;
+  private renderedPage: RoutePage | undefined;
+  private signInEntryPage: RoutePage | undefined;
+  private signInEntryReady = false;
+  private signInEntryTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     effect(() => {
@@ -55,6 +59,8 @@ export class PageTransitionService implements RouteTransition {
   }
 
   pageRendered(page: RoutePage): void {
+    this.renderedPage = page;
+    if (this.signInEntryReady && this.signInEntryPage === page) this.startSignInEntry();
     const pending = this.pendingRender;
     if (!pending || pending.page !== page || pending.version !== this.runVersion) return;
     this.pendingRender = undefined;
@@ -63,15 +69,65 @@ export class PageTransitionService implements RouteTransition {
     setTimeout(pending.resolve);
   }
 
+  stageSignInEntry(page: RoutePage): void {
+    if (!this.canAnimate()) return;
+    this.signInEntryPage = page;
+    this.signInEntryReady = false;
+    this.document.documentElement.dataset['signInPending'] = '';
+  }
+
+  cancelSignInEntry(): void {
+    this.signInEntryPage = undefined;
+    this.signInEntryReady = false;
+    if (this.signInEntryTimer !== undefined) clearTimeout(this.signInEntryTimer);
+    this.signInEntryTimer = undefined;
+    delete this.document.documentElement.dataset['signInTransition'];
+    delete this.document.documentElement.dataset['signInPending'];
+  }
+
+  enterAfterSignIn(page: RoutePage): void {
+    if (!this.canAnimate()) {
+      this.cancelSignInEntry();
+      return;
+    }
+    this.signInEntryPage = page;
+    this.signInEntryReady = true;
+    if (this.renderedPage === page) {
+      afterNextRender({ read: () => this.startSignInEntry() }, { injector: this.injector });
+    }
+  }
+
+  private startSignInEntry(): void {
+    if (!this.signInEntryPage || !this.signInEntryReady) return;
+    if (!this.canAnimate()) {
+      this.cancelSignInEntry();
+      return;
+    }
+    this.signInEntryPage = undefined;
+    this.signInEntryReady = false;
+    this.resetScroll();
+    delete this.document.documentElement.dataset['signInPending'];
+    this.document.documentElement.dataset['signInTransition'] = 'up';
+    if (this.signInEntryTimer !== undefined) clearTimeout(this.signInEntryTimer);
+    this.signInEntryTimer = setTimeout(() => {
+      delete this.document.documentElement.dataset['signInTransition'];
+      this.signInEntryTimer = undefined;
+    }, 550);
+  }
+
+  private canAnimate(): boolean {
+    return (
+      this.settings.pageTransitions() &&
+      !this.reducedMotion?.matches &&
+      this.document.visibilityState !== 'hidden'
+    );
+  }
+
   run(from: SiteRoute, to: SiteRoute, update: () => void, animate = true): void {
     const version = ++this.runVersion;
     this.cancel();
     const changesPage = from.page !== to.page;
-    const canAnimate =
-      animate &&
-      this.settings.pageTransitions() &&
-      !this.reducedMotion?.matches &&
-      this.document.visibilityState !== 'hidden';
+    const canAnimate = animate && this.canAnimate();
     if (!changesPage && from.language !== to.language && canAnimate) {
       const wipe = new LanguageWipe(
         this.document,
@@ -137,6 +193,7 @@ export class PageTransitionService implements RouteTransition {
   }
 
   private cancel(commitLocale = false): void {
+    this.cancelSignInEntry();
     const pending = this.pendingRender;
     this.pendingRender = undefined;
     pending?.resolve();

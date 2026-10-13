@@ -1,5 +1,5 @@
-<p class="heading">{{ 'language.label' | translate }}</p>
-<div role="menu" [attr.aria-label]="'language.label' | translate" (keydown)="onKeydown($event)">
+<p class="heading">{{ 'language.choose' | translate }}</p>
+<div role="menu" [attr.aria-label]="'language.choose' | translate" (keydown)="onKeydown($event)">
   @for (language of languages(); track language.code) {
     <button
       type="button"

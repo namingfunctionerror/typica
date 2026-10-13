@@ -462,23 +462,17 @@ for (const width of [1127, 646]) {
     const timed = timedAttempt();
     const api = await mockApi(page, [timed, attempt()]);
     const preparations: unknown[] = [];
-    await page.route('**/api/timed-tests', async (route) => {
+    await page.route('**/api/timed-tests/preview', async (route) => {
       const options = route.request().postDataJSON();
       preparations.push(options);
       await route.fulfill({
         status: 201,
         json: {
           id: '30000000-0000-4000-8000-000000000002',
+          previewToken: 'fixture-preview',
+          expiresAt: Date.now() + 86_400_000,
           options,
-          status: 'ready',
           text: 'река дом лес '.repeat(50).trim(),
-          metrics: null,
-          durationMs: 30_000,
-          serverNow: Date.now(),
-          startedAt: null,
-          deadlineAt: null,
-          submitDeadlineAt: null,
-          maxInputUnits: 1516,
         },
       });
     });

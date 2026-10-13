@@ -85,6 +85,8 @@ for (const viewport of [
   }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.goto('/en/practice/');
+    if (viewport.width === 390)
+      await page.getByRole('button', { name: 'Got it', exact: true }).click();
     await page.locator('.appearance-button').click();
     await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(32, 28, 25)');
     await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(39, 33, 29)');
@@ -99,7 +101,7 @@ for (const viewport of [
     await page.screenshot({ path: testInfo.outputPath('dark-main.png'), animations: 'disabled' });
     await page.locator('.keyboard-handle button').click();
     await page.locator('.language-button').click();
-    const languages = page.getByRole('dialog', { name: 'Text language', exact: true });
+    const languages = page.getByRole('dialog', { name: 'Practice language', exact: true });
     await expect(languages).toHaveCSS('background-color', 'rgb(32, 28, 25)');
     await expect(page.getByRole('menuitemradio', { name: 'English', exact: true })).toHaveCSS(
       'color',

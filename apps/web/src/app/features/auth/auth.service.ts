@@ -10,15 +10,27 @@ import { AppSettingsStore } from '../../state/app-settings.store';
 import { accountCopy, type AccountErrorKey, type AccountNoticeKey } from './account-copy';
 import { RouteService } from '../../routing/route.service';
 import { localeFor } from '../../routing/site-routes';
+import { ToastService } from '../../shared/toast/toast.service';
+import { SignInFeedbackService } from './sign-in-feedback.service';
 
 type Credentials =
   | { identifier: string; password: string }
-  | { email: string; username: string; displayName: string; password: string };
+  | { email: string; displayName: string; password: string };
 type Operation =
-  'login' | 'register' | 'logout' | 'verify' | 'reset' | 'profile' | 'request' | 'resend';
+  | 'login'
+  | 'register'
+  | 'logout'
+  | 'verify'
+  | 'reset'
+  | 'profile'
+  | 'request'
+  | 'resend'
+  | 'currentReset';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly notifications = inject(ToastService);
+  private readonly signInFeedback = inject(SignInFeedbackService);
   private readonly document = inject(DOCUMENT);
   private readonly history = inject(HistoryService);
   private readonly routes = inject(RouteService);
@@ -55,7 +67,9 @@ export class AuthService {
     this.errorKey.set(null);
     try {
       this.session(await apiRequest<AuthSession>('/auth/session'));
+      this.signInFeedback.restore(!!this.user());
     } catch {
+      this.signInFeedback.restore(false);
       this.initialization = undefined;
       this.accountsEnabled.set(false);
       this.errorKey.set('connection');
@@ -72,8 +86,13 @@ export class AuthService {
       );
       this.session(result);
       if (result.verificationDeliveryFailed) this.errorKey.set('emailDelivery');
+      const signedIn = mode === 'login' && !!result.user;
       // Pending accounts keep their guest profile and the in-memory confirmation token.
-      if (result.user?.emailVerified) this.changed(result.profileId, this.routes.returnPath());
+      if (result.user?.emailVerified) {
+        const destination = this.routes.returnPath();
+        if (signedIn) this.signInFeedback.prepareReload(destination);
+        this.changed(result.profileId, destination);
+      } else if (signedIn) this.signInFeedback.show();
     }, mode);
   }
   async logout(): Promise<void> {
@@ -104,6 +123,12 @@ export class AuthService {
       this.noticeKey.set('resetRequested');
     }, 'request');
   }
+  async requestCurrentReset(): Promise<void> {
+    await this.run(async () => {
+      await this.post('/auth/password/request-current', { locale: this.locale() });
+      this.noticeKey.set('currentResetRequested');
+    }, 'currentReset');
+  }
   async resetPassword(token: string, password: string): Promise<void> {
     await this.run(async () => {
       await this.post('/auth/password/reset', { token, password });
@@ -113,7 +138,7 @@ export class AuthService {
       this.changed(session.profileId, `${this.routes.path('account')}?reset=done`);
     }, 'reset');
   }
-  async updateProfile(value: { displayName: string; username: string }): Promise<void> {
+  async updateProfile(value: { displayName: string }): Promise<void> {
     await this.run(async () => {
       this.session(await this.post<AuthSession>('/auth/profile', value));
       this.noticeKey.set('profileSaved');
@@ -122,7 +147,9 @@ export class AuthService {
   async revokeOtherSessions(): Promise<void> {
     await this.run(async () => {
       await this.post('/auth/sessions/revoke');
-      this.noticeKey.set('sessionsRevoked');
+      this.notifications.show(accountCopy(this.settings.language()).notices.sessionsRevoked, {
+        position: 'top',
+      });
     }, 'request');
   }
   async oauth(provider: AuthProvider): Promise<void> {
@@ -164,12 +191,13 @@ export class AuthService {
       if (error instanceof ApiError) {
         let key: AccountErrorKey = 'update';
         if (error.status === 429) key = 'rateLimit';
+        else if (mode === 'currentReset' && error.status >= 500) key = 'resetDelivery';
         else if (mode === 'resend' && error.status >= 500) key = 'emailDelivery';
         else if (mode === 'logout') key = 'signOut';
         else if (mode === 'verify' && [401, 403].includes(error.status)) key = 'wrongAccount';
         else if (['verify', 'reset'].includes(mode ?? '') && error.status === 400)
           key = 'invalidLink';
-        else if (mode === 'profile' && error.status === 409) key = 'usernameConflict';
+        else if (mode === 'profile' && error.status === 400) key = 'displayNamePolicy';
         else if (mode === 'login' && error.status === 401) key = 'credentials';
         else if (mode === 'register')
           key =

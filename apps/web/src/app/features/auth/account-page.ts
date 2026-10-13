@@ -1,12 +1,23 @@
-import { Component, computed, DOCUMENT, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { AuthService } from './auth.service';
 import { RouteService } from '../../routing/route.service';
 import { AppSettingsStore } from '../../state/app-settings.store';
 import { accountCopy } from './account-copy';
 import { takeAccountAction } from './account-token';
+import { DialogBackdrop } from '../../shared/dialog-backdrop/dialog-backdrop';
 
 @Component({
   selector: 'app-account-page',
+  imports: [DialogBackdrop],
   templateUrl: './account-page.html',
   styleUrl: './account-page.scss',
 })
@@ -22,6 +33,9 @@ export class AccountPage {
     'error',
   );
   protected readonly passwordPattern = '(?=.*[0-9])(?=.*[^\\p{L}\\p{N}\\s]).{12,128}';
+  private readonly resetDialog = viewChild<ElementRef<HTMLDialogElement>>('passwordResetDialog');
+  private readonly resetCancel = viewChild<ElementRef<HTMLButtonElement>>('passwordResetCancel');
+  private resetAccountId: string | null = null;
 
   constructor() {
     if (new URLSearchParams(this.document.location.search).get('reset') === 'done') {
@@ -51,7 +65,6 @@ export class AccountPage {
         ? { identifier: String(values.get('identifier')).trim(), password }
         : {
             email: String(values.get('email')).trim(),
-            username: String(values.get('username')).trim(),
             displayName: String(values.get('displayName')).trim(),
             password,
           };
@@ -60,6 +73,35 @@ export class AccountPage {
   protected requestReset(event: Event, form: HTMLFormElement): void {
     const values = this.values(event, form);
     if (values) void this.auth.requestReset(String(values.get('identifier')).trim());
+  }
+  protected openPasswordReset(): void {
+    const user = this.auth.user();
+    const dialog = this.resetDialog()?.nativeElement;
+    if (
+      !user?.emailVerified ||
+      !user.hasPassword ||
+      this.auth.loading() ||
+      !dialog ||
+      this.resetAccountId
+    )
+      return;
+    this.resetAccountId = user.id;
+    dialog.showModal();
+    this.resetCancel()?.nativeElement.focus();
+  }
+  protected closePasswordReset(confirmed = false): void {
+    const dialog = this.resetDialog()?.nativeElement;
+    if (!dialog?.open) return;
+    const sameAccount = this.resetAccountId === this.auth.user()?.id;
+    dialog.close();
+    if (confirmed && sameAccount) void this.auth.requestCurrentReset();
+  }
+  protected cancelPasswordReset(event: Event): void {
+    event.preventDefault();
+    this.closePasswordReset();
+  }
+  protected passwordResetClosed(): void {
+    this.resetAccountId = null;
   }
   protected resetPassword(event: Event, form: HTMLFormElement): void {
     const values = this.values(event, form);
@@ -74,11 +116,12 @@ export class AccountPage {
     if (values)
       void this.auth.updateProfile({
         displayName: String(values.get('displayName')).trim(),
-        username: String(values.get('username')).trim(),
       });
   }
   private values(event: Event, form: HTMLFormElement): FormData | null {
     event.preventDefault();
+    const displayName = form.elements.namedItem('displayName');
+    if (displayName instanceof HTMLInputElement) displayName.value = displayName.value.trim();
     if (this.auth.accountsEnabled() !== true || this.auth.loading() || !form.checkValidity()) {
       form.reportValidity();
       return null;

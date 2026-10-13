@@ -83,12 +83,49 @@
       @if (user.emailVerified) {
         <p class="intro">{{ copy().savedHistory }}</p>
       }
-      <div class="email-status">
-        <span class="email">{{ user.email }}</span>
-        <span class="status-badge" [class.verified]="user.emailVerified">{{
-          user.emailVerified ? copy().emailVerified : copy().emailUnverified
-        }}</span>
-      </div>
+      <h2>{{ copy().profileTitle }}</h2>
+      <form
+        id="profile-form"
+        name="profile"
+        (submit)="updateProfile($event, profileForm)"
+        #profileForm
+      >
+        <label for="profile-email">{{ copy().email }}</label>
+        <input
+          id="profile-email"
+          name="email"
+          type="email"
+          [value]="user.email"
+          autocomplete="section-profile email"
+          disabled
+          aria-describedby="profile-email-status"
+        />
+        <span
+          id="profile-email-status"
+          class="status-badge"
+          [class.verified]="user.emailVerified"
+          >{{ user.emailVerified ? copy().emailVerified : copy().emailUnverified }}</span
+        >
+        @if (user.emailVerified) {
+          <label for="profile-name">{{ copy().name }}</label>
+          <input
+            id="profile-name"
+            name="displayName"
+            [value]="user.displayName"
+            autocomplete="section-profile name"
+            pattern="[^\p{Cc}\p{Zl}\p{Zp}]{3,25}"
+            aria-describedby="profile-name-help"
+            required
+            minlength="3"
+            maxlength="50"
+          />
+          <p class="hint" id="profile-name-help">{{ copy().displayNameHelp }}</p>
+
+          <button class="primary" type="submit" [disabled]="auth.loading()">
+            {{ auth.loading() ? copy().waiting : copy().saveChanges }}
+          </button>
+        }
+      </form>
       @if (!user.emailVerified) {
         <aside class="verification-card">
           <h2>{{ copy().verificationPending }}</h2>
@@ -104,41 +141,6 @@
         </aside>
         <p class="hint pending-hint">{{ copy().notVerifiedSettings }}</p>
       } @else {
-        <h2>{{ copy().profileTitle }}</h2>
-        <form
-          id="profile-form"
-          name="profile"
-          (submit)="updateProfile($event, profileForm)"
-          #profileForm
-        >
-          <label for="profile-name">{{ copy().name }}</label>
-          <input
-            id="profile-name"
-            name="displayName"
-            [value]="user.displayName"
-            autocomplete="section-profile name"
-            required
-            maxlength="80"
-          />
-          <label for="profile-username">{{ copy().username }}</label>
-          <input
-            id="profile-username"
-            name="username"
-            [value]="user.username"
-            autocomplete="section-profile username"
-            required
-            minlength="3"
-            maxlength="40"
-            pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-describedby="profile-username-help"
-          />
-          <p class="hint" id="profile-username-help">{{ copy().usernameHelp }}</p>
-          <button class="primary" type="submit" [disabled]="auth.loading()">
-            {{ auth.loading() ? copy().waiting : copy().saveChanges }}
-          </button>
-        </form>
         <button
           class="secondary session-action"
           type="button"
@@ -148,9 +150,44 @@
           {{ copy().signOutOthers }}
         </button>
         @if (user.hasPassword) {
-          <button type="button" class="text-button" (click)="switchMode('forgot')">
+          <button
+            type="button"
+            class="text-button"
+            [disabled]="auth.loading()"
+            (click)="openPasswordReset()"
+          >
             {{ copy().forgotTitle }}
           </button>
+          <dialog
+            #passwordResetDialog
+            class="password-reset-dialog"
+            aria-labelledby="password-reset-confirm-title"
+            aria-describedby="password-reset-confirm-description"
+            [appDialogBackdrop]="true"
+            (backdropDismiss)="closePasswordReset()"
+            (cancel)="cancelPasswordReset($event)"
+            (close)="passwordResetClosed()"
+          >
+            <h2 id="password-reset-confirm-title">{{ copy().resetConfirmTitle }}</h2>
+            <p id="password-reset-confirm-description">
+              {{ copy().resetConfirmIntro }} <strong>{{ user.email }}</strong
+              >.
+            </p>
+            <div class="dialog-actions">
+              <button
+                #passwordResetCancel
+                type="button"
+                class="secondary"
+                autofocus
+                (click)="closePasswordReset()"
+              >
+                {{ copy().resetConfirmCancel }}
+              </button>
+              <button type="button" class="primary" (click)="closePasswordReset(true)">
+                {{ copy().sendReset }}
+              </button>
+            </div>
+          </dialog>
         }
       }
       <button
@@ -224,23 +261,14 @@
             id="register-name"
             name="displayName"
             autocomplete="section-register name"
-            required
-            maxlength="80"
-          />
-          <label for="register-username">{{ copy().username }}</label>
-          <input
-            id="register-username"
-            name="username"
-            autocomplete="section-register username"
+            pattern="[^\p{Cc}\p{Zl}\p{Zp}]{3,25}"
+            aria-describedby="register-name-help"
             required
             minlength="3"
-            maxlength="40"
-            pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-describedby="register-username-help"
+            maxlength="50"
           />
-          <p class="hint" id="register-username-help">{{ copy().usernameHelp }}</p>
+          <p class="hint" id="register-name-help">{{ copy().displayNameHelp }}</p>
+
           <label for="register-email">{{ copy().email }}</label>
           <input
             id="register-email"

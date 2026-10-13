@@ -13,9 +13,13 @@
     "agreement": "By continuing to use the site, you agree to the use of cookies and local storage.",
     "dismiss": "Got it"
   },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "signedIn": "You're signed in."
+  },
   "language": {
-    "label": "Text language",
-    "choose": "Choose text language"
+    "label": "Practice language",
+    "choose": "Choose practice language"
   },
   "navigation": {
     "label": "Main menu",

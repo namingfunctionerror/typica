@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   HttpException,
   HttpStatus,
@@ -7,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
-import type { TimedTestFinish, TimedTestSnapshot } from '@typica/contracts';
+import type { TimedTestFinish, TimedTestPreview, TimedTestSnapshot } from '@typica/contracts';
 import {
   createTimedSession,
   eraseTimedText,
@@ -24,8 +25,10 @@ import {
 } from '@typica/typing-core';
 import { Database } from './database.js';
 import { resolveTimedMetrics, type StoredTimedSession } from './timed-result.js';
+import { TimedPreviewTokens } from './timed-preview.js';
 
 const READY_LIFETIME_MS = 5 * 60_000;
+const PREVIEW_LIFETIME_MS = 24 * 60 * 60_000;
 // Browsers can throttle timers in a hidden tab for a minute. This is a delivery
 // allowance, not additional typing time; per-action timing is not verifiable here.
 const SUBMIT_GRACE_MS = 120_000;
@@ -65,7 +68,11 @@ function secureRandom(): number {
  */
 @Injectable()
 export class TimedTestsService {
-  constructor(private readonly database: Database) {}
+  private readonly previews: TimedPreviewTokens;
+
+  constructor(private readonly database: Database) {
+    this.previews = new TimedPreviewTokens(database.pool);
+  }
 
   private async now(client: PoolClient): Promise<number> {
     const result = await client.query<{ now: number }>(
@@ -130,10 +137,42 @@ export class TimedTestsService {
     }
   }
 
-  async create(owner: string, options: WordOptions): Promise<TimedTestSnapshot> {
+  async preview(owner: string, options: WordOptions): Promise<TimedTestPreview> {
+    const id = randomUUID();
+    const { text } = generateWords(options, TARGET_WORDS, '', secureRandom);
+    const expiresAt = Date.now() + PREVIEW_LIFETIME_MS;
+    const previewToken = await this.previews.issue({
+      version: 1,
+      id,
+      owner,
+      options,
+      text,
+      expiresAt,
+    });
+    return { id, options, text, previewToken, expiresAt };
+  }
+
+  async create(owner: string, previewToken: string): Promise<TimedTestSnapshot> {
+    const preview = await this.previews.read(previewToken);
     return this.database.transaction(async (client) => {
       owner = await this.database.lockProfile(client, owner);
       const now = await this.now(client);
+      // A guest preview may have been prepared immediately before account sign-in.
+      // The profile lock holds the merge gate while resolving that original owner.
+      const preparedOwner = await client.query<{ id: string }>(
+        'SELECT COALESCE(merged_into_profile_id,id) AS id FROM profiles WHERE id=$1',
+        [preview.owner],
+      );
+      if (preparedOwner.rows[0]?.id !== owner)
+        throw new BadRequestException('Invalid test preview');
+      const existing = await client.query<TimedRow>(
+        'SELECT * FROM timed_attempts WHERE id=$1 AND profile_id=$2 FOR UPDATE',
+        [preview.id, owner],
+      );
+      // A lost create acknowledgement can be retried without abandoning its
+      // attempt, resetting the deadline or consuming the creation rate budget.
+      if (existing.rows[0]) return this.snapshot(existing.rows[0], now, true);
+      if (now >= preview.expiresAt) throw new BadRequestException('Test preview expired');
       const count = await client.query<{ total: number }>(
         'SELECT count(*)::integer AS total FROM timed_attempts WHERE profile_id=$1 AND created_at_ms > $2',
         [owner, now - 60_000],
@@ -144,14 +183,13 @@ export class TimedTestsService {
         "UPDATE timed_attempts SET status='abandoned',updated_at_ms=$2 WHERE profile_id=$1 AND status IN ('ready','running')",
         [owner, now],
       );
-      const target = generateWords(options, TARGET_WORDS, '', secureRandom);
       const row: TimedRow = {
-        id: randomUUID(),
+        id: preview.id,
         profile_id: owner,
         status: 'ready',
         ready_expires_at_ms: now + READY_LIFETIME_MS,
         deadline_at_ms: null,
-        session: createTimedSession(options, target.text),
+        session: createTimedSession(preview.options as WordOptions, preview.text),
         finish_events_hash: null,
         result_metrics: null,
       };

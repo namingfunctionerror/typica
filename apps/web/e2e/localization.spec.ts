@@ -4,14 +4,14 @@ import { chooseInterfaceLanguage, chooseLanguage } from './helpers/language';
 test('changes and persists the text and interface languages independently', async ({ page }) => {
   await page.goto('/en/practice/');
   const language = page.locator('.language-button');
-  await expect(language).toHaveAccessibleName('Choose text language');
+  await expect(language).toHaveAccessibleName('Choose practice language');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveTitle('Typing practice — Typica');
   await expect(page.locator('.language-badge')).toHaveText('en');
   const englishDescription = await page.locator('meta[name="description"]').getAttribute('content');
 
   await chooseLanguage(page, 'ru');
-  await expect(language).toHaveAccessibleName('Choose text language');
+  await expect(language).toHaveAccessibleName('Choose practice language');
   await expect(page.getByRole('button', { name: 'Text', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveTitle('Typing practice — Typica');
@@ -39,7 +39,7 @@ test('changes and persists the text and interface languages independently', asyn
     'content',
     englishDescription!,
   );
-  await expect(language).toHaveAccessibleName('Выбрать язык текста');
+  await expect(language).toHaveAccessibleName('Выбрать язык упражнений');
 
   await chooseLanguage(page, 'en');
   await page.getByRole('button', { name: 'Сбросить и продолжить', exact: true }).click();

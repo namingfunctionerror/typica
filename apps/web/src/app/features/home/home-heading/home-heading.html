@@ -1,0 +1,16 @@
+<h1 [attr.aria-label]="fullHeading()">
+  <span aria-hidden="true">{{ heading() }}</span>
+  @if (name()) {
+    <span aria-hidden="true">, </span
+    ><span class="name" aria-hidden="true">
+      @for (character of characters(); track $index) {
+        <span
+          class="character"
+          [class.typed]="$index < revealed()"
+          [class.current]="$index === revealed()"
+          >{{ character }}</span
+        >
+      }
+    </span>
+  }
+</h1>

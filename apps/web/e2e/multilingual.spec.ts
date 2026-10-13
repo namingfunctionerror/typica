@@ -272,7 +272,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
     await page.goto('/en/practice/');
     await page.locator('.language-button').click();
-    const menu = page.getByRole('dialog', { name: 'Text language', exact: true });
+    const menu = page.getByRole('dialog', { name: 'Practice language', exact: true });
     await expect(menu.getByRole('menuitemradio')).toHaveCount(8);
     const bounds = (await menu.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);

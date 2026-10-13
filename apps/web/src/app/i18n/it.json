@@ -13,9 +13,13 @@
     "agreement": "Continuando a usare il sito, accetti l'uso dei cookie e dell'archiviazione locale.",
     "dismiss": "Ho capito"
   },
+  "toast": {
+    "dismiss": "Chiudi notifica",
+    "signedIn": "Hai effettuato l’accesso."
+  },
   "language": {
-    "label": "Lingua del testo",
-    "choose": "Scegli la lingua del testo"
+    "label": "Lingua degli esercizi",
+    "choose": "Scegli la lingua degli esercizi"
   },
   "navigation": {
     "label": "Menu principale",

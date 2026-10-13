@@ -49,7 +49,7 @@ const pendingRegistration = (cookie, email = `${randomUUID()}@example.test`, ove
   request('/auth/register', {
     method: 'POST',
     cookie,
-    body: { email, username: username(), displayName: 'Test Person', password, ...overrides },
+    body: { email, displayName: 'Test Person', password, ...overrides },
   });
 async function actionMail(email, action) {
   const deadline = Date.now() + 5000;
@@ -324,7 +324,7 @@ test('Google OAuth binds state to the browser, verifies identity, and consumes c
       sub: 'provider-subject',
       email: 'oauth-user@example.test',
       email_verified: true,
-      name: 'OAuth Person',
+      name: '🦊'.repeat(30),
       nonce: url.searchParams.get('nonce'),
       exp: now + 300,
       iat: now,
@@ -351,6 +351,10 @@ test('Google OAuth binds state to the browser, verifies identity, and consumes c
   });
   assert.equal(complete.response.headers.get('location'), '/account?welcome=1');
   assert.match(complete.cookie, /typica_session=/);
+  assert.equal(
+    (await request('/auth/session', { cookie: complete.cookie })).body.user.displayName,
+    '🦊'.repeat(25),
+  );
   assert.equal(
     (await request('/history', { cookie: complete.cookie })).body.items[0].id,
     attempt.id,
@@ -406,7 +410,7 @@ test('pending registrations retain guest ownership and require same-account emai
       await request('/auth/profile', {
         method: 'POST',
         cookie: pending.cookie,
-        body: { displayName: 'Changed', username: 'changed_user' },
+        body: { displayName: 'Changed' },
       })
     ).response.status,
     403,
@@ -498,7 +502,7 @@ test('verification links expire; resend throttles duplicates and invalidates the
   );
 });
 
-test('usernames are normalized and unique; new passwords require length, number and symbol', async () => {
+test('display names allow 3–25 Unicode characters without uniqueness; passwords retain their policy', async () => {
   for (const weak of [
     'short!1',
     'long password no digit!',
@@ -510,37 +514,72 @@ test('usernames are normalized and unique; new passwords require length, number 
     });
     assert.equal(invalid.response.status, 400);
   }
-  for (const invalidUsername of ['ab', '_name', 'space name', 'name@site', 'a'.repeat(41)]) {
-    assert.equal(
-      (
-        await pendingRegistration(undefined, `${randomUUID()}@example.test`, {
-          username: invalidUsername,
-        })
-      ).response.status,
-      400,
-    );
+  for (const name of [
+    'ab',
+    ' '.repeat(3),
+    'a'.repeat(26),
+    '🦊'.repeat(26),
+    'bad\nname',
+    'bad\u0001name',
+    'bad\u2028name',
+  ]) {
+    const invalid = await pendingRegistration(undefined, `${randomUUID()}@example.test`, {
+      displayName: name,
+    });
+    assert.equal(invalid.response.status, 400);
   }
-  const name = `Test_${randomUUID().replaceAll('-', '')}`;
-  const pending = await pendingRegistration(undefined, `${randomUUID()}@example.test`, {
-    username: name,
-  });
+  const email = `${randomUUID()}@example.test`;
+  const pending = await pendingRegistration(undefined, email, { displayName: '  Типист  ' });
   assert.equal(pending.response.status, 201);
-  assert.equal(pending.body.user.username, name.toLowerCase());
-  assert.equal(
-    (
-      await pendingRegistration(undefined, `${randomUUID()}@example.test`, {
-        username: name.toUpperCase(),
-      })
-    ).response.status,
-    409,
-  );
+  assert.equal(pending.body.user.displayName, 'Типист');
+  assert.equal('username' in pending.body.user, false);
+  for (const name of ['Типист', 'abc', 'a'.repeat(25), '🦊'.repeat(25)]) {
+    const valid = await pendingRegistration(undefined, `${randomUUID()}@example.test`, {
+      displayName: name,
+    });
+    assert.equal(valid.response.status, 201);
+    assert.equal(valid.body.user.displayName, name);
+  }
   const logged = await request('/auth/login', {
     method: 'POST',
-    body: { identifier: name.toUpperCase(), password },
+    body: { identifier: email.toUpperCase(), password },
   });
   assert.equal(logged.response.status, 200);
   assert.equal(logged.body.user.id, pending.body.user.id);
   assert.equal(logged.body.user.emailVerified, false);
+});
+
+test('display-name migration normalizes previous names without changing legacy sign-in aliases', async () => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('CREATE TEMP TABLE users (username text, display_name text) ON COMMIT DROP');
+    await client.query(`INSERT INTO users(username,display_name) VALUES
+      ('legacy_one','  Existing Typist  '),('legacy_two','Jo'),
+      ('user_generated','A'),('legacy_long',repeat('x',80)),
+      ('legacy_unicode',repeat('🦊',30)),('legacy_control','Typist' || chr(10) || 'Name')`);
+    await client.query(
+      await readFile(new URL('../migrations/010_display_names.sql', import.meta.url), 'utf8'),
+    );
+    const migrated = await client.query(
+      'SELECT username,display_name FROM users ORDER BY username',
+    );
+    assert.deepEqual(migrated.rows, [
+      { username: 'legacy_control', display_name: 'Typist Name' },
+      { username: 'legacy_long', display_name: 'x'.repeat(25) },
+      { username: 'legacy_one', display_name: 'Existing Typist' },
+      { username: 'legacy_two', display_name: 'legacy_two' },
+      { username: 'legacy_unicode', display_name: '🦊'.repeat(25) },
+      { username: 'user_generated', display_name: 'Typist' },
+    ]);
+    await assert.rejects(
+      client.query("INSERT INTO users VALUES ('invalid','ab')"),
+      /users_display_name_length/,
+    );
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
 });
 
 test('password reset proves mailbox ownership, revokes preregistration sessions and is single-use', async () => {
@@ -609,7 +648,7 @@ test('expired reset links fail and reset does not sign out an unrelated account'
   const current = await register(undefined);
   await request('/auth/password/request', {
     method: 'POST',
-    body: { identifier: target.body.user.username },
+    body: { identifier: target.body.user.email },
   });
   const expired = await actionToken(target.body.user.email, 'reset');
   await pool.query(
@@ -627,7 +666,7 @@ test('expired reset links fail and reset does not sign out an unrelated account'
   );
   await request('/auth/password/request', {
     method: 'POST',
-    body: { identifier: target.body.user.username },
+    body: { identifier: target.body.user.email },
   });
   const token = await actionToken(target.body.user.email, 'reset');
   const reset = await request('/auth/password/reset', {
@@ -644,21 +683,154 @@ test('expired reset links fail and reset does not sign out an unrelated account'
   assert.equal((await request('/auth/session', { cookie: target.cookie })).body.user, null);
 });
 
+test('profile reset derives its recipient from the current verified account and reports delivery', async () => {
+  assert.equal(
+    (await request('/auth/password/request-current', { method: 'POST', body: {} })).response.status,
+    401,
+  );
+  const pending = await pendingRegistration(undefined);
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: pending.cookie,
+        body: {},
+      })
+    ).response.status,
+    403,
+  );
+  const account = await register(undefined);
+  const other = await register(undefined);
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: account.cookie,
+        body: { identifier: other.body.user.email },
+      })
+    ).response.status,
+    400,
+  );
+  const sent = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: { locale: 'ru' },
+  });
+  assert.equal(sent.response.status, 200);
+  assert.deepEqual(sent.body, { status: 'sent' });
+  const token = await actionToken(account.body.user.email, 'reset');
+  assert.ok(!JSON.stringify(sent.body).includes(token));
+  assert.match(
+    (await actionMail(account.body.user.email, 'reset')).url,
+    /\/ru\/account\/\?action=reset#token=/,
+  );
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM account_action_tokens WHERE user_id=$1 AND purpose='reset'", [
+        other.body.user.id,
+      ])
+    ).rowCount,
+    0,
+  );
+  const duplicate = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: {},
+  });
+  assert.equal(duplicate.response.status, 200);
+  assert.equal(await actionToken(account.body.user.email, 'reset'), token);
+  await request('/auth/logout', { method: 'POST', cookie: account.cookie, body: {} });
+  assert.equal(
+    (
+      await request('/auth/password/request-current', {
+        method: 'POST',
+        cookie: account.cookie,
+        body: {},
+      })
+    ).response.status,
+    401,
+  );
+});
+
+test('profile reset reports mail delivery failure and allows a retry', async () => {
+  const account = await register(undefined);
+  const { writeFile } = await import('node:fs/promises');
+  const blocker = join(mailDirectory, 'reset-blocker');
+  await writeFile(blocker, 'blocked', { mode: 0o600 });
+  const previous = process.env.AUTH_MAIL_DIR;
+  process.env.AUTH_MAIL_DIR = blocker;
+  let failed;
+  try {
+    failed = await request('/auth/password/request-current', {
+      method: 'POST',
+      cookie: account.cookie,
+      body: {},
+    });
+  } finally {
+    process.env.AUTH_MAIL_DIR = previous;
+    await rm(blocker);
+  }
+  assert.equal(failed.response.status, 503);
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM account_action_tokens WHERE user_id=$1 AND purpose='reset'", [
+        account.body.user.id,
+      ])
+    ).rowCount,
+    0,
+  );
+  const retry = await request('/auth/password/request-current', {
+    method: 'POST',
+    cookie: account.cookie,
+    body: {},
+  });
+  assert.equal(retry.response.status, 200);
+  assert.ok(await actionMail(account.body.user.email, 'reset'));
+});
+
 test('verified account settings update names and revoke only other sessions; old passwords still log in', async () => {
   const account = await register(undefined);
   const other = await request('/auth/login', {
     method: 'POST',
-    body: { identifier: account.body.user.username, password },
+    body: { identifier: account.body.user.email, password },
   });
-  const changedName = username();
+  const legacyAlias = username();
+  await pool.query('UPDATE users SET username=$2 WHERE id=$1', [account.body.user.id, legacyAlias]);
   const updated = await request('/auth/profile', {
     method: 'POST',
     cookie: account.cookie,
-    body: { displayName: 'New display name', username: changedName },
+    body: { displayName: 'New display name' },
   });
   assert.equal(updated.response.status, 200);
   assert.equal(updated.body.user.displayName, 'New display name');
-  assert.equal(updated.body.user.username, changedName);
+  assert.equal('username' in updated.body.user, false);
+  assert.equal(
+    (await pool.query('SELECT username FROM users WHERE id=$1', [account.body.user.id])).rows[0]
+      .username,
+    legacyAlias,
+  );
+  for (const displayName of ['ab', 'a'.repeat(26)]) {
+    assert.equal(
+      (
+        await request('/auth/profile', {
+          method: 'POST',
+          cookie: account.cookie,
+          body: { displayName },
+        })
+      ).response.status,
+      400,
+    );
+  }
+  assert.equal(
+    (
+      await request('/auth/profile', {
+        method: 'POST',
+        cookie: account.cookie,
+        body: { displayName: 'New display name', username: 'forbidden_alias' },
+      })
+    ).response.status,
+    400,
+  );
   const revoke = await request('/auth/sessions/revoke', {
     method: 'POST',
     cookie: account.cookie,
@@ -677,7 +849,7 @@ test('verified account settings update names and revoke only other sessions; old
   ]);
   const legacy = await request('/auth/login', {
     method: 'POST',
-    body: { identifier: changedName, password: 'legacy password' },
+    body: { identifier: legacyAlias.toUpperCase(), password: 'legacy password' },
   });
   assert.equal(legacy.response.status, 200);
 });
