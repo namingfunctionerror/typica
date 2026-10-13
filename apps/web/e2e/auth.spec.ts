@@ -71,13 +71,12 @@ test.describe('accounts', { tag: '@real-api' }, () => {
       .toBe(true);
     return url;
   }
-  async function register(page: Page, email: string, username: string, password: string) {
+  async function register(page: Page, email: string, password: string) {
     await page
       .locator('.tabs')
       .getByRole('button', { name: 'Create account', exact: true })
       .click();
-    await page.getByLabel('Name', { exact: true }).fill('Test Typist');
-    await page.getByLabel('Username', { exact: true }).fill(username);
+    await page.getByLabel('Display name', { exact: true }).fill('Test Typist');
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     const response = page.waitForResponse((value) => value.url().endsWith('/api/auth/register'));
@@ -98,17 +97,20 @@ test.describe('accounts', { tag: '@real-api' }, () => {
   }, testInfo) => {
     const id = randomUUID().replaceAll('-', '');
     const email = `e2e-${id}@example.test`;
-    const username = `typist_${id}`;
     const password = 'private-test-password1!';
     const saved = await practice(page);
     const guestProfile = (await session(page)).profileId;
     await page.locator('.account-button:visible').click();
-    await register(page, email, username, password);
+    await register(page, email, password);
     const pending = await session(page);
     expect(pending.user?.emailVerified).toBe(false);
     expect(pending.profileId).toBe(guestProfile);
     expect((await context.cookies()).some((cookie) => cookie.name === 'typica_guest')).toBe(true);
-    await expect(page.locator('#profile-form')).toHaveCount(0);
+    await expect(page.locator('#profile-email')).toHaveValue(email);
+    await expect(page.locator('#profile-email')).toBeDisabled();
+    await expect(
+      page.locator('#profile-form input:not(:disabled), #profile-form button'),
+    ).toHaveCount(0);
     await expect(page.getByText('A little practice, every day')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Continue practicing' })).toHaveCount(0);
     await page.screenshot({
@@ -140,14 +142,11 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     expect(
       (await context.cookies()).find((cookie) => cookie.name === 'typica_session'),
     ).toMatchObject({ httpOnly: true, path: '/api', sameSite: 'Lax' });
-    await page.getByLabel('Name', { exact: true }).fill('Updated Typist');
-    const renamed = `renamed_${id.slice(0, 30)}`;
-    await page.getByLabel('Username', { exact: true }).fill(renamed);
+    await page.getByLabel('Display name', { exact: true }).fill('Updated Typist');
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('status')).toHaveText('Profile saved.');
     expect((await session(page)).user).toMatchObject({
       displayName: 'Updated Typist',
-      username: renamed,
     });
 
     const other = await browser.newContext({
@@ -157,7 +156,7 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     const second = await other.newPage();
     try {
       await second.goto('/en/account/');
-      await login(second, renamed.toUpperCase(), password);
+      await login(second, email.toUpperCase(), password);
       await expect(second).toHaveURL(/\/en\/$/);
       expect((await session(second)).user?.id).toBe(account.user?.id);
       await page.getByRole('button', { name: 'Sign out other sessions' }).click();
@@ -191,16 +190,15 @@ test.describe('accounts', { tag: '@real-api' }, () => {
   }, testInfo) => {
     const id = randomUUID().replaceAll('-', '');
     const email = `reset-${id}@example.test`;
-    const username = `reset_${id}`;
     const password = 'initial-password123!';
     const replacement = 'replacement-password123!';
     await page.goto('/en/account/');
-    await register(page, email, username, password);
+    await register(page, email, password);
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.locator('#login-form')).toBeVisible();
     await page.getByRole('button', { name: 'Forgot password?' }).click();
     await expect(page.locator('#recovery-form')).toBeVisible();
-    await page.getByLabel('Email or username', { exact: true }).fill(username);
+    await page.getByLabel('Email or username', { exact: true }).fill(email);
     await page.getByRole('button', { name: 'Send reset link', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetRequested);
     const link = await mailLink(email, 'reset');
@@ -220,9 +218,9 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     await expect(page.locator('#login-form')).toBeVisible();
     await expect(page.getByRole('status')).toHaveText(accountCopy('en').notices.resetDone);
     expect((await session(page)).user).toBeNull();
-    await login(page, username, password);
+    await login(page, email, password);
     await expect(page.getByRole('alert')).toHaveText(accountCopy('en').errors.credentials);
-    await login(page, username, replacement);
+    await login(page, email, replacement);
     await expect(page).toHaveURL(/\/en\/$/);
     expect((await session(page)).user?.emailVerified).toBe(true);
     await page.goto(link);
@@ -264,7 +262,7 @@ test.describe('accounts', { tag: '@real-api' }, () => {
         .locator('.tabs')
         .getByRole('button', { name: copy.createAccount, exact: true })
         .click();
-      await expect(page.getByLabel(copy.username, { exact: true })).toHaveValue('');
+      await expect(page.getByLabel(copy.name, { exact: true })).toHaveValue('');
       await expect(page.getByLabel(copy.email, { exact: true })).toHaveValue('');
       await expect(page.getByLabel(copy.password, { exact: true })).toHaveValue('');
       await expect(page.getByLabel(copy.password, { exact: true })).toHaveAttribute(

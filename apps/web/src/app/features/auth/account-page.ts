@@ -51,7 +51,6 @@ export class AccountPage {
         ? { identifier: String(values.get('identifier')).trim(), password }
         : {
             email: String(values.get('email')).trim(),
-            username: String(values.get('username')).trim(),
             displayName: String(values.get('displayName')).trim(),
             password,
           };
@@ -74,11 +73,12 @@ export class AccountPage {
     if (values)
       void this.auth.updateProfile({
         displayName: String(values.get('displayName')).trim(),
-        username: String(values.get('username')).trim(),
       });
   }
   private values(event: Event, form: HTMLFormElement): FormData | null {
     event.preventDefault();
+    const displayName = form.elements.namedItem('displayName');
+    if (displayName instanceof HTMLInputElement) displayName.value = displayName.value.trim();
     if (this.auth.accountsEnabled() !== true || this.auth.loading() || !form.checkValidity()) {
       form.reportValidity();
       return null;

@@ -113,24 +113,14 @@
             name="displayName"
             [value]="user.displayName"
             autocomplete="section-profile name"
-            required
-            maxlength="80"
-          />
-          <label for="profile-username">{{ copy().username }}</label>
-          <input
-            id="profile-username"
-            name="username"
-            [value]="user.username"
-            autocomplete="section-profile username"
+            pattern="[^\p{Cc}\p{Zl}\p{Zp}]{3,25}"
+            aria-describedby="profile-name-help"
             required
             minlength="3"
-            maxlength="40"
-            pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-describedby="profile-username-help"
+            maxlength="50"
           />
-          <p class="hint" id="profile-username-help">{{ copy().usernameHelp }}</p>
+          <p class="hint" id="profile-name-help">{{ copy().displayNameHelp }}</p>
+
           <button class="primary" type="submit" [disabled]="auth.loading()">
             {{ auth.loading() ? copy().waiting : copy().saveChanges }}
           </button>
@@ -236,23 +226,14 @@
             id="register-name"
             name="displayName"
             autocomplete="section-register name"
-            required
-            maxlength="80"
-          />
-          <label for="register-username">{{ copy().username }}</label>
-          <input
-            id="register-username"
-            name="username"
-            autocomplete="section-register username"
+            pattern="[^\p{Cc}\p{Zl}\p{Zp}]{3,25}"
+            aria-describedby="register-name-help"
             required
             minlength="3"
-            maxlength="40"
-            pattern="[A-Za-z0-9][A-Za-z0-9_]{2,39}"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-describedby="register-username-help"
+            maxlength="50"
           />
-          <p class="hint" id="register-username-help">{{ copy().usernameHelp }}</p>
+          <p class="hint" id="register-name-help">{{ copy().displayNameHelp }}</p>
+
           <label for="register-email">{{ copy().email }}</label>
           <input
             id="register-email"

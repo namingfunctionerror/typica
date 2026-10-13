@@ -21,11 +21,15 @@ import { parse } from './validation.js';
 import { readConfig } from './config.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
-const username = z
+const displayName = z
   .string()
   .trim()
-  .toLowerCase()
-  .regex(/^[a-z0-9][a-z0-9_]{2,39}$/);
+  .max(50)
+  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}]+$/u)
+  .refine((value) => {
+    const length = Array.from(value).length;
+    return length >= 3 && length <= 25;
+  }, 'Display name must contain 3–25 characters');
 const identifier = z.string().trim().toLowerCase().min(1).max(254);
 const strongPassword = z
   .string()
@@ -77,10 +81,9 @@ export class AuthController {
         z
           .object({
             email,
-            username,
             locale,
             password: strongPassword,
-            displayName: z.string().trim().min(1).max(80),
+            displayName,
           })
           .strict(),
         body,
@@ -154,10 +157,7 @@ export class AuthController {
   @Post('profile')
   @HttpCode(200)
   profile(@Req() request: Request, @Body() body: unknown) {
-    return this.auth.updateProfile(
-      request,
-      parse(z.object({ displayName: z.string().trim().min(1).max(80), username }).strict(), body),
-    );
+    return this.auth.updateProfile(request, parse(z.object({ displayName }).strict(), body));
   }
   @Post('sessions/revoke')
   @HttpCode(200)

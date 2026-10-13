@@ -100,7 +100,6 @@ describe('AuthService account boundaries', () => {
     expect(
       await service.submit('register', {
         email: 'reader@example.test',
-        username: 'reader',
         displayName: 'Reader',
         password: 'password',
       }),
@@ -135,7 +134,6 @@ describe('AuthService account boundaries', () => {
               id: 'user',
               email: 'user@example.test',
               displayName: 'User',
-              username: 'user',
               emailVerified: true,
               hasPassword: true,
             },
@@ -175,7 +173,6 @@ describe('AuthService account boundaries', () => {
               user: {
                 id: 'pending',
                 email: 'pending@example.test',
-                username: 'pending',
                 displayName: 'Pending',
                 emailVerified: false,
                 hasPassword: true,
@@ -191,7 +188,6 @@ describe('AuthService account boundaries', () => {
     localStorage.setItem('typica.history-owner.v1', 'guest-profile');
     await service.submit('register', {
       email: 'pending@example.test',
-      username: 'pending',
       displayName: 'Pending',
       password: 'long-password1!',
     });
@@ -203,7 +199,6 @@ describe('AuthService account boundaries', () => {
       expect.objectContaining({
         body: JSON.stringify({
           email: 'pending@example.test',
-          username: 'pending',
           displayName: 'Pending',
           password: 'long-password1!',
           locale: 'en',
@@ -221,7 +216,6 @@ describe('AuthService account boundaries', () => {
               user: {
                 id: 'pending',
                 email: 'pending@example.test',
-                username: 'pending',
                 displayName: 'Pending',
                 emailVerified: false,
                 hasPassword: true,
@@ -237,7 +231,6 @@ describe('AuthService account boundaries', () => {
     const { service, assign, language } = setup();
     await service.submit('register', {
       email: 'pending@example.test',
-      username: 'pending',
       displayName: 'Pending',
       password: 'long-password1!',
     });

@@ -28,6 +28,15 @@ const GUEST_COOKIE = 'typica_guest';
 const SESSION_COOKIE = 'typica_session';
 const OAUTH_COOKIE = 'typica_oauth';
 const AGE_MS = 30 * 24 * 60 * 60 * 1000;
+/** Provider names obey the same length bounds as names entered in the profile. */
+const providerDisplayName = (name: string | undefined, email: string): string => {
+  const normalized = Array.from(
+    (name || email.split('@')[0]).replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ').trim(),
+  )
+    .slice(0, 25)
+    .join('');
+  return Array.from(normalized).length >= 3 ? normalized : 'Typist';
+};
 interface UserRow {
   id: string;
   profile_id: string;
@@ -44,7 +53,6 @@ const userOf = (row: UserRow): AuthUser => ({
   id: row.id,
   email: row.email,
   displayName: row.display_name,
-  username: row.username,
   emailVerified: Boolean(row.email_verified_at),
   hasPassword: Boolean(row.password_hash),
 });
@@ -201,7 +209,6 @@ export class AuthService {
     name: string,
     password: string | null,
     guestId: string | null,
-    username?: string,
     verified = false,
   ): Promise<UserRow> {
     await client.query('SELECT pg_advisory_xact_lock(19770419)');
@@ -235,7 +242,7 @@ export class AuthService {
         email,
         name,
         password,
-        username ?? `user_${randomUUID().replaceAll('-', '')}`,
+        `user_${randomUUID().replaceAll('-', '')}`,
         verified ? new Date() : null,
       ],
     );
@@ -315,7 +322,6 @@ export class AuthService {
     response: Response,
     value: {
       email: string;
-      username: string;
       password: string;
       displayName: string;
       locale?: string;
@@ -329,14 +335,7 @@ export class AuthService {
       const result = await this.database.transaction(async (client) => {
         // The mailbox is not proved yet: keep practice under its separate guest
         // cookie and do not attach it to a potentially preregistered email account.
-        const user = await this.createUser(
-          client,
-          value.email,
-          value.displayName,
-          password,
-          null,
-          value.username,
-        );
+        const user = await this.createUser(client, value.email, value.displayName, password, null);
         return { user, token: await this.issueSession(client, user) };
       });
       const session = this.finishSession(
@@ -354,7 +353,7 @@ export class AuthService {
       return session;
     } catch (error) {
       if ((error as { code?: string }).code === '23505')
-        throw new ConflictException('Email or username is unavailable. Try signing in.');
+        throw new ConflictException('Email is unavailable. Try signing in.');
       throw error;
     }
   }
@@ -582,33 +581,24 @@ export class AuthService {
     this.enqueueAccountMail(resetUser, 'password-changed');
     return { status: 'reset' };
   }
-  async updateProfile(
-    request: Request,
-    value: { displayName: string; username: string },
-  ): Promise<AuthSession> {
+  async updateProfile(request: Request, value: { displayName: string }): Promise<AuthSession> {
     const session = await this.requireAccount(request);
     await this.rateLimit(request, session.email);
-    try {
-      const user = await this.database.transaction(async (client) => {
-        await client.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [session.id]);
-        await this.assertCurrentSession(client, request, session.id);
-        const result = await client.query<UserRow>(
-          'UPDATE users SET display_name=$2,username=$3 WHERE id=$1 RETURNING *',
-          [session.id, value.displayName, value.username],
-        );
-        return result.rows[0];
-      });
-      return {
-        accountsEnabled: this.accountsEnabled,
-        user: userOf(user),
-        profileId: user.profile_id,
-        providers: configuredProviders(),
-      };
-    } catch (error) {
-      if ((error as { code?: string }).code === '23505')
-        throw new ConflictException('Username is unavailable');
-      throw error;
-    }
+    const user = await this.database.transaction(async (client) => {
+      await client.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [session.id]);
+      await this.assertCurrentSession(client, request, session.id);
+      const result = await client.query<UserRow>(
+        'UPDATE users SET display_name=$2 WHERE id=$1 RETURNING *',
+        [session.id, value.displayName],
+      );
+      return result.rows[0];
+    });
+    return {
+      accountsEnabled: this.accountsEnabled,
+      user: userOf(user),
+      profileId: user.profile_id,
+      providers: configuredProviders(),
+    };
   }
   async revokeOtherSessions(request: Request): Promise<{ revoked: number }> {
     const session = await this.requireAccount(request);
@@ -767,7 +757,7 @@ export class AuthService {
           const recovered = await client.query<UserRow>(
             `UPDATE users SET email_verified_at=now(),password_hash=NULL,
             display_name=$2 WHERE id=$1 RETURNING *`,
-            [pending.id, identity.name || identity.email.split('@')[0]],
+            [pending.id, providerDisplayName(identity.name, identity.email)],
           );
           user = recovered.rows[0];
           await client.query('DELETE FROM user_sessions WHERE user_id=$1', [user.id]);
@@ -777,10 +767,9 @@ export class AuthService {
           user = await this.createUser(
             client,
             identity.email,
-            identity.name || identity.email.split('@')[0],
+            providerDisplayName(identity.name, identity.email),
             null,
             guest,
-            undefined,
             true,
           );
         }

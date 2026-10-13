@@ -13,7 +13,7 @@ import { localeFor } from '../../routing/site-routes';
 
 type Credentials =
   | { identifier: string; password: string }
-  | { email: string; username: string; displayName: string; password: string };
+  | { email: string; displayName: string; password: string };
 type Operation =
   'login' | 'register' | 'logout' | 'verify' | 'reset' | 'profile' | 'request' | 'resend';
 
@@ -113,7 +113,7 @@ export class AuthService {
       this.changed(session.profileId, `${this.routes.path('account')}?reset=done`);
     }, 'reset');
   }
-  async updateProfile(value: { displayName: string; username: string }): Promise<void> {
+  async updateProfile(value: { displayName: string }): Promise<void> {
     await this.run(async () => {
       this.session(await this.post<AuthSession>('/auth/profile', value));
       this.noticeKey.set('profileSaved');
@@ -169,7 +169,7 @@ export class AuthService {
         else if (mode === 'verify' && [401, 403].includes(error.status)) key = 'wrongAccount';
         else if (['verify', 'reset'].includes(mode ?? '') && error.status === 400)
           key = 'invalidLink';
-        else if (mode === 'profile' && error.status === 409) key = 'usernameConflict';
+        else if (mode === 'profile' && error.status === 400) key = 'displayNamePolicy';
         else if (mode === 'login' && error.status === 401) key = 'credentials';
         else if (mode === 'register')
           key =

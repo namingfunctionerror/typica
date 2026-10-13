@@ -22,6 +22,7 @@ const auth = {
   submit: vi.fn().mockResolvedValue(undefined),
   clearError: vi.fn(),
   verifyEmail: vi.fn(),
+  updateProfile: vi.fn().mockResolvedValue(undefined),
 };
 
 describe('AccountPage', () => {
@@ -144,7 +145,6 @@ describe('AccountPage', () => {
       'section-register new-password',
     );
     fill('displayName', 'Test Typist');
-    fill('username', 'test_typist');
     fill('email', 'test@example.test');
     for (const password of [
       'short1!',
@@ -160,7 +160,6 @@ describe('AccountPage', () => {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(auth.submit).toHaveBeenCalledWith('register', {
       displayName: 'Test Typist',
-      username: 'test_typist',
       email: 'test@example.test',
       password: 'a long password1!',
     });
@@ -173,7 +172,6 @@ describe('AccountPage', () => {
     auth.user.set({
       id: '1',
       email: 'reader@example.test',
-      username: 'reader',
       displayName: 'Reader',
       emailVerified: false,
       hasPassword: true,
@@ -193,7 +191,6 @@ describe('AccountPage', () => {
       auth.user.set({
         id: '1',
         email: 'reader@example.test',
-        username: 'reader',
         displayName: 'Reader',
         emailVerified,
         hasPassword: true,
@@ -210,4 +207,37 @@ describe('AccountPage', () => {
       fixture.destroy();
     },
   );
+
+  it('submits one display name and validates the 3–25 character range after trimming', () => {
+    auth.user.set({
+      id: '1',
+      email: 'reader@example.test',
+      displayName: 'Reader',
+      emailVerified: true,
+      hasPassword: true,
+    });
+    const fixture = TestBed.createComponent(AccountPage);
+    fixture.detectChanges();
+    const form = fixture.nativeElement.querySelector('#profile-form') as HTMLFormElement;
+    const name = form.elements.namedItem('displayName') as HTMLInputElement;
+    expect(form.elements.namedItem('username')).toBeNull();
+    for (const value of [
+      'ab',
+      '  a  ',
+      'a'.repeat(26),
+      '🦊'.repeat(26),
+      'bad\u0001name',
+      'bad\u2028name',
+    ]) {
+      name.value = value;
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      expect(auth.updateProfile).not.toHaveBeenCalled();
+    }
+    for (const value of ['abc', 'a'.repeat(25), '🦊'.repeat(25), '  Типист  ']) {
+      name.value = value;
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      expect(auth.updateProfile).toHaveBeenLastCalledWith({ displayName: value.trim() });
+    }
+    fixture.destroy();
+  });
 });

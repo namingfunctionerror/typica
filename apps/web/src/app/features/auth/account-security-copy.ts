@@ -2,8 +2,7 @@ import type { Language } from '../../i18n/languages';
 
 export interface AccountSecurityCopy {
   identifier: string;
-  username: string;
-  usernameHelp: string;
+  displayNameHelp: string;
   passwordHelp: string;
   forgotPassword: string;
   forgotTitle: string;
@@ -32,7 +31,7 @@ export interface AccountSecurityCopy {
   >;
   securityErrors: Record<
     | 'passwordPolicy'
-    | 'usernameConflict'
+    | 'displayNamePolicy'
     | 'invalidLink'
     | 'wrongAccount'
     | 'update'
@@ -45,8 +44,7 @@ export interface AccountSecurityCopy {
 export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   en: {
     identifier: 'Email or username',
-    username: 'Username',
-    usernameHelp: '3–40 letters, numbers or underscores. Start with a letter or number.',
+    displayNameHelp: 'Use 3–25 characters. This is how your name appears in Typica.',
     passwordHelp: 'At least 12 characters, including a number and a special character.',
     forgotPassword: 'Forgot password?',
     forgotTitle: 'Reset your password',
@@ -81,7 +79,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'We couldn’t send the confirmation email. Your account is saved; please try sending it again.',
       passwordPolicy: 'Use at least 12 characters, including a number and a special character.',
-      usernameConflict: 'This username is already in use. Choose another one.',
+      displayNamePolicy: 'Use a display name with 3–25 characters.',
       invalidLink: 'This link is invalid or has expired. Request a new one.',
       wrongAccount: 'Sign in to the account this confirmation email was sent to.',
       update: 'Unable to complete this action. Please try again.',
@@ -90,9 +88,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   es: {
     identifier: 'Correo electrónico o nombre de usuario',
-    username: 'Nombre de usuario',
-    usernameHelp:
-      'De 3 a 40 letras latinas, números o guiones bajos. Empieza con una letra o un número.',
+    displayNameHelp: 'Usa de 3 a 25 caracteres. Así se mostrará tu nombre en Typica.',
     passwordHelp: 'Al menos 12 caracteres, incluidos un número y un carácter especial.',
     forgotPassword: '¿Olvidaste tu contraseña?',
     forgotTitle: 'Restablece tu contraseña',
@@ -129,7 +125,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'No hemos podido enviar el correo de confirmación. Tu cuenta está guardada; vuelve a enviarlo.',
       passwordPolicy: 'Usa al menos 12 caracteres, incluidos un número y un carácter especial.',
-      usernameConflict: 'Este nombre de usuario ya está en uso. Elige otro.',
+      displayNamePolicy: 'Usa un nombre para mostrar de 3 a 25 caracteres.',
       invalidLink: 'El enlace no es válido o ha caducado. Solicita otro.',
       wrongAccount: 'Inicia sesión en la cuenta a la que se envió este correo de confirmación.',
       update: 'No se ha podido completar la acción. Inténtalo de nuevo.',
@@ -138,9 +134,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   pt: {
     identifier: 'E-mail ou nome de usuário',
-    username: 'Nome de usuário',
-    usernameHelp:
-      'De 3 a 40 letras sem acento, números ou sublinhados. Comece com uma letra ou número.',
+    displayNameHelp: 'Use de 3 a 25 caracteres. É assim que seu nome aparece no Typica.',
     passwordHelp: 'Pelo menos 12 caracteres, incluindo um número e um caractere especial.',
     forgotPassword: 'Esqueceu a senha?',
     forgotTitle: 'Redefina sua senha',
@@ -176,7 +170,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Não foi possível enviar o e-mail de confirmação. Sua conta foi salva; tente reenviar.',
       passwordPolicy: 'Use pelo menos 12 caracteres, incluindo um número e um caractere especial.',
-      usernameConflict: 'Este nome de usuário já está em uso. Escolha outro.',
+      displayNamePolicy: 'Use um nome de exibição com 3 a 25 caracteres.',
       invalidLink: 'Este link é inválido ou expirou. Solicite outro.',
       wrongAccount: 'Entre na conta que recebeu este e-mail de confirmação.',
       update: 'Não foi possível concluir esta ação. Tente novamente.',
@@ -185,9 +179,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   'pt-PT': {
     identifier: 'E-mail ou nome de utilizador',
-    username: 'Nome de utilizador',
-    usernameHelp:
-      'De 3 a 40 letras sem acentos, números ou sublinhados. Começa com uma letra ou um número.',
+    displayNameHelp: 'Usa de 3 a 25 caracteres. É assim que o teu nome aparece no Typica.',
     passwordHelp: 'Pelo menos 12 caracteres, incluindo um número e um carácter especial.',
     forgotPassword: 'Esqueceste-te da palavra-passe?',
     forgotTitle: 'Repõe a tua palavra-passe',
@@ -224,7 +216,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Não foi possível enviar o e-mail de confirmação. A tua conta foi guardada; tenta reenviar.',
       passwordPolicy: 'Usa pelo menos 12 caracteres, incluindo um número e um carácter especial.',
-      usernameConflict: 'Este nome de utilizador já está em uso. Escolhe outro.',
+      displayNamePolicy: 'Usa um nome de apresentação com 3 a 25 caracteres.',
       invalidLink: 'Esta ligação é inválida ou expirou. Pede uma nova.',
       wrongAccount: 'Inicia sessão na conta que recebeu este e-mail de confirmação.',
       update: 'Não foi possível concluir esta ação. Tenta novamente.',
@@ -233,9 +225,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   it: {
     identifier: 'Email o nome utente',
-    username: 'Nome utente',
-    usernameHelp:
-      'Da 3 a 40 lettere latine, numeri o trattini bassi. Inizia con una lettera o un numero.',
+    displayNameHelp: 'Usa da 3 a 25 caratteri. Il tuo nome apparirà così in Typica.',
     passwordHelp: 'Almeno 12 caratteri, inclusi un numero e un carattere speciale.',
     forgotPassword: 'Password dimenticata?',
     forgotTitle: 'Reimposta la password',
@@ -271,7 +261,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Impossibile inviare l’email di conferma. Il tuo account è stato salvato; prova a inviarla di nuovo.',
       passwordPolicy: 'Usa almeno 12 caratteri, inclusi un numero e un carattere speciale.',
-      usernameConflict: 'Questo nome utente è già in uso. Scegline un altro.',
+      displayNamePolicy: 'Usa un nome visualizzato da 3 a 25 caratteri.',
       invalidLink: 'Il link non è valido o è scaduto. Richiedine uno nuovo.',
       wrongAccount: 'Accedi all’account che ha ricevuto questa email di conferma.',
       update: 'Impossibile completare questa azione. Riprova.',
@@ -280,9 +270,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   de: {
     identifier: 'E-Mail oder Benutzername',
-    username: 'Benutzername',
-    usernameHelp:
-      '3–40 lateinische Buchstaben, Ziffern oder Unterstriche. Beginne mit einem Buchstaben oder einer Ziffer.',
+    displayNameHelp: 'Verwende 3–25 Zeichen. So wird dein Name in Typica angezeigt.',
     passwordHelp: 'Mindestens 12 Zeichen, darunter eine Ziffer und ein Sonderzeichen.',
     forgotPassword: 'Passwort vergessen?',
     forgotTitle: 'Passwort zurücksetzen',
@@ -321,7 +309,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Die Bestätigungsmail konnte nicht gesendet werden. Dein Konto wurde gespeichert; versuche es erneut.',
       passwordPolicy: 'Verwende mindestens 12 Zeichen, darunter eine Ziffer und ein Sonderzeichen.',
-      usernameConflict: 'Dieser Benutzername ist bereits vergeben. Wähle einen anderen.',
+      displayNamePolicy: 'Verwende einen Anzeigenamen mit 3–25 Zeichen.',
       invalidLink: 'Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an.',
       wrongAccount: 'Melde dich bei dem Konto an, an das diese Bestätigungsmail gesendet wurde.',
       update: 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.',
@@ -330,9 +318,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   fr: {
     identifier: 'E-mail ou nom d’utilisateur',
-    username: 'Nom d’utilisateur',
-    usernameHelp:
-      'De 3 à 40 lettres latines, chiffres ou tirets bas. Commencez par une lettre ou un chiffre.',
+    displayNameHelp: 'Utilisez de 3 à 25 caractères. Votre nom apparaîtra ainsi dans Typica.',
     passwordHelp: 'Au moins 12 caractères, dont un chiffre et un caractère spécial.',
     forgotPassword: 'Mot de passe oublié ?',
     forgotTitle: 'Réinitialiser le mot de passe',
@@ -370,7 +356,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Impossible d’envoyer l’e-mail de confirmation. Votre compte est enregistré ; essayez de le renvoyer.',
       passwordPolicy: 'Utilisez au moins 12 caractères, dont un chiffre et un caractère spécial.',
-      usernameConflict: 'Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.',
+      displayNamePolicy: 'Utilisez un nom affiché de 3 à 25 caractères.',
       invalidLink: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',
       wrongAccount: 'Connectez-vous au compte qui a reçu cet e-mail de confirmation.',
       update: 'Impossible de terminer cette action. Veuillez réessayer.',
@@ -379,9 +365,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
   },
   ru: {
     identifier: 'Почта или имя пользователя',
-    username: 'Имя пользователя',
-    usernameHelp:
-      'От 3 до 40 латинских букв, цифр или знаков подчёркивания. Начните с буквы или цифры.',
+    displayNameHelp: 'От 3 до 25 символов. Так ваше имя будет выглядеть в Typica.',
     passwordHelp: 'Не менее 12 символов, включая цифру и специальный символ.',
     forgotPassword: 'Забыли пароль?',
     forgotTitle: 'Восстановление пароля',
@@ -417,7 +401,7 @@ export const SECURITY_COPY: Record<Language, AccountSecurityCopy> = {
       emailDelivery:
         'Не удалось отправить письмо с подтверждением. Аккаунт сохранён; попробуйте отправить письмо ещё раз.',
       passwordPolicy: 'Используйте не менее 12 символов, включая цифру и специальный символ.',
-      usernameConflict: 'Это имя пользователя уже занято. Выберите другое.',
+      displayNamePolicy: 'Используйте отображаемое имя длиной от 3 до 25 символов.',
       invalidLink: 'Ссылка недействительна или устарела. Запросите новую.',
       wrongAccount: 'Войдите в аккаунт, на который отправлено письмо с подтверждением.',
       update: 'Не удалось выполнить действие. Попробуйте ещё раз.',
