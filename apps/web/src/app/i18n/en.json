@@ -13,7 +13,8 @@
     "dismiss": "Got it"
   },
   "toast": {
-    "dismiss": "Dismiss notification"
+    "dismiss": "Dismiss notification",
+    "signedIn": "You're signed in."
   },
   "language": {
     "label": "Practice language",

@@ -91,6 +91,54 @@ describe('PageTransitionService', () => {
     if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia);
     else Reflect.deleteProperty(window, 'matchMedia');
     delete document.documentElement.dataset['pageTransition'];
+    delete document.documentElement.dataset['signInTransition'];
+    delete document.documentElement.dataset['signInPending'];
+  });
+
+  it('holds a staged destination until the signed-in session is confirmed', () => {
+    service.stageSignInEntry('practice');
+    service.pageRendered('practice');
+    expect(document.documentElement.hasAttribute('data-sign-in-pending')).toBe(true);
+    expect(document.documentElement.dataset['signInTransition']).toBeUndefined();
+    service.cancelSignInEntry();
+    expect(document.documentElement.hasAttribute('data-sign-in-pending')).toBe(false);
+  });
+
+  it('waits for the signed-in destination to render before entering from above', () => {
+    vi.useFakeTimers();
+    try {
+      service.trackPageRendering();
+      service.enterAfterSignIn('practice');
+      service.pageRendered('account');
+      expect(document.documentElement.dataset['signInTransition']).toBeUndefined();
+      service.pageRendered('practice');
+      expect(document.documentElement.dataset['signInTransition']).toBe('up');
+      expect(scroll).toHaveBeenCalled();
+      vi.advanceTimersByTime(550);
+      expect(document.documentElement.dataset['signInTransition']).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['reduced motion', 'transitions disabled'])(
+    'keeps the signed-in entry static with %s',
+    (preference) => {
+      if (preference === 'reduced motion') reducedMotion = true;
+      else enabled.set(false);
+      service.enterAfterSignIn('home');
+      service.pageRendered('home');
+      expect(document.documentElement.dataset['signInTransition']).toBeUndefined();
+    },
+  );
+
+  it('cancels a signed-in entry when the motion preference changes', () => {
+    service.enterAfterSignIn('home');
+    service.pageRendered('home');
+    expect(document.documentElement.dataset['signInTransition']).toBe('up');
+    reducedMotion = true;
+    for (const listener of preferenceListeners) listener();
+    expect(document.documentElement.dataset['signInTransition']).toBeUndefined();
   });
 
   it.each([

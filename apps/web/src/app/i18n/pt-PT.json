@@ -13,7 +13,8 @@
     "dismiss": "Compreendi"
   },
   "toast": {
-    "dismiss": "Fechar notificação"
+    "dismiss": "Fechar notificação",
+    "signedIn": "Iniciou sessão."
   },
   "language": {
     "label": "Língua do treino",

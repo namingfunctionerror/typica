@@ -7,15 +7,18 @@ import { AppSettingsStore } from '../../state/app-settings.store';
 import { RouteService } from '../../routing/route.service';
 import type { Language } from '../../i18n/languages';
 import { ToastService } from '../../shared/toast/toast.service';
+import { SignInFeedbackService } from './sign-in-feedback.service';
 
 function setup() {
   const prepare = vi.fn(async () => {}),
     assign = vi.fn();
   const language = signal<Language>('en');
   const showToast = vi.fn();
+  const feedback = { prepareReload: vi.fn(), restore: vi.fn(), show: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       { provide: ToastService, useValue: { show: showToast } },
+      { provide: SignInFeedbackService, useValue: feedback },
       {
         provide: HistoryService,
         useValue: { prepareForIdentityChange: prepare, pendingCount: () => 1 },
@@ -28,7 +31,7 @@ function setup() {
       { provide: DOCUMENT, useValue: { defaultView: { location: { assign }, localStorage } } },
     ],
   });
-  return { service: TestBed.inject(AuthService), prepare, assign, language, showToast };
+  return { service: TestBed.inject(AuthService), prepare, assign, language, showToast, feedback };
 }
 afterEach(() => {
   TestBed.resetTestingModule();
@@ -63,7 +66,7 @@ describe('AuthService account boundaries', () => {
     let resolveSession!: (value: Response) => void;
     const fetcher = vi.fn(() => new Promise<Response>((resolve) => (resolveSession = resolve)));
     vi.stubGlobal('fetch', fetcher);
-    const { service } = setup();
+    const { service, feedback } = setup();
     expect(service.accountsEnabled()).toBeNull();
     const first = service.initialize();
     const second = service.initialize();
@@ -77,6 +80,27 @@ describe('AuthService account boundaries', () => {
     expect(service.accountsEnabled()).toBe(true);
     await service.initialize();
     expect(fetcher).toHaveBeenCalledOnce();
+    expect(feedback.restore).toHaveBeenCalledOnce();
+    expect(feedback.restore).toHaveBeenCalledWith(false);
+  });
+
+  it('restores reload feedback only after confirming a signed-in session', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              accountsEnabled: true,
+              user: { id: 'reader', displayName: 'Reader', emailVerified: true },
+              providers: [],
+            }),
+          ),
+      ),
+    );
+    const { service, feedback } = setup();
+    await service.initialize();
+    expect(feedback.restore).toHaveBeenCalledWith(true);
   });
 
   it('keeps accounts unavailable when the session request fails', async () => {
@@ -84,13 +108,48 @@ describe('AuthService account boundaries', () => {
       'fetch',
       vi.fn(async () => new Response('{}', { status: 503 })),
     );
-    const { service, prepare } = setup();
+    const { service, prepare, feedback } = setup();
     await service.initialize();
     expect(service.accountsEnabled()).toBe(false);
     expect(service.loading()).toBe(false);
     await service.submit('login', { identifier: 'reader', password: 'password' });
     expect(prepare).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledOnce();
+    expect(feedback.restore).toHaveBeenCalledWith(false);
+    expect(feedback.prepareReload).not.toHaveBeenCalled();
+  });
+
+  it('announces a pending-account login in place without preparing a reload', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              accountsEnabled: true,
+              user: { id: 'pending', displayName: 'Pending', emailVerified: false },
+              providers: [],
+            }),
+          ),
+      ),
+    );
+    const { service, feedback, assign } = setup();
+    await service.submit('login', { identifier: 'pending@example.test', password: 'password' });
+    expect(feedback.show).toHaveBeenCalledOnce();
+    expect(feedback.prepareReload).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('never prepares or shows success feedback after a failed login', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 401 })),
+    );
+    const { service, feedback, assign } = setup();
+    await service.submit('login', { identifier: 'reader@example.test', password: 'incorrect' });
+    expect(feedback.show).not.toHaveBeenCalled();
+    expect(feedback.prepareReload).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
   });
 
   it('allows a later initialization to recover from a failed capability request', async () => {
@@ -170,11 +229,13 @@ describe('AuthService account boundaries', () => {
         ),
     );
     vi.stubGlobal('fetch', fetcher);
-    const { service, prepare, assign } = setup();
+    const { service, prepare, assign, feedback } = setup();
     await service.submit('login', { identifier: 'user@example.test', password: 'long passphrase' });
     expect(prepare).toHaveBeenCalledOnce();
     expect(localStorage.getItem('typica.history-owner.v1')).toBe('account-profile');
     expect(assign).toHaveBeenCalledWith('/en/test/');
+    expect(feedback.prepareReload).toHaveBeenCalledWith('/en/test/');
+    expect(feedback.show).not.toHaveBeenCalled();
   });
   it('keeps the current session on logout failure and translates the error when language changes', async () => {
     vi.stubGlobal(

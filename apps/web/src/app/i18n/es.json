@@ -13,7 +13,8 @@
     "dismiss": "Entendido"
   },
   "toast": {
-    "dismiss": "Cerrar notificación"
+    "dismiss": "Cerrar notificación",
+    "signedIn": "Has iniciado sesión."
   },
   "language": {
     "label": "Idioma de práctica",

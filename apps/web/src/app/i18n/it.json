@@ -13,7 +13,8 @@
     "dismiss": "Ho capito"
   },
   "toast": {
-    "dismiss": "Chiudi notifica"
+    "dismiss": "Chiudi notifica",
+    "signedIn": "Hai effettuato l’accesso."
   },
   "language": {
     "label": "Lingua degli esercizi",

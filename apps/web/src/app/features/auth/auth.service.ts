@@ -11,6 +11,7 @@ import { accountCopy, type AccountErrorKey, type AccountNoticeKey } from './acco
 import { RouteService } from '../../routing/route.service';
 import { localeFor } from '../../routing/site-routes';
 import { ToastService } from '../../shared/toast/toast.service';
+import { SignInFeedbackService } from './sign-in-feedback.service';
 
 type Credentials =
   | { identifier: string; password: string }
@@ -29,6 +30,7 @@ type Operation =
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly notifications = inject(ToastService);
+  private readonly signInFeedback = inject(SignInFeedbackService);
   private readonly document = inject(DOCUMENT);
   private readonly history = inject(HistoryService);
   private readonly routes = inject(RouteService);
@@ -65,7 +67,9 @@ export class AuthService {
     this.errorKey.set(null);
     try {
       this.session(await apiRequest<AuthSession>('/auth/session'));
+      this.signInFeedback.restore(!!this.user());
     } catch {
+      this.signInFeedback.restore(false);
       this.initialization = undefined;
       this.accountsEnabled.set(false);
       this.errorKey.set('connection');
@@ -82,8 +86,13 @@ export class AuthService {
       );
       this.session(result);
       if (result.verificationDeliveryFailed) this.errorKey.set('emailDelivery');
+      const signedIn = mode === 'login' && !!result.user;
       // Pending accounts keep their guest profile and the in-memory confirmation token.
-      if (result.user?.emailVerified) this.changed(result.profileId, this.routes.returnPath());
+      if (result.user?.emailVerified) {
+        const destination = this.routes.returnPath();
+        if (signedIn) this.signInFeedback.prepareReload(destination);
+        this.changed(result.profileId, destination);
+      } else if (signedIn) this.signInFeedback.show();
     }, mode);
   }
   async logout(): Promise<void> {

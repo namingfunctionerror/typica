@@ -13,7 +13,8 @@
     "dismiss": "Compris"
   },
   "toast": {
-    "dismiss": "Fermer la notification"
+    "dismiss": "Fermer la notification",
+    "signedIn": "Vous êtes connecté."
   },
   "language": {
     "label": "Langue d’entraînement",
