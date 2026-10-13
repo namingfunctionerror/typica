@@ -38,6 +38,7 @@ import { AccountPage } from './features/auth/account-page';
 import { AuthService } from './features/auth/auth.service';
 import { loadResultsPreview } from './routing/preview-loader';
 import { CookieNotice } from './shared/cookie-notice/cookie-notice';
+import { ToastHost } from './shared/toast/toast-host';
 
 @Component({
   imports: [
@@ -51,6 +52,7 @@ import { CookieNotice } from './shared/cookie-notice/cookie-notice';
     SettingsPanel,
     AccountPage,
     CookieNotice,
+    ToastHost,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',

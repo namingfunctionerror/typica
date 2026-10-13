@@ -12,6 +12,9 @@
     "agreement": "Ao continuar usando o site, você concorda com o uso de cookies e armazenamento local.",
     "dismiss": "Entendi"
   },
+  "toast": {
+    "dismiss": "Fechar notificação"
+  },
   "language": {
     "label": "Idioma da prática",
     "choose": "Escolher o idioma da prática"

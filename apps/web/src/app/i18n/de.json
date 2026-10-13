@@ -12,6 +12,9 @@
     "agreement": "Wenn du die Website weiter nutzt, stimmst du der Verwendung von Cookies und lokalem Speicher zu.",
     "dismiss": "Verstanden"
   },
+  "toast": {
+    "dismiss": "Benachrichtigung schließen"
+  },
   "language": {
     "label": "Übungssprache",
     "choose": "Übungssprache auswählen"
