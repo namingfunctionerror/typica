@@ -154,10 +154,9 @@ a:focus-visible {
   margin: 0 auto;
   max-width: 300px;
 }
-.email {
-  font-size: 13px;
+input:disabled {
   color: var(--muted);
-  overflow-wrap: anywhere;
+  cursor: default;
 }
 .error {
   color: var(--error-strong);
@@ -188,19 +187,14 @@ h2 {
 .text-button:hover {
   color: var(--ink);
 }
-.email-status {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 26px;
-}
 .status-badge {
+  align-self: flex-start;
   color: var(--muted);
   font-size: 11px;
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 4px 8px;
+  margin: -10px 0 24px;
 }
 .status-badge.verified {
   color: var(--accent);

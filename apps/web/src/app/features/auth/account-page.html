@@ -83,34 +83,30 @@
       @if (user.emailVerified) {
         <p class="intro">{{ copy().savedHistory }}</p>
       }
-      <div class="email-status">
-        <span class="email">{{ user.email }}</span>
-        <span class="status-badge" [class.verified]="user.emailVerified">{{
-          user.emailVerified ? copy().emailVerified : copy().emailUnverified
-        }}</span>
-      </div>
-      @if (!user.emailVerified) {
-        <aside class="verification-card">
-          <h2>{{ copy().verificationPending }}</h2>
-          <p>{{ copy().verificationPendingHint }}</p>
-          <button
-            class="secondary"
-            type="button"
-            [disabled]="auth.loading()"
-            (click)="auth.resendVerification()"
-          >
-            {{ copy().resendVerification }}
-          </button>
-        </aside>
-        <p class="hint pending-hint">{{ copy().notVerifiedSettings }}</p>
-      } @else {
-        <h2>{{ copy().profileTitle }}</h2>
-        <form
-          id="profile-form"
-          name="profile"
-          (submit)="updateProfile($event, profileForm)"
-          #profileForm
+      <h2>{{ copy().profileTitle }}</h2>
+      <form
+        id="profile-form"
+        name="profile"
+        (submit)="updateProfile($event, profileForm)"
+        #profileForm
+      >
+        <label for="profile-email">{{ copy().email }}</label>
+        <input
+          id="profile-email"
+          name="email"
+          type="email"
+          [value]="user.email"
+          autocomplete="section-profile email"
+          disabled
+          aria-describedby="profile-email-status"
+        />
+        <span
+          id="profile-email-status"
+          class="status-badge"
+          [class.verified]="user.emailVerified"
+          >{{ user.emailVerified ? copy().emailVerified : copy().emailUnverified }}</span
         >
+        @if (user.emailVerified) {
           <label for="profile-name">{{ copy().name }}</label>
           <input
             id="profile-name"
@@ -138,7 +134,23 @@
           <button class="primary" type="submit" [disabled]="auth.loading()">
             {{ auth.loading() ? copy().waiting : copy().saveChanges }}
           </button>
-        </form>
+        }
+      </form>
+      @if (!user.emailVerified) {
+        <aside class="verification-card">
+          <h2>{{ copy().verificationPending }}</h2>
+          <p>{{ copy().verificationPendingHint }}</p>
+          <button
+            class="secondary"
+            type="button"
+            [disabled]="auth.loading()"
+            (click)="auth.resendVerification()"
+          >
+            {{ copy().resendVerification }}
+          </button>
+        </aside>
+        <p class="hint pending-hint">{{ copy().notVerifiedSettings }}</p>
+      } @else {
         <button
           class="secondary session-action"
           type="button"

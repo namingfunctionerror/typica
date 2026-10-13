@@ -186,4 +186,28 @@ describe('AccountPage', () => {
     expect(auth.verifyEmail).toHaveBeenCalledWith(token);
     fixture.destroy();
   });
+
+  it.each([false, true])(
+    'shows the account email as a disabled Profile field (verified: %s)',
+    (emailVerified) => {
+      auth.user.set({
+        id: '1',
+        email: 'reader@example.test',
+        username: 'reader',
+        displayName: 'Reader',
+        emailVerified,
+        hasPassword: true,
+      });
+      const fixture = TestBed.createComponent(AccountPage);
+      fixture.detectChanges();
+      const form = fixture.nativeElement.querySelector('#profile-form') as HTMLFormElement;
+      const email = form.elements.namedItem('email') as HTMLInputElement;
+      expect(email.value).toBe('reader@example.test');
+      expect(email.disabled).toBe(true);
+      expect(new FormData(form).has('email')).toBe(false);
+      expect(fixture.nativeElement.querySelector('.email-status')).toBeNull();
+      expect(form.querySelector('[type="submit"]') !== null).toBe(emailVerified);
+      fixture.destroy();
+    },
+  );
 });
