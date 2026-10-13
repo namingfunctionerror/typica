@@ -258,7 +258,9 @@ export const TimedTestStore = signalStore(
           snapshot.id !== target.id ||
           snapshot.status !== 'ready' ||
           snapshot.text !== target.text ||
-          JSON.stringify(snapshot.options) !== JSON.stringify(target.options)
+          snapshot.options.language !== target.options.language ||
+          snapshot.options.numbers !== target.options.numbers ||
+          snapshot.options.punctuation !== target.options.punctuation
         )
           throw new Error('Invalid attempt acknowledgement');
         patchState(store, { snapshot });

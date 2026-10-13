@@ -514,8 +514,12 @@ describe('TimedTestStore preview and attempt protocol', () => {
     expect(store.metrics().correctedErrors).toBe(1);
   });
 
-  it('retries a lost creation acknowledgement with the same preview token', async () => {
-    transport.mockRejectedValueOnce(new TypeError('Lost create ACK'));
+  it('retries a lost creation acknowledgement with the same token and accepts reordered persisted options', async () => {
+    transport
+      .mockRejectedValueOnce(new TypeError('Lost create ACK'))
+      .mockResolvedValueOnce(
+        reply(snapshot({ options: { numbers: false, language: 'en', punctuation: false } })),
+      );
     store.type('c');
     await settle();
     expect(calls(transport, '/timed-tests')).toHaveLength(2);
@@ -525,6 +529,26 @@ describe('TimedTestStore preview and attempt protocol', () => {
     ]);
     expect(calls(transport, '/start')).toHaveLength(1);
     expect(store.input()).toEqual(['c']);
+    expect(store.status()).toBe('running');
+    await vi.advanceTimersByTimeAsync(30_025);
+    expect(store.status()).toBe('finished');
+    expect(store.metrics().typedCharacters).toBe(1);
+  });
+
+  it.each([
+    { ...OPTIONS, language: 'ru' as const },
+    { ...OPTIONS, numbers: true },
+    { ...OPTIONS, punctuation: true },
+  ])('rejects a creation acknowledgement with different option values: %j', async (options) => {
+    transport.mockResolvedValueOnce(reply(snapshot({ options })));
+    store.type('c');
+    await settle();
+    expect(calls(transport, '/timed-tests')).toHaveLength(1);
+    expect(calls(transport, '/start')).toHaveLength(0);
+    expect(store.status()).toBe('error');
+    expect(store.snapshot()).toBeNull();
+    expect(store.input()).toEqual(['c']);
+    expect(analytics.practiceCompleted).not.toHaveBeenCalled();
   });
 
   it('abandons an obsolete creation acknowledgement without changing the replacement preview', async () => {
