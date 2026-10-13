@@ -16,7 +16,7 @@ Unreleased local work keeps the current release number. Change it when preparing
 
 1. Run `npm run version:set -- 0.1.1 alpha` with the agreed version and channel (`alpha`, `beta`, or `stable`). Omitting the channel retains the existing status. This updates workspace manifests and the lockfile; it does not commit, tag, push, or deploy.
 2. Document user-visible changes and any API/database migration requirements. Add new database migrations; never edit applied migrations.
-3. Run the relevant unit/API/browser checks and `npm run build`. Check both supported narrow and desktop layouts, reduced motion, and the visible version.
+3. Run the relevant unit/API/browser checks and an explicit production build: `PUBLIC_ORIGIN=https://typica.run INDEXING_ENABLED=true npm run build:production`. Run `npm run test:seo` and, with the migrated/seeded local database ready, `npm run test:production`; follow the full [release checks](ci-cd.md). Check both supported narrow and desktop layouts, reduced motion, and the visible version.
 4. Review the complete release changes. Tagging (`v0.1.1`), publishing and deployment require the user's request. A Git tag identifies immutable release contents.
 
-The result gallery is a lazy-loaded internal tool at `/__dev/results`, gated by Angular development mode. It has no UI links and is inaccessible in production. The former `/results-preview` redirects to practice.
+The result gallery is a lazy-loaded internal tool at `/__dev/results`, gated by Angular development mode. It has no UI links and returns 404 in production. The former `/results-preview` route is unsupported. Production verification commands and deployment steps are documented in [production.md](production.md).

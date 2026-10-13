@@ -2,13 +2,13 @@
 
 GitHub Actions checks and the single production release trigger are documented in [ci-cd.md](ci-cd.md). Keep Railway GitHub autodeploy disabled when using that workflow.
 
-The planned canonical origin is **https://typica.run**. Domain purchase/DNS, initial Railway setup, OAuth applications, and Search Console verification require the owner's external accounts. Once the production token and delivery gate are configured, GitHub Actions publishes checked `main` commits to Railway.
+The repository's production configuration targets **https://typica.run**. The release workflow, Dockerfile, account flows, and same-origin serving are implemented. Live Railway settings, domain/DNS, email delivery, OAuth applications, and Search Console status require separate verification through the owner's external accounts; repository checks do not establish their current state. With the production token and delivery gate configured, GitHub Actions publishes checked `main` commits to Railway.
 
 ## Service and database
 
-Create one Railway service from this repository at its root and attach PostgreSQL. The multi-stage `Dockerfile` builds Angular and the API with Node 24, then runs as the unprivileged `node` user. The API listens on `0.0.0.0:$PORT` and serves the frontend from the same origin.
+Use one Railway application service from this repository at its root and attach PostgreSQL. The service identifiers used by the release workflow are documented in [ci-cd.md](ci-cd.md). The multi-stage `Dockerfile` builds Angular and the API with Node 24, then runs as the unprivileged `node` user. The API listens on `0.0.0.0:$PORT` and serves the frontend from the same origin.
 
-New Railway services cannot opt into the deprecated Config as Code feature, so `railway.json` is a legacy reference and does not configure this new service. Set these values explicitly in the service's Settings:
+New Railway services cannot opt into the deprecated Config as Code feature, so treat `railway.json` as a legacy reference. Confirm these values explicitly in the service's Settings; the file alone does not prove that the live service uses them. See [Railway's Config as Code documentation](https://docs.railway.com/config-as-code).
 
 | Setting                          | Value                                                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -33,24 +33,24 @@ Set these Railway service variables before building:
 | `COOKIE_SECURE`      | `true`                                                                        |
 | `HOST`               | `0.0.0.0`                                                                     |
 | `INDEXING_ENABLED`   | `true` on the public production service; `false` for preview builds           |
-| `ACCOUNTS_ENABLED`   | `false` for the initial guest-only launch; defaults to `true`                 |
+| `ACCOUNTS_ENABLED`   | `true` for accounts; `false` for explicit guest-only mode; defaults to `true` |
 | `AUTH_MAIL_PROVIDER` | `resend`                                                                      |
 | `AUTH_MAIL_FROM`     | `Typica <noreply@typica.run>`                                                 |
 | `RESEND_API_KEY`     | A sending-only key for the verified `typica.run` domain; secret, runtime only |
 
-The domain's target port must match the application's `PORT`. The current Railway service explicitly uses `PORT=3000` and target port `3000`. Keep `WEB_ORIGIN` and the build-time `PUBLIC_ORIGIN` identical. Startup rejects mismatched origins, missing frontend files, insecure production origins, and explicitly insecure cookies. OAuth credentials are documented in [authentication.md](authentication.md). Never commit `.env` or provider private keys.
+The domain's target port must match the application's `PORT`; the documented service configuration uses `PORT=3000` and target port `3000`. Verify those values in Railway. Keep `WEB_ORIGIN` and the build-time `PUBLIC_ORIGIN` identical. Startup rejects mismatched origins, missing frontend files, insecure production origins, and explicitly insecure cookies. OAuth credentials are documented in [authentication.md](authentication.md). Never commit `.env` or provider private keys.
 
 When accounts are enabled, production startup also requires an explicitly configured email provider, sender and API key. Development and tests always write private local emails, even if provider credentials are inherited; they never send through Resend.
 
-## Initial guest-only launch
+## Guest-only deployment mode
 
-The temporary production address is `https://typica-production.up.railway.app`. Use it for both `WEB_ORIGIN` and `PUBLIC_ORIGIN`, with `INDEXING_ENABLED=false` and `ACCOUNTS_ENABLED=false`. Account access is disabled in the navigation and API; practice, typing tests, and guest history remain available. This explicit mode allows production startup without Resend credentials.
+The former generated domain `https://typica-production.up.railway.app` was removed from the production service on 13 October 2026 and returns HTTP 404. Its sole public domain is `https://typica.run`. Guest-only mode is independent of the domain. If a separate preview is explicitly created, use its confirmed HTTPS origin for both `WEB_ORIGIN` and `PUBLIC_ORIGIN`, with `INDEXING_ENABLED=false`. `ACCOUNTS_ENABLED=false` disables account access in the navigation and API while practice, typing tests, and guest history remain available. This explicit mode allows production startup without Resend credentials; it is a release configuration, not a missing registration implementation.
 
 After the sending domain is verified and real mail delivery is configured, set `ACCOUNTS_ENABLED=true` and redeploy. Do not use placeholder mail credentials or the development file outbox in production. The account-enabled startup checks remain mandatory.
 
 ## Email from noreply@typica.run
 
-Add `typica.run` in the Resend Domains dashboard after it becomes available in Porkbun. Copy the exact DNS records Resend displays into Porkbun's DNS editor and wait for verification. Use the provided sending/return-path records; do not replace unrelated website or inbound mail records. No separate inbox is required for this sender address.
+Verify `typica.run` in the Resend Domains dashboard using the domain's DNS provider. For Porkbun, copy the exact DNS records Resend displays into its DNS editor and wait for verification. Use the provided sending/return-path records; do not replace unrelated website or inbound mail records. No separate inbox is required for this sender address.
 
 Create a sending-only Resend key scoped to this domain and put it in Railway's `RESEND_API_KEY` variable. Set the sender and provider from the table above. Keep open/click tracking disabled for authentication emails so links remain direct. A real recipient delivery check is still needed after DNS, provider credentials and the deployed HTTPS domain are ready.
 
@@ -85,7 +85,7 @@ Building does not connect to PostgreSQL or need provider secrets. The static gen
 For a local release smoke check against the development database, use explicit development mode so cookies work over loopback HTTP:
 
 ```sh
-SERVE_WEB=true PORT=4300 WEB_ORIGIN=http://127.0.0.1:4300 node --env-file=.env apps/api/dist/main.js
+NODE_ENV=development SERVE_WEB=true HOST=127.0.0.1 PORT=4300 WEB_ORIGIN=http://127.0.0.1:4300 COOKIE_SECURE=false node --env-file=.env apps/api/dist/main.js
 curl -i http://127.0.0.1:4300/api/health
 curl -I http://127.0.0.1:4300/history
 curl -I http://127.0.0.1:4300/en/history/
@@ -104,14 +104,24 @@ Use a matching preview `PUBLIC_ORIGIN`/`WEB_ORIGIN` with `INDEXING_ENABLED=false
 - Unknown routes return HTTP 404. Internal `.html` files, route manifests, and development prototypes are not public routes.
 - Hashed JS/CSS assets are immutable; application HTML is revalidated. Public robots, sitemap, icons and social images remain directly accessible.
 
-## After the domain becomes available
+## External production checks
 
 1. Attach `typica.run` to the Railway service and add exactly the DNS records Railway provides in Porkbun. Wait for the valid HTTPS certificate.
 2. Verify the sending domain in Resend, set the mail variables above, enable `ACCOUNTS_ENABLED=true`, and check delivery of confirmation and password-reset emails from `Typica <noreply@typica.run>`.
-3. Configure Google/Apple production redirect URIs from `docs/authentication.md` and supply the real provider secrets.
+3. Configure Google/Apple production redirect URIs from [authentication.md](authentication.md) and supply the real provider secrets.
 4. Check `/api/health`, direct navigation to home/practice/test/history/account, one login and guest-to-account history transfer. Check both Portuguese variants and browser back/forward.
 5. Inspect source HTML, canonical URLs, sitemap, robots, social image and private `noindex` headers on the real domain.
 6. Verify the real domain in Search Console using the provided DNS record, submit `/sitemap.xml`, then inspect representative URLs. Generated files do not prove ownership or indexing.
+
+## External verification (13 October 2026)
+
+With the owner's authorization, the generated domain `typica-production.up.railway.app` was deleted from the production service's Public Networking settings. The remaining public domain is `typica.run`, targeting port `3000`. HTTP checks confirmed 404 on the former address and 200 on the primary domain and `/en/`. No code push or deployment was performed; GitHub autodeploy was already disabled and remained disabled.
+
+In the existing Search Console domain property `sc-domain:typica.run`, `https://typica.run/sitemap.xml` was resubmitted successfully. The final sitemap report showed `Success`, 24 discovered URLs and a 13 October read date. URL Inspection confirmed `/en/`, `/ru/` and `/fr/` indexed, with successful Googlebot fetches and each inspected URL selected as its canonical. Live HTML also had reciprocal eight-locale hreflang and the English `x-default`.
+
+The previously recorded `Couldn't fetch` sitemap error had already cleared before resubmission, so its original cause was not established. Performance was still processing data and provided no query/page/impression evidence. Search ranking or the reason for a French result cannot be inferred from this check. See the [dated SEO report](../seo.md#проверка-railway-и-search-console-13-октября-2026-года) and the open Performance item in the [development plan](development-plan.md).
+
+These checks do not establish mail delivery, OAuth configuration, PostHog ingestion, every published URL's indexing status, or publication of the local code changes.
 
 ## Local demo history
 
@@ -125,10 +135,20 @@ This script is never called by Railway's pre-deploy command.
 
 ## Verification in this workspace (11 October 2026)
 
+This is the recorded local verification from that date, not the result of the documentation refresh or a report of the live deployment state. Current required checks are defined in [ci-cd.md](ci-cd.md).
+
 - Production build for `https://typica.run` completed, including 40 safe HTML documents and 24 public canonical pages. Development preview components and prototypes are excluded.
 - `npm run test:seo` validated source HTML metadata, reciprocal language groups, sitemap, private noindex, and public assets.
 - `npm run test:production` passed readiness, all 40 page responses, 49 one-step redirects, asset responses, private headers, and actual HTTP 404s.
 - 773 frontend unit tests and 64 API tests passed. The latest 13 browser scenarios cover account verification/recovery/profile settings, username/email login, guest history transfer, language menus, both themes, and page transitions. Queue tests also cover late writes from another tab during verification and isolation from unrelated accounts. Earlier browser checks covered offline history, day grouping, practice/test input, settings demos, and the caret-style button.
 - The build reports warning-level size budgets: initial JavaScript/CSS is about 864 kB before compression (about 185 kB estimated transfer), and four component styles exceed the 4 kB warning threshold. Error budgets pass.
-- A Docker engine is not installed in this workspace, so the container image build itself has not been executed here. The same production build, migration, catalog and server entry points were exercised locally. The first Railway deployment must still pass the container build and health check.
-- No deployment, DNS change, Search Console verification or live Google/Apple authorization was performed.
+- These local checks did not execute a Docker image build because a Docker engine was unavailable. The production build, migration, catalog, and server entry points were exercised locally; CI now includes the actual Dockerfile smoke check. Every Railway deployment must pass its container build and health check.
+- The recorded checks did not include deployment, DNS changes, Search Console verification, or live Google/Apple authorization. Verify their current external state separately.
+
+## Local verification (13 October 2026)
+
+The local branch `feature/typica-october-fixes` contains the nine planned interface/API changes in 12 separate commits, without a code push or deployment. Verification passed 890 frontend unit tests, 79 API tests, formatting of changed files, the production build, SEO and production HTTP checks (40 route shells, 24 sitemap URLs and 49 redirects).
+
+The compiled browser release suite initially passed 84 of 93 cases. Its nine failures were covered by a successful 18-case retry on a separate fresh database after two test-fixture fixes; seven failures came from accumulated authentication rate limits in the shared development database. That database was not reset. Cross-review also found and fixed lost-create-response recovery when PostgreSQL returns equivalent timed options in a different JSON key order.
+
+The production build completed with warning-level bundle/CSS size budgets; error budgets passed. This run did not include a Docker image build or deployment. The 11 October report above remains the historical record for that date.
