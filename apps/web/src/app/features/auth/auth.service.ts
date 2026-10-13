@@ -10,6 +10,7 @@ import { AppSettingsStore } from '../../state/app-settings.store';
 import { accountCopy, type AccountErrorKey, type AccountNoticeKey } from './account-copy';
 import { RouteService } from '../../routing/route.service';
 import { localeFor } from '../../routing/site-routes';
+import { ToastService } from '../../shared/toast/toast.service';
 
 type Credentials =
   | { identifier: string; password: string }
@@ -27,6 +28,7 @@ type Operation =
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly notifications = inject(ToastService);
   private readonly document = inject(DOCUMENT);
   private readonly history = inject(HistoryService);
   private readonly routes = inject(RouteService);
@@ -136,7 +138,9 @@ export class AuthService {
   async revokeOtherSessions(): Promise<void> {
     await this.run(async () => {
       await this.post('/auth/sessions/revoke');
-      this.noticeKey.set('sessionsRevoked');
+      this.notifications.show(accountCopy(this.settings.language()).notices.sessionsRevoked, {
+        position: 'top',
+      });
     }, 'request');
   }
   async oauth(provider: AuthProvider): Promise<void> {

@@ -162,7 +162,7 @@ test.describe('accounts', { tag: '@real-api' }, () => {
       await expect(second).toHaveURL(/\/en\/$/);
       expect((await session(second)).user?.id).toBe(account.user?.id);
       await page.getByRole('button', { name: 'Sign out other sessions' }).click();
-      await expect(page.locator('app-account-page .notice')).toHaveText(
+      await expect(page.locator('app-toast-host .top .toast')).toContainText(
         'Other sessions have been signed out.',
       );
       expect((await session(second)).user).toBeNull();

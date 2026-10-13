@@ -6,13 +6,16 @@ import { HistoryService } from '../history/history.service';
 import { AppSettingsStore } from '../../state/app-settings.store';
 import { RouteService } from '../../routing/route.service';
 import type { Language } from '../../i18n/languages';
+import { ToastService } from '../../shared/toast/toast.service';
 
 function setup() {
   const prepare = vi.fn(async () => {}),
     assign = vi.fn();
   const language = signal<Language>('en');
+  const showToast = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      { provide: ToastService, useValue: { show: showToast } },
       {
         provide: HistoryService,
         useValue: { prepareForIdentityChange: prepare, pendingCount: () => 1 },
@@ -25,7 +28,7 @@ function setup() {
       { provide: DOCUMENT, useValue: { defaultView: { location: { assign }, localStorage } } },
     ],
   });
-  return { service: TestBed.inject(AuthService), prepare, assign, language };
+  return { service: TestBed.inject(AuthService), prepare, assign, language, showToast };
 }
 afterEach(() => {
   TestBed.resetTestingModule();
@@ -33,6 +36,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe('AuthService account boundaries', () => {
+  it('announces revoking other sessions with a localized top toast', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 204 })),
+    );
+    const { service, language, showToast } = setup();
+    language.set('ru');
+    await service.revokeOtherSessions();
+    expect(showToast).toHaveBeenCalledWith('Другие сеансы завершены.', { position: 'top' });
+    expect(service.notice()).toBeNull();
+  });
+
+  it('never shows a successful session-revocation toast when the request fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 503 })),
+    );
+    const { service, showToast } = setup();
+    await service.revokeOtherSessions();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(service.error()).toBeTruthy();
+  });
+
   it('shares one session request between navigation and account initialization', async () => {
     let resolveSession!: (value: Response) => void;
     const fetcher = vi.fn(() => new Promise<Response>((resolve) => (resolveSession = resolve)));
