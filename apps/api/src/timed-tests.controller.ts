@@ -4,7 +4,11 @@ import { z } from 'zod';
 import { ApiService } from './api.service.js';
 import { TimedTestsService } from './timed-tests.service.js';
 import { idSchema, parse } from './validation.js';
-import { validateTimedFinish, validateTimedOptions } from './timed-validation.js';
+import {
+  validateTimedCreation,
+  validateTimedFinish,
+  validateTimedOptions,
+} from './timed-validation.js';
 
 @Controller('timed-tests')
 export class TimedTestsController {
@@ -15,8 +19,14 @@ export class TimedTestsController {
 
   @Post()
   async create(@Req() request: Request, @Body() body: unknown) {
+    const { previewToken } = validateTimedCreation(body);
+    return this.timed.create(await this.api.owner(request), previewToken);
+  }
+
+  @Post('preview')
+  async preview(@Req() request: Request, @Body() body: unknown) {
     const options = validateTimedOptions(body);
-    return this.timed.create(await this.api.owner(request), options);
+    return this.timed.preview(await this.api.owner(request), options);
   }
 
   @Get(':id')

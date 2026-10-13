@@ -101,6 +101,15 @@ export interface CatalogProgress {
   lastStartedTextId: string | null;
 }
 
+/** Stateless server-issued target. Preparing it creates no attempt or history entry. */
+export interface TimedTestPreview {
+  readonly id: string;
+  readonly options: import('@typica/typing-core').WordOptions;
+  readonly text: string;
+  readonly previewToken: string;
+  readonly expiresAt: number;
+}
+
 /** A timed test's options, generated target, timing and result are server-owned. */
 export interface TimedTestSnapshot {
   readonly id: string;

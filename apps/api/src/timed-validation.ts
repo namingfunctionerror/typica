@@ -50,6 +50,20 @@ export function validateTimedOptions(body: unknown): WordOptions {
   return parse(timedOptionsSchema, body) as WordOptions;
 }
 
+export function validateTimedCreation(body: unknown): { previewToken: string } {
+  return parse(
+    z
+      .object({
+        previewToken: z
+          .string()
+          .max(64_000)
+          .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/),
+      })
+      .strict(),
+    body,
+  );
+}
+
 export function validateTimedFinish(body: unknown): TimedTestFinish {
   return parse(timedFinishSchema, body);
 }

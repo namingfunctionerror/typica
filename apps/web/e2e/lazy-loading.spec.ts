@@ -112,20 +112,14 @@ async function mockApi(page: Page, holdCatalog = false) {
     if (path === `/attempts/${savedAttempt.id}`) return route.fulfill({ json: savedAttempt });
     if (/^\/attempts\/[^/]+\/(start|finish|abandon)$/.test(path))
       return route.fulfill({ status: 204 });
-    if (path === '/timed-tests')
+    if (path === '/timed-tests/preview')
       return route.fulfill({
         json: {
           id: '30000000-0000-4000-8000-000000000001',
+          previewToken: 'fixture-preview',
+          expiresAt: Date.now() + 86_400_000,
           options: route.request().postDataJSON(),
-          status: 'ready',
           text: 'quiet morning gentle tide '.repeat(20).trim(),
-          metrics: null,
-          durationMs: 30_000,
-          serverNow: Date.now(),
-          startedAt: null,
-          deadlineAt: null,
-          submitDeadlineAt: null,
-          maxInputUnits: 10_000,
         },
       });
     return route.fulfill({ status: 404, json: { message: `Unexpected fixture route ${path}` } });

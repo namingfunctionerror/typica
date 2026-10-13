@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
@@ -97,16 +97,10 @@ before(async () => {
   process.env.NODE_ENV = 'test';
   process.env.COOKIE_SECURE = 'false';
   pool = new pg.Pool({ connectionString: url.href });
-  assert.deepEqual(await migrate(pool), [
-    '001_initial.sql',
-    '002_timed_tests.sql',
-    '003_timed_transcripts.sql',
-    '004_timed_result_metrics.sql',
-    '005_timed_history_index.sql',
-    '006_auth.sql',
-    '007_profile_merges.sql',
-    '008_account_recovery.sql',
-  ]);
+  const migrations = (await readdir(new URL('../migrations/', import.meta.url)))
+    .filter((name) => /^\d+_[a-z0-9_]+\.sql$/.test(name))
+    .sort();
+  assert.deepEqual(await migrate(pool), migrations);
   assert.deepEqual(await migrate(pool), []);
   assert.equal((await seedCatalog(pool, seed)).versionsCreated, 1);
   assert.equal((await seedCatalog(pool, seed)).versionsCreated, 0);
@@ -593,12 +587,18 @@ test('unifies completed timed and practice history with stable pages, regional f
   assert.equal(savedPractice.response.status, 200);
   const finished = [];
   for (const language of ['en', 'pt', 'pt-PT']) {
-    const prepared = await request('/timed-tests', {
+    const prepared = await request('/timed-tests/preview', {
       method: 'POST',
       cookie: auth,
       body: { language, numbers: true, punctuation: true },
     });
     assert.equal(prepared.response.status, 201);
+    const redeemed = await request('/timed-tests', {
+      method: 'POST',
+      cookie: auth,
+      body: { previewToken: prepared.body.previewToken },
+    });
+    assert.equal(redeemed.response.status, 201);
     const id = prepared.body.id;
     assert.equal(
       (await request(`/timed-tests/${id}/start`, { method: 'POST', cookie: auth, body: {} }))
@@ -621,7 +621,7 @@ test('unifies completed timed and practice history with stable pages, regional f
     assert.equal(result.response.status, 201, JSON.stringify(result.body));
     finished.push(result.body);
   }
-  const pending = await request('/timed-tests', {
+  const pending = await request('/timed-tests/preview', {
     method: 'POST',
     cookie: auth,
     body: { language: 'en', numbers: false, punctuation: false },

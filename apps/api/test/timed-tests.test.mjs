@@ -11,6 +11,7 @@ import {
   refreshTimedSession,
   typeTimedText,
 } from '@typica/typing-core';
+import { TimedPreviewTokens } from '../dist/timed-preview.js';
 import { createApp } from '../dist/app.js';
 import { migrate } from '../dist/cli/migrate.js';
 
@@ -50,11 +51,28 @@ async function guest() {
   return response.headers.get('set-cookie').split(';')[0];
 }
 
-async function create(settings = options, cookie) {
+async function prepare(settings = options, cookie) {
   cookie ??= await guest();
-  const result = await request('/timed-tests', { cookie, method: 'POST', body: settings });
+  const result = await request('/timed-tests/preview', { cookie, method: 'POST', body: settings });
   assert.equal(result.status, 201, JSON.stringify(result.body));
-  return { cookie, snapshot: result.body, path: `/timed-tests/${result.body.id}` };
+  return { cookie, preview: result.body };
+}
+
+async function create(settings = options, cookie) {
+  const prepared = await prepare(settings, cookie);
+  cookie = prepared.cookie;
+  const result = await request('/timed-tests', {
+    cookie,
+    method: 'POST',
+    body: { previewToken: prepared.preview.previewToken },
+  });
+  assert.equal(result.status, 201, JSON.stringify(result.body));
+  return {
+    cookie,
+    preview: prepared.preview,
+    snapshot: result.body,
+    path: `/timed-tests/${result.body.id}`,
+  };
 }
 
 function action(attempt, name, body = {}) {
@@ -102,6 +120,159 @@ after(async () => {
   await admin.end();
 });
 
+test('previews are stateless, leave an active attempt untouched, and do not consume its rate budget', async () => {
+  const active = await create();
+  await action(active, 'start');
+  const before = (await pool.query('SELECT count(*)::integer AS total FROM timed_attempts')).rows[0]
+    .total;
+  for (let index = 0; index < 25; index++) {
+    const prepared = await prepare(
+      { ...options, numbers: index % 2 === 0, punctuation: index % 3 === 0 },
+      active.cookie,
+    );
+    assert.notEqual(prepared.preview.id, active.snapshot.id);
+    assert.equal('status' in prepared.preview, false);
+    assert.equal(
+      (await request(`/timed-tests/${prepared.preview.id}`, { cookie: active.cookie })).status,
+      404,
+    );
+  }
+  assert.equal(
+    (await pool.query('SELECT count(*)::integer AS total FROM timed_attempts')).rows[0].total,
+    before,
+  );
+  assert.equal((await request(active.path, { cookie: active.cookie })).body.status, 'running');
+  assert.equal((await request('/history', { cookie: active.cookie })).body.total, 0);
+  assert.equal((await create(options, active.cookie)).snapshot.status, 'ready');
+});
+
+test('redemption preserves the signed preview and concurrent retries create exactly one attempt', async () => {
+  const { cookie, preview } = await prepare({ ...options, numbers: true, punctuation: true });
+  const responses = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      request('/timed-tests', {
+        cookie,
+        method: 'POST',
+        body: { previewToken: preview.previewToken },
+      }),
+    ),
+  );
+  for (const response of responses) {
+    assert.equal(response.status, 201);
+    assert.equal(response.body.id, preview.id);
+    assert.equal(response.body.text, preview.text);
+    assert.deepEqual(response.body.options, preview.options);
+    assert.equal(response.body.status, 'ready');
+  }
+  const attempt = { cookie, snapshot: responses[0].body, path: `/timed-tests/${preview.id}` };
+  const started = await action(attempt, 'start');
+  const retried = await request('/timed-tests', {
+    cookie,
+    method: 'POST',
+    body: { previewToken: preview.previewToken },
+  });
+  assert.equal(retried.body.status, 'running');
+  assert.equal(retried.body.deadlineAt, started.body.deadlineAt);
+  assert.equal(
+    (
+      await pool.query('SELECT count(*)::integer AS total FROM timed_attempts WHERE id=$1', [
+        preview.id,
+      ])
+    ).rows[0].total,
+    1,
+  );
+});
+
+test('preview redemption rejects another owner, altered targets/options/signatures and expired authorization', async () => {
+  const prepared = await prepare();
+  const { preview } = prepared;
+  const other = await guest();
+  const redeem = (token, cookie = prepared.cookie) =>
+    request('/timed-tests', { cookie, method: 'POST', body: { previewToken: token } });
+  assert.equal((await redeem(preview.previewToken, other)).status, 400);
+  const [encoded, signature] = preview.previewToken.split('.');
+  const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+  for (const changed of [
+    { text: 'easy easy easy' },
+    { options: { ...options, language: 'ru' } },
+    { owner: other },
+  ]) {
+    const token = `${Buffer.from(JSON.stringify({ ...payload, ...changed })).toString('base64url')}.${signature}`;
+    assert.equal((await redeem(token)).status, 400);
+  }
+  for (const token of [preview.previewToken + '.extra', encoded + '.x', 'invalid'])
+    assert.equal((await redeem(token)).status, 400);
+  const signer = new TimedPreviewTokens(pool);
+  const expired = await signer.issue({ ...payload, expiresAt: Date.now() - 1 });
+  assert.equal((await redeem(expired)).status, 400);
+  assert.equal(
+    (
+      await pool.query('SELECT count(*)::integer AS total FROM timed_attempts WHERE id=$1', [
+        preview.id,
+      ])
+    ).rows[0].total,
+    0,
+  );
+});
+
+test('a preview survives API restarts and independent workers use the same persistent signing key', async () => {
+  const prepared = await prepare();
+  const secondApp = await createApp({ logger: false });
+  try {
+    await secondApp.listen(0, '127.0.0.1');
+    const response = await fetch(`${await secondApp.getUrl()}/api/timed-tests`, {
+      method: 'POST',
+      headers: { Cookie: prepared.cookie, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ previewToken: prepared.preview.previewToken }),
+    });
+    assert.equal(response.status, 201);
+    assert.equal((await response.json()).text, prepared.preview.text);
+  } finally {
+    await secondApp.close();
+  }
+  const next = await prepare();
+  await app.close();
+  app = await createApp({ logger: false });
+  await app.listen(0, '127.0.0.1');
+  base = `${await app.getUrl()}/api`;
+  const response = await request('/timed-tests', {
+    cookie: next.cookie,
+    method: 'POST',
+    body: { previewToken: next.preview.previewToken },
+  });
+  assert.equal(response.status, 201);
+  assert.equal(response.body.text, next.preview.text);
+  assert.equal(
+    (await pool.query('SELECT count(*)::integer AS total FROM timed_preview_key')).rows[0].total,
+    1,
+  );
+});
+
+test('a guest preview follows its verified profile merge and cannot be redeemed by an unrelated profile', async () => {
+  const prepared = await prepare();
+  const target = await prepare();
+  const signer = new TimedPreviewTokens(pool);
+  const from = await signer.read(prepared.preview.previewToken);
+  const to = await signer.read(target.preview.previewToken);
+  await pool.query('UPDATE profiles SET merged_into_profile_id=$2 WHERE id=$1', [
+    from.owner,
+    to.owner,
+  ]);
+  const result = await request('/timed-tests', {
+    cookie: target.cookie,
+    method: 'POST',
+    body: { previewToken: prepared.preview.previewToken },
+  });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.text, prepared.preview.text);
+  assert.equal(
+    (await pool.query('SELECT profile_id FROM timed_attempts WHERE id=$1', [from.id])).rows[0]
+      .profile_id,
+    to.owner,
+  );
+  assert.equal((await request(`/timed-tests/${from.id}`, { cookie: await guest() })).status, 404);
+});
+
 test('prepares one bounded random target without starting the clock or exposing duplicate state', async () => {
   const first = await create({ ...options, numbers: true, punctuation: true });
   const second = await create();
@@ -120,7 +291,15 @@ test('prepares one bounded random target without starting the clock or exposing 
   assert.equal(first.snapshot.metrics, null);
   for (const key of ['session', 'input', 'extraInput', 'nextSequence'])
     assert.equal(key in first.snapshot, false);
-  assert.equal((await request('/timed-tests', { method: 'POST', body: options })).status, 401);
+  assert.equal(
+    (
+      await request('/timed-tests', {
+        method: 'POST',
+        body: { previewToken: first.preview.previewToken },
+      })
+    ).status,
+    401,
+  );
   assert.equal(
     (
       await request('/timed-tests', {
@@ -148,7 +327,7 @@ test('strict protocol rejects forged targets, clocks, metrics, options and malfo
         await request('/timed-tests', {
           cookie: attempt.cookie,
           method: 'POST',
-          body: { ...options, ...extra },
+          body: { previewToken: attempt.preview.previewToken, ...extra },
         })
       ).status,
       400,
@@ -158,7 +337,7 @@ test('strict protocol rejects forged targets, clocks, metrics, options and malfo
   }
   assert.equal(
     (
-      await request('/timed-tests', {
+      await request('/timed-tests/preview', {
         cookie: attempt.cookie,
         method: 'POST',
         body: { ...options, language: 'zz' },
@@ -408,6 +587,13 @@ test('only one active attempt exists per owner and idle attempts expire without 
   const first = await create();
   const second = await create(options, first.cookie);
   assert.equal((await request(first.path, { cookie: first.cookie })).body.status, 'abandoned');
+  const lateRetry = await request('/timed-tests', {
+    cookie: first.cookie,
+    method: 'POST',
+    body: { previewToken: first.preview.previewToken },
+  });
+  assert.equal(lateRetry.body.status, 'abandoned');
+  assert.equal((await request(second.path, { cookie: first.cookie })).body.status, 'ready');
   const count = await pool.query(
     "SELECT count(*)::integer AS n FROM timed_attempts WHERE profile_id=(SELECT profile_id FROM timed_attempts WHERE id=$1) AND status IN ('ready','running')",
     [second.snapshot.id],
@@ -424,9 +610,14 @@ test('only one active attempt exists per owner and idle attempts expire without 
 
 test('creation rate limit remains effective across concurrent requests', async () => {
   const cookie = await guest();
+  const previews = await Promise.all(Array.from({ length: 22 }, () => prepare(options, cookie)));
   const results = await Promise.all(
-    Array.from({ length: 22 }, () =>
-      request('/timed-tests', { cookie, method: 'POST', body: options }),
+    previews.map(({ preview }) =>
+      request('/timed-tests', {
+        cookie,
+        method: 'POST',
+        body: { previewToken: preview.previewToken },
+      }),
     ),
   );
   assert.equal(results.filter(({ status }) => status === 201).length, 20);

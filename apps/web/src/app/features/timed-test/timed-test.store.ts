@@ -7,7 +7,7 @@ import {
   withMethods,
   withState,
 } from '@ngrx/signals';
-import type { TimedTestEvent, TimedTestSnapshot } from '@typica/contracts';
+import type { TimedTestEvent, TimedTestPreview, TimedTestSnapshot } from '@typica/contracts';
 import {
   createTimedSession,
   eraseTimedText,
@@ -31,8 +31,8 @@ const FINISH_MARGIN_MS = 25;
 const units = (event: TimedTestEvent) =>
   event.type === 'erase' ? 1 : segmentText(event.value).length;
 
-// One create, one start and one finish on the successful path. The browser keeps
-// a bounded action journal; only the server's replay can produce the final result.
+// Preparation is a stateless preview. Only accepted typing creates an attempt;
+// the browser keeps a bounded journal for the server's authoritative replay.
 export const TimedTestStore = signalStore(
   withState(() => ({
     session: createTimedSession(
@@ -95,6 +95,7 @@ export const TimedTestStore = signalStore(
     let controller = new AbortController();
     const lifetime = new AbortController();
     let creating: Promise<TimedTestSnapshot> | undefined;
+    let preview: TimedTestPreview | undefined;
     let clock: ReturnType<typeof setTimeout> | undefined;
     let finalTimer: ReturnType<typeof setTimeout> | undefined;
     let journal: TimedTestEvent[] = [];
@@ -122,12 +123,12 @@ export const TimedTestStore = signalStore(
       patchState(store, { status: 'error' });
     }
 
-    async function request(
+    async function request<T = TimedTestSnapshot>(
       path: string,
       init: RequestInit,
       revision: number,
       sessionSignal = controller.signal,
-    ): Promise<TimedTestSnapshot> {
+    ): Promise<T> {
       if (revision !== generation || sessionSignal.aborted)
         throw new DOMException('Obsolete session', 'AbortError');
       const requestController = new AbortController();
@@ -135,7 +136,7 @@ export const TimedTestStore = signalStore(
       sessionSignal.addEventListener('abort', abort, { once: true });
       const timeout = setTimeout(abort, REQUEST_TIMEOUT_MS);
       try {
-        return await apiRequest<TimedTestSnapshot>(path, {
+        return await apiRequest<T>(path, {
           ...init,
           signal: requestController.signal,
         });
@@ -149,10 +150,11 @@ export const TimedTestStore = signalStore(
       path: string,
       body: string,
       revision: number,
+      sessionSignal = controller.signal,
     ): Promise<TimedTestSnapshot> {
       for (let attempt = 0; ; attempt++) {
         try {
-          return await request(path, { method: 'POST', body }, revision);
+          return await request(path, { method: 'POST', body }, revision, sessionSignal);
         } catch (error) {
           if (
             revision !== generation ||
@@ -226,11 +228,40 @@ export const TimedTestStore = signalStore(
     }
 
     async function start(): Promise<void> {
-      const snapshot = store.snapshot();
-      if (!snapshot || starting || snapshot.status !== 'ready') return;
+      const target = preview;
+      if (!target || starting || store.snapshot()) return;
       const revision = generation;
       starting = true;
       try {
+        // Keep creations ordered: an obsolete response must be abandoned before
+        // a replacement attempt can become the owner's latest active attempt.
+        if (creating) await creating.catch(() => undefined);
+        if (revision !== generation) return;
+        const creation = retryRequest(
+          '/timed-tests',
+          JSON.stringify({ previewToken: target.previewToken }),
+          revision,
+          lifetime.signal,
+        );
+        creating = creation;
+        let snapshot: TimedTestSnapshot;
+        try {
+          snapshot = await creation;
+        } finally {
+          if (creating === creation) creating = undefined;
+        }
+        if (revision !== generation) {
+          if (['ready', 'running'].includes(snapshot.status)) abandon(snapshot.id);
+          return;
+        }
+        if (
+          snapshot.id !== target.id ||
+          snapshot.status !== 'ready' ||
+          snapshot.text !== target.text ||
+          JSON.stringify(snapshot.options) !== JSON.stringify(target.options)
+        )
+          throw new Error('Invalid attempt acknowledgement');
+        patchState(store, { snapshot });
         const result = await retryRequest(
           `/timed-tests/${encodeURIComponent(snapshot.id)}/start`,
           '{}',
@@ -312,35 +343,21 @@ export const TimedTestStore = signalStore(
         journalUnits: 0,
         _now: 0,
       });
+      preview = undefined;
       if (previous && ['ready', 'running'].includes(previous.status)) abandon(previous.id);
       try {
         await history.ensureGuest();
-        // A cancelled HTTP response cannot undo a create. Serialize creations so
-        // the last selected options always own the latest server session.
-        if (creating) await creating.catch(() => undefined);
         if (revision !== generation) return;
-        const creation = request(
-          '/timed-tests',
+        const target = await request<TimedTestPreview>(
+          '/timed-tests/preview',
           { method: 'POST', body: JSON.stringify(options) },
           revision,
-          lifetime.signal,
         );
-        creating = creation;
-        let snapshot: TimedTestSnapshot;
-        try {
-          snapshot = await creation;
-        } finally {
-          if (creating === creation) creating = undefined;
-        }
-        if (revision !== generation) {
-          abandon(snapshot.id);
-          return;
-        }
-        if (snapshot.status !== 'ready' || !snapshot.text?.length)
-          throw new Error('Missing server text');
+        if (revision !== generation) return;
+        if (!target.text?.length || !target.previewToken) throw new Error('Missing server preview');
+        preview = target;
         patchState(store, {
-          snapshot,
-          session: createTimedSession(snapshot.options, snapshot.text),
+          session: createTimedSession(target.options, target.text),
           status: 'ready',
         });
       } catch (error) {
