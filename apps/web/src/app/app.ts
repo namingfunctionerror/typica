@@ -39,6 +39,7 @@ import { AuthService } from './features/auth/auth.service';
 import { loadResultsPreview } from './routing/preview-loader';
 import { CookieNotice } from './shared/cookie-notice/cookie-notice';
 import { ToastHost } from './shared/toast/toast-host';
+import { HomeHeading } from './features/home/home-heading/home-heading';
 
 @Component({
   imports: [
@@ -53,6 +54,7 @@ import { ToastHost } from './shared/toast/toast-host';
     AccountPage,
     CookieNotice,
     ToastHost,
+    HomeHeading,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -64,6 +66,7 @@ export class App {
   private readonly source = inject(TextSourceService);
   private readonly history = inject(HistoryService);
   private readonly auth = inject(AuthService);
+  protected readonly homeUser = this.auth.user.asReadonly();
   protected readonly routes = inject(RouteService);
   private readonly metadata = inject(PageMetadataService);
   private readonly transitions = inject(PageTransitionService);

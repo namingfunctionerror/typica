@@ -10,6 +10,7 @@ export default defineConfig({
   testMatch: [
     'auth.spec.ts',
     'auth-feedback.spec.ts',
+    'home-heading.spec.ts',
     'backend-history.spec.ts',
     'timed-test.spec.ts',
     'typing.spec.ts',

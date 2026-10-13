@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  white-space: pre-wrap;
+  font-variant-ligatures: none;
+}
+
+.character {
+  position: relative;
+  color: transparent;
+  visibility: hidden;
+  transition: color var(--typing-color-duration) ease-out;
+}
+
+.typed {
+  color: var(--success);
+  visibility: visible;
+}
+
+.current::after {
+  visibility: visible;
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--caret-ink, var(--ink));
+  content: '';
+  animation: home-caret-pulse var(--caret-pulse-duration) ease-in-out infinite;
+}
+
+@keyframes home-caret-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character {
+    transition: none;
+  }
+  .current::after {
+    display: none;
+  }
+}

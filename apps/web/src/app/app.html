@@ -32,7 +32,11 @@
   @if (screen() === 'home') {
     <main class="home-page">
       <div class="home-content">
-        <h1>{{ copy().heading }}</h1>
+        <app-home-heading
+          [heading]="copy().heading"
+          [name]="homeUser()?.displayName ?? null"
+          [userKey]="homeUser()?.id ?? null"
+        />
         <p>{{ copy().description }}</p>
         <div class="home-actions">
           <a
