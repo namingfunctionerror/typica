@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { CatalogResponse } from '@typica/contracts';
 import { chooseInterfaceLanguage, chooseLanguage } from './helpers/language';
+import { openCustomTextEditor } from './helpers/editor';
 
 const samples = [
   { language: 'es', text: 'niño, ¿qué? ¡sí! áéíóúü', name: 'Español' },
@@ -24,13 +25,11 @@ for (const { language, text } of samples) {
     await expect(page.locator('.exercise')).toHaveAttribute('lang', language);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.locator('.text-settings-button').click();
-    await expect(page.locator('#practice-text')).toHaveAttribute(
-      'value',
+    await expect(page.locator('.catalog-list input:checked')).toHaveValue(
       new RegExp(`^${language}-`),
     );
-    await page.locator('#practice-text').click();
-    await expect(page.getByRole('option')).toHaveCount(50);
-    await page.keyboard.press('Escape');
+    await expect(page.getByRole('radio')).toHaveCount(50);
+    await page.locator('#custom-tab').click();
     await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill(text);
     await page.getByRole('button', { name: 'Start practice', exact: true }).click();
     // NFD input must compare equal to NFC accents while retaining one grapheme each.
@@ -68,15 +67,16 @@ test('pt-PT interface and Brazilian practice stay independent after reload', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
   await expect(page.locator('.exercise')).toHaveAttribute('lang', 'pt');
   await page.locator('.settings-button').click();
+  await page.locator('#settings-tab-appearance').click();
   await expect(page.locator('#interface-language')).toContainText('Português (Portugal)');
   await page.locator('app-settings-panel .done').click();
   await page.locator('.language-button').click();
   await expect(
-    page.getByRole('menuitemradio', { name: 'Português (Brasil)', exact: true }),
-  ).toHaveAttribute('aria-checked', 'true');
+    page.getByRole('option', { name: 'Português (Brasil)', exact: true }),
+  ).toHaveAttribute('aria-selected', 'true');
   await expect(
-    page.getByRole('menuitemradio', { name: 'Português (Portugal)', exact: true }),
-  ).toHaveAttribute('aria-checked', 'false');
+    page.getByRole('option', { name: 'Português (Portugal)', exact: true }),
+  ).toHaveAttribute('aria-selected', 'false');
 });
 
 test('pt-PT interface remains usable with an older offline practice catalog', async ({
@@ -99,12 +99,13 @@ test('pt-PT interface remains usable with an older offline practice catalog', as
   await expect(page.locator('.exercise')).toHaveAttribute('lang', 'en');
   expect(await page.evaluate(() => localStorage.getItem('typica.textLanguage'))).toBe('en');
   await page.locator('.language-button').click();
-  await expect(page.getByRole('menuitemradio')).toHaveCount(7);
-  await expect(
-    page.getByRole('menuitemradio', { name: 'Português (Portugal)', exact: true }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('option')).toHaveCount(7);
+  await expect(page.getByRole('option', { name: 'Português (Portugal)', exact: true })).toHaveCount(
+    0,
+  );
   await page.keyboard.press('Escape');
   await page.locator('.settings-button').click();
+  await page.locator('#settings-tab-appearance').click();
   await expect(page.locator('#interface-language')).toContainText('Português (Portugal)');
   await page.locator('#interface-language').click();
   await expect(page.getByRole('option')).toHaveCount(8);
@@ -115,7 +116,7 @@ test('dead-key composition starts from a control and commits an accent exactly o
 }) => {
   await page.goto('/en/practice/');
   await chooseLanguage(page, 'es');
-  await page.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('áé');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.locator('.text-settings-button').focus();
@@ -149,7 +150,7 @@ test('a dead key in the custom editor keeps focus and does not start the exercis
   page,
 }) => {
   await page.goto('/en/practice/');
-  await page.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   const editor = page.getByRole('textbox', { name: 'Your practice text', exact: true });
   await editor.focus();
   await editor.dispatchEvent('keydown', { key: 'Dead', code: 'Quote', bubbles: true });
@@ -162,7 +163,7 @@ test('keeps accents significant instead of accepting their unaccented letters', 
 }) => {
   await page.goto('/en/practice/');
   await chooseLanguage(page, 'de');
-  await page.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('füße');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('fu');
@@ -191,7 +192,7 @@ for (const platform of ['mac', 'windows'] as const) {
         { platform, language },
       );
       await page.goto('/en/practice/');
-      await page.locator('.text-settings-button').click();
+      await openCustomTextEditor(page);
       await page.locator('app-custom-text-dialog textarea').fill(text);
       await page.locator('app-custom-text-dialog .apply').click();
       await page.locator('app-keyboard-drawer .keyboard-handle button').click();
@@ -225,7 +226,7 @@ test('leaves plain Windows Alt shortcuts untouched and accepts AltGr at the end 
   });
   await page.goto('/en/practice/');
   await chooseLanguage(page, 'de');
-  await page.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   await page.locator('app-custom-text-dialog textarea').fill('f@a');
   await page.locator('app-custom-text-dialog .apply').click();
   const control = page.locator('.text-settings-button');
@@ -272,8 +273,8 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
     await page.goto('/en/practice/');
     await page.locator('.language-button').click();
-    const menu = page.getByRole('dialog', { name: 'Practice language', exact: true });
-    await expect(menu.getByRole('menuitemradio')).toHaveCount(8);
+    const menu = page.getByRole('listbox', { name: 'Choose practice language', exact: true });
+    await expect(menu.getByRole('option')).toHaveCount(8);
     const bounds = (await menu.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
@@ -307,7 +308,7 @@ test('reveals numeric accent guidance temporarily without changing keypad prefer
     );
   });
   await page.goto('/en/practice/');
-  await page.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   await page.locator('app-custom-text-dialog textarea').fill('Èa');
   await page.locator('app-custom-text-dialog .apply').click();
   await page.locator('app-keyboard-drawer .keyboard-handle button').click();

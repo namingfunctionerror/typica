@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openCustomTextEditor } from './helpers/editor';
 import { chooseInterfaceLanguage, chooseLanguage } from './helpers/language';
 
 test.use({ reducedMotion: 'reduce' });
 
 async function useText(page: Page, text: string): Promise<void> {
-  await page.locator('.text-settings-button').click();
-  const editor = page.locator('app-custom-text-dialog dialog');
+  const editor = await openCustomTextEditor(page);
   await editor.locator('textarea').fill(text);
   await editor.locator('.apply').click();
 }
@@ -50,7 +50,9 @@ test('theme survives reload, language changes and resetting practice preferences
     page.getByRole('button', { name: 'Включить светлую тему', exact: true }),
   ).toBeVisible();
   await page.locator('.settings-button').click();
-  await page.getByRole('button', { name: 'Сбросить настройки', exact: true }).click();
+  const settings = page.locator('app-settings-panel dialog[open]');
+  await settings.getByRole('tab', { name: 'Набор', exact: true }).click();
+  await settings.getByRole('button', { name: 'Сбросить все настройки', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('app-settings-panel .done').click();
   await page.reload();
@@ -101,9 +103,12 @@ for (const viewport of [
     await page.screenshot({ path: testInfo.outputPath('dark-main.png'), animations: 'disabled' });
     await page.locator('.keyboard-handle button').click();
     await page.locator('.language-button').click();
-    const languages = page.getByRole('dialog', { name: 'Practice language', exact: true });
+    const languages = page.getByRole('listbox', { name: 'Choose practice language', exact: true });
     await expect(languages).toHaveCSS('background-color', 'rgb(32, 28, 25)');
-    await expect(page.getByRole('menuitemradio', { name: 'English', exact: true })).toHaveCSS(
+    const selectedLanguage = languages.getByRole('option', { name: 'English', exact: true });
+    await expect(selectedLanguage).toHaveAttribute('aria-selected', 'true');
+    await expect(selectedLanguage).toHaveCSS('color', 'rgb(184, 203, 168)');
+    await expect(languages.getByRole('option', { name: 'Deutsch', exact: true })).toHaveCSS(
       'color',
       'rgb(233, 222, 208)',
     );
@@ -111,6 +116,7 @@ for (const viewport of [
     await page.locator('.settings-button').click();
     const settings = page.locator('app-settings-panel dialog');
     await expect(settings).toHaveCSS('background-color', 'rgb(32, 28, 25)');
+    await settings.getByRole('tab', { name: 'Appearance', exact: true }).click();
     await settings.getByRole('radio', { name: 'Block', exact: true }).check();
     await expect(settings.locator('app-caret-preview .block')).toHaveCSS(
       'background-color',
@@ -123,8 +129,7 @@ for (const viewport of [
       animations: 'disabled',
     });
     await settings.locator('.done').click();
-    await page.locator('.text-settings-button').click();
-    const editor = page.locator('app-custom-text-dialog dialog');
+    const editor = await openCustomTextEditor(page);
     await expect(editor.locator('textarea')).toHaveCSS('background-color', 'rgb(43, 37, 33)');
     await expect(editor.locator('textarea')).toHaveCSS('color', 'rgb(233, 222, 208)');
     await editor.locator('textarea').fill('cat');

@@ -1,3 +1,4 @@
+import { openCustomTextEditor } from './helpers/editor';
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
@@ -28,7 +29,7 @@ test.describe('accounts', { tag: '@real-api' }, () => {
     const text = 'gentle tide';
     await page.goto('/en/practice/');
     await expect(page.locator('app-typing-text .exercise')).toBeVisible();
-    await page.locator('.text-settings-button').click();
+    await openCustomTextEditor(page);
     await page.locator('#custom-text').fill(text);
     await page.locator('app-custom-text-dialog .apply').click();
     await expect(page.locator('app-custom-text-dialog dialog')).not.toBeVisible();

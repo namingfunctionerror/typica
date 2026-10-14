@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openCustomTextEditor } from './helpers/editor';
 import { chooseInterfaceLanguage, chooseLanguage } from './helpers/language';
 
 test('changes and persists the text and interface languages independently', async ({ page }) => {
@@ -25,7 +26,9 @@ test('changes and persists the text and interface languages independently', asyn
   expect(await page.evaluate(() => localStorage.getItem('typica.textLanguage'))).toBe('ru');
 
   await page.getByRole('button', { name: 'Text', exact: true }).click();
-  await expect(page.locator('#practice-text')).toHaveAttribute('value', /^ru-/);
+  await expect(page.locator('.catalog-list input[name=practice-text]:checked')).toBeVisible();
+  await expect(page.locator('.catalog-list input[name=practice-text]:checked')).toHaveValue(/^ru-/);
+  await page.locator('app-custom-text-dialog #custom-tab').click();
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('кот');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('к');
@@ -56,7 +59,7 @@ test('starts a fresh localized catalog exercise when language changes from a cus
 }) => {
   await page.goto('/en/practice/');
   const englishText = await page.locator('.exercise').innerText();
-  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await openCustomTextEditor(page);
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('cat');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('cz');
@@ -79,7 +82,9 @@ test('starts a fresh localized catalog exercise when language changes from a cus
   await expect(page.locator('.exercise')).not.toHaveText('cat');
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveValue('');
   await page.getByRole('button', { name: 'Text', exact: true }).click();
-  await expect(page.locator('#practice-text')).toHaveAttribute('value', /^en-/);
+  await expect(page.locator('.catalog-list input[name=practice-text]:checked')).toBeVisible();
+  await expect(page.locator('.catalog-list input[name=practice-text]:checked')).toHaveValue(/^en-/);
+  await page.locator('app-custom-text-dialog #custom-tab').click();
   await expect(page.getByRole('textbox', { name: 'Your practice text', exact: true })).toHaveValue(
     '',
   );
@@ -98,12 +103,14 @@ test('persists only application preferences across reload, never the session or 
   await page.goto('/en/practice/');
   await chooseLanguage(page, 'ru');
   await chooseInterfaceLanguage(page, 'ru');
-  await page.getByRole('button', { name: 'Текст', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Текст', exact: true })).toBeVisible();
+  await openCustomTextEditor(page);
   await page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }).fill('кот');
   await page.getByRole('button', { name: 'Начать тренировку', exact: true }).click();
   await page.keyboard.insertText('ка');
   await expect(page.getByTestId('errors')).toHaveText('1');
-  await page.getByRole('button', { name: 'Текст', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Текст', exact: true })).toBeVisible();
+  await openCustomTextEditor(page);
   await page
     .getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true })
     .fill('unsaved draft');
@@ -116,7 +123,8 @@ test('persists only application preferences across reload, never the session or 
   await expect(page.getByTestId('time')).toHaveText('00:00');
   await expect(page.getByTestId('speed')).toHaveText('0');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await page.getByRole('button', { name: 'Текст', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Текст', exact: true })).toBeVisible();
+  await openCustomTextEditor(page);
   await expect(
     page.getByRole('textbox', { name: 'Ваш текст для тренировки', exact: true }),
   ).toHaveValue('');

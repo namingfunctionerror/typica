@@ -245,7 +245,9 @@ test('the page-transition switch disables motion and persists across reload', as
   await observeTransitions(page);
   await page.goto('/en/');
   await page.locator('.settings-button:visible').click();
-  const setting = page.locator('app-settings-panel dialog[open] #page-transitions');
+  const settings = page.locator('app-settings-panel dialog[open]');
+  await settings.getByRole('tab', { name: 'Appearance', exact: true }).click();
+  const setting = settings.locator('#page-transitions');
   await expect(setting).toBeChecked();
   await setting.uncheck();
   await expect
@@ -262,6 +264,7 @@ test('the page-transition switch disables motion and persists across reload', as
   await expect(page.locator('app-account-page')).toBeVisible();
   expect(await transitionCount(page)).toBe(0);
   await page.locator('.settings-button:visible').click();
+  await settings.getByRole('tab', { name: 'Appearance', exact: true }).click();
   await expect(setting).not.toBeChecked();
 });
 

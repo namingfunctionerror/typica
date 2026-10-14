@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { HistoryResponse, TimedTestSnapshot, TimedTestPreview } from '@typica/contracts';
+import { openCustomTextEditor } from './helpers/editor';
 
 const timedPage = (page: Page) => page.locator('app-timed-test-page');
 const input = (page: Page) => timedPage(page).locator('app-timed-typing-text .capture');
@@ -306,7 +307,7 @@ test('preserves paused practice and closes its popover when browser Back opens t
 }) => {
   await page.goto('/en/practice/');
   const practice = page.locator('app-typing-page');
-  await practice.locator('.text-settings-button').click();
+  await openCustomTextEditor(page);
   const editor = practice.locator('app-custom-text-dialog dialog');
   await editor.locator('textarea').fill('a quiet morning');
   await editor.locator('.apply').click();
@@ -355,6 +356,7 @@ test('applies appearance settings, separates interface and text languages, and c
   for (const selector of ['#stop-on-error', '#recover-pause-time', '#show-time']) {
     await expect(settings.locator(selector)).toHaveCount(1);
   }
+  await settings.locator('#settings-tab-appearance').click();
   await settings.locator('#practice-font-family').click();
   await settings.getByRole('option', { name: 'IBM Plex Mono', exact: true }).click();
   await settings.locator('#practice-font-size').fill('32');
@@ -366,6 +368,7 @@ test('applies appearance settings, separates interface and text languages, and c
   await expect(field).toBeFocused();
 
   await view.locator('.settings-button').click();
+  await settings.locator('#settings-tab-appearance').click();
   await settings.locator('#interface-language').click();
   await settings.getByRole('option', { name: 'Русский', exact: true }).click();
   await settings.locator('.done').click();
@@ -375,7 +378,7 @@ test('applies appearance settings, separates interface and text languages, and c
   expect(initial.text.startsWith(await generatedText(page))).toBe(true);
   await view.locator('.language-button').click();
   const russian = await prepareSession(page, () =>
-    view.getByRole('menuitemradio', { name: 'Русский', exact: true }).click(),
+    view.getByRole('option', { name: 'Русский', exact: true }).click(),
   );
   expect(russian.options.language).toBe('ru');
   await expect(exercise).toHaveAttribute('lang', 'ru');

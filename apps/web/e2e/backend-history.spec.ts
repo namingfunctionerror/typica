@@ -1,3 +1,4 @@
+import { openCustomTextEditor } from './helpers/editor';
 import { expect, test, type Page } from '@playwright/test';
 import type { AttemptFinish, HistoryResponse, SavedAttempt } from '@typica/contracts';
 
@@ -14,7 +15,7 @@ test.describe('backend history', { tag: '@real-api' }, () => {
 
   async function useCustomText(page: Page, text: string): Promise<void> {
     await expect(page.locator('app-typing-text .exercise')).toBeVisible();
-    await page.locator('.text-settings-button').click();
+    await openCustomTextEditor(page);
     await page.locator('#custom-text').fill(text);
     await page.locator('app-custom-text-dialog .apply').click();
     await expect(page.locator('app-custom-text-dialog dialog')).not.toBeVisible();
@@ -85,6 +86,7 @@ test.describe('backend history', { tag: '@real-api' }, () => {
 
     await page.keyboard.press('Escape');
     await page.locator('.settings-button').click();
+    await page.locator('#settings-tab-metrics').click();
     await page.locator('input[name="speed-unit"][value="wpm"]').check();
     await page.locator('app-settings-panel .done').click();
     await page.getByRole('link', { name: 'History', exact: true }).click();
@@ -246,7 +248,10 @@ test.describe('backend history', { tag: '@real-api' }, () => {
     await page.keyboard.insertText(text.slice(0, 1));
     expect((await started).status()).toBe(200);
     await page.locator('.text-settings-button').click();
-    await expect(page.locator('.catalog-progress')).toHaveAttribute('data-status', 'started');
+    await expect(page.locator('.text-card.selected .catalog-progress')).toHaveAttribute(
+      'data-status',
+      'started',
+    );
     await page.keyboard.press('Escape');
     const finished = page.waitForResponse((response) =>
       /\/api\/attempts\/[^/]+\/finish$/.test(response.url()),
@@ -258,6 +263,9 @@ test.describe('backend history', { tag: '@real-api' }, () => {
     await expect(page.locator('app-results-dialog dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.locator('.text-settings-button').click();
-    await expect(page.locator('.catalog-progress')).toHaveAttribute('data-status', 'completed');
+    await expect(page.locator('.text-card.selected .catalog-progress')).toHaveAttribute(
+      'data-status',
+      'completed',
+    );
   });
 });
