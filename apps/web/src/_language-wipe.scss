@@ -21,3 +21,26 @@ div[data-language-wipe] > span {
   white-space: pre;
   pointer-events: none;
 }
+
+html[data-language-wipe='loading'] .interface-languages summary::after,
+html[data-language-wipe='loading'] #interface-language::after {
+  box-sizing: border-box;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border: 1.5px solid currentColor;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-radius: 50%;
+  content: '';
+  animation: language-loading 700ms linear infinite;
+}
+html[data-language-wipe='loading'] #interface-language .chevron {
+  display: none;
+}
+@keyframes language-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}

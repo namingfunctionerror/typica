@@ -1,0 +1,42 @@
+:host {
+  display: inline-block;
+  position: relative;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  perspective: 72px;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.depth,
+.spin,
+.cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.depth {
+  inset: 2px;
+  transform: translateZ(-6px);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5px;
+  background: var(--page);
+  backface-visibility: hidden;
+}
+.face[data-side='right'],
+.face[data-side='left'] {
+  background: color-mix(in srgb, var(--page) 88%, currentColor);
+}
+.face[data-side='top'],
+.face[data-side='bottom'],
+.face[data-side='back'] {
+  background: color-mix(in srgb, var(--page) 94%, currentColor);
+}
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

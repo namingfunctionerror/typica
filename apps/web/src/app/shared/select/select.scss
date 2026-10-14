@@ -145,3 +145,46 @@
     transition: none;
   }
 }
+
+:host.compact-flag {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+:host.compact-flag .trigger {
+  justify-content: center;
+  width: 40px;
+  height: var(--toolbar-control-height, 32px);
+  min-height: var(--toolbar-control-height, 32px);
+  padding: 2px 5px;
+  border-color: transparent;
+  background: transparent;
+}
+:host.compact-flag .trigger:hover,
+:host.compact-flag .trigger[aria-expanded='true'] {
+  background: var(--button-hover);
+}
+.compact-value {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
+.compact-value .option-flag {
+  width: 26px;
+  height: 18px;
+}
+.language-badge {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  min-width: 22px;
+  padding: 1px 4px;
+  border: 2px solid var(--page);
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: var(--font-size-9);
+  font-weight: 600;
+  line-height: 12px;
+}

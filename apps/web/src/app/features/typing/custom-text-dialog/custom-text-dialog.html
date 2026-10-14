@@ -22,50 +22,54 @@
     </header>
     <p class="description" id="editor-description">{{ 'editor.description' | translate }}</p>
 
-    <section
-      class="source-section catalog-section"
-      [class.selected]="activeSource() === 'catalog'"
-      (click)="catalogClicked($event)"
+    <div
+      class="source-tabs"
+      role="tablist"
+      [attr.aria-label]="'editor.sourceTabs' | translate"
+      (keydown)="tabKeydown($event)"
     >
       <button
         type="button"
-        class="source-heading pressable"
-        [attr.aria-pressed]="activeSource() === 'catalog'"
-        (click)="chooseCatalog()"
+        id="library-tab"
+        role="tab"
+        aria-controls="library-panel"
+        [attr.aria-selected]="activeSource() === 'catalog'"
+        [attr.tabindex]="activeSource() === 'catalog' ? 0 : -1"
+        (click)="chooseTab('catalog')"
       >
-        <span class="source-marker" aria-hidden="true"></span>
-        {{ 'editor.catalog' | translate }}
-        @if (activeSource() === 'catalog') {
-          <span class="selected-label">{{ 'editor.selected' | translate }}</span>
-        }
+        {{ 'editor.libraryTab' | translate }}
       </button>
-      <div class="catalog-filters">
-        <div class="catalog-filter">
-          <label for="practice-category">{{ 'catalog.category' | translate }}</label>
-          <app-select
-            inputId="practice-category"
-            [label]="'catalog.category' | translate"
-            [options]="categoryOptions()"
-            [value]="category()"
-            (valueChange)="chooseCategory($event)"
-            (pointerdown)="chooseCatalog()"
-            (keydown)="chooseCatalog()"
-          />
-        </div>
-        <div class="catalog-filter">
-          <label for="practice-tag">{{ 'catalog.tag' | translate }}</label>
-          <app-select
-            inputId="practice-tag"
-            [label]="'catalog.tag' | translate"
-            [options]="tagOptions()"
-            [value]="tag()"
-            (valueChange)="chooseTag($event)"
-            (pointerdown)="chooseCatalog()"
-            (keydown)="chooseCatalog()"
-          />
-        </div>
-      </div>
-      <div class="catalog-filters assessment-filters">
+      <button
+        type="button"
+        id="custom-tab"
+        role="tab"
+        aria-controls="custom-panel"
+        [attr.aria-selected]="activeSource() === 'custom'"
+        [attr.tabindex]="activeSource() === 'custom' ? 0 : -1"
+        (click)="chooseTab('custom')"
+      >
+        {{ 'editor.custom' | translate }}
+      </button>
+    </div>
+
+    <section
+      id="library-panel"
+      class="catalog-section"
+      role="tabpanel"
+      aria-labelledby="library-tab"
+      [hidden]="activeSource() !== 'catalog'"
+    >
+      <label class="catalog-label" for="practice-search">{{ 'editor.search' | translate }}</label>
+      <input
+        id="practice-search"
+        class="catalog-search"
+        type="search"
+        maxlength="200"
+        [value]="search()"
+        [placeholder]="'editor.searchPlaceholder' | translate"
+        (input)="searchChanged($event)"
+      />
+      <div class="catalog-filters primary-filters">
         <div class="catalog-filter">
           <label for="practice-length">{{ 'catalog.length' | translate }}</label>
           <app-select
@@ -74,8 +78,6 @@
             [options]="lengthOptions()"
             [value]="lengthFilter()"
             (valueChange)="chooseLength($event)"
-            (pointerdown)="chooseCatalog()"
-            (keydown)="chooseCatalog()"
           />
         </div>
         <div class="catalog-filter">
@@ -86,62 +88,137 @@
             [options]="difficultyOptions()"
             [value]="difficultyFilter()"
             (valueChange)="chooseDifficulty($event)"
-            (pointerdown)="chooseCatalog()"
-            (keydown)="chooseCatalog()"
-          />
-        </div>
-        <div class="catalog-filter">
-          <label for="practice-sort">{{ 'catalog.sort' | translate }}</label>
-          <app-select
-            inputId="practice-sort"
-            [label]="'catalog.sort' | translate"
-            [options]="sortOptions()"
-            [value]="sort()"
-            (valueChange)="chooseSort($event)"
-            (pointerdown)="chooseCatalog()"
-            (keydown)="chooseCatalog()"
           />
         </div>
       </div>
-      <label class="catalog-label" for="practice-text">{{ 'catalog.text' | translate }}</label>
-      <app-select
-        inputId="practice-text"
-        [label]="'editor.catalog' | translate"
-        [options]="textOptions()"
-        [value]="selectedId()"
-        [disabled]="filteredTexts().length === 0"
-        (valueChange)="chooseCatalog($event)"
-        (pointerdown)="chooseCatalog()"
-        (keydown)="chooseCatalog()"
-      />
-      @if (selectedText(); as text) {
-        <div class="catalog-details" aria-live="polite">
-          <div class="catalog-assessment">
-            <span>{{
-              'assessment.characters' | translate: { count: text.assessment.characterCount }
-            }}</span>
-            <span>{{ 'assessment.lengths.' + text.assessment.lengthBand | translate }}</span>
-            <span>
-              {{ assessmentLabel(text.assessment) }}
-              @if (text.assessment.difficulty !== null) {
-                <strong>{{ text.assessment.difficulty }} / 100</strong>
-              }
-            </span>
+      <details
+        class="advanced-filters"
+        [open]="advancedOpen()"
+        (toggle)="advancedOpen.set($any($event.target).open)"
+      >
+        <summary>{{ 'editor.advancedFilters' | translate }}</summary>
+        <div class="catalog-filters secondary-filters">
+          <div class="catalog-filter">
+            <label for="practice-category">{{ 'catalog.category' | translate }}</label>
+            <app-select
+              inputId="practice-category"
+              [label]="'catalog.category' | translate"
+              [options]="categoryOptions()"
+              [value]="currentCategory()"
+              (valueChange)="chooseCategory($event)"
+            />
           </div>
-          <div class="catalog-tags" [attr.aria-label]="'catalog.metadata' | translate">
-            @if (selectedStatus(); as status) {
-              <span class="catalog-progress" [attr.data-status]="status">{{
-                (status === 'completed' ? 'history.completed' : 'history.lastStarted') | translate
+          <div class="catalog-filter">
+            <label for="practice-tag">{{ 'catalog.tag' | translate }}</label>
+            <app-select
+              inputId="practice-tag"
+              [label]="'catalog.tag' | translate"
+              [options]="tagOptions()"
+              [value]="currentTag()"
+              (valueChange)="chooseTag($event)"
+            />
+          </div>
+          <div class="catalog-filter">
+            <label for="practice-sort">{{ 'catalog.sort' | translate }}</label>
+            <app-select
+              inputId="practice-sort"
+              [label]="'catalog.sort' | translate"
+              [options]="sortOptions()"
+              [value]="sort()"
+              (valueChange)="chooseSort($event)"
+            />
+          </div>
+        </div>
+      </details>
+      <div class="filter-summary">
+        <p class="saved-filters">{{ 'editor.filtersSaved' | translate }}</p>
+        <button
+          type="button"
+          class="reset-filters pressable"
+          [disabled]="!hasFilters()"
+          (click)="resetFilters()"
+        >
+          {{ 'editor.resetFilters' | translate }}
+        </button>
+      </div>
+      @if (filterLabels().length) {
+        <div class="active-filters" [attr.aria-label]="'editor.activeFilters' | translate">
+          @for (label of filterLabels(); track $index) {
+            <span>{{ label }}</span>
+          }
+        </div>
+      }
+      <div class="catalog-results-heading">
+        <p aria-live="polite">
+          {{ 'editor.resultCount' | translate: { count: filteredTexts().length } }}
+        </p>
+        <button
+          type="button"
+          class="random-result pressable"
+          [disabled]="filteredTexts().length === 0"
+          (click)="chooseRandom()"
+        >
+          {{ 'editor.randomResult' | translate }}
+        </button>
+      </div>
+      @if (filteredTexts().length) {
+        <fieldset class="catalog-list">
+          <legend class="sr-only">{{ 'catalog.text' | translate }}</legend>
+          @for (text of filteredTexts(); track text.id) {
+            <label
+              class="text-card"
+              [class.selected]="selectedId() === text.id"
+              animate.enter="catalog-item-enter"
+              (animate.leave)="leaveText($event)"
+            >
+              <input
+                type="radio"
+                name="practice-text"
+                [attr.aria-label]="catalogLabel(text, text.assessment)"
+                [value]="text.id"
+                [checked]="selectedId() === text.id"
+                (change)="chooseCatalog(text.id)"
+              />
+              <span class="text-card-content">
+                <span class="text-card-heading"
+                  ><strong [attr.lang]="text.language">{{ text.title }}</strong>
+                  @if (textStatus(text.id); as status) {
+                    <span class="catalog-progress" [attr.data-status]="status">{{
+                      (status === 'completed' ? 'history.completed' : 'history.lastStarted')
+                        | translate
+                    }}</span>
+                  }
+                </span>
+                <span class="catalog-author" [attr.lang]="text.language"
+                  >{{ text.source.author }} · {{ text.source.work }}</span
+                >
+                <span class="text-preview" [attr.lang]="text.language">{{ text.text }}</span>
+                <span class="catalog-assessment">
+                  <span>{{
+                    'assessment.characters' | translate: { count: text.assessment.characterCount }
+                  }}</span>
+                  <span>{{ 'assessment.lengths.' + text.assessment.lengthBand | translate }}</span>
+                  <span
+                    >{{ assessmentLabel(text.assessment) }}
+                    @if (text.assessment.difficulty !== null) {
+                      <strong>{{ text.assessment.difficulty }} / 100</strong>
+                    }
+                  </span>
+                </span>
+              </span>
+            </label>
+          }
+        </fieldset>
+        @if (selectedText(); as text) {
+          <div class="catalog-details">
+            <div class="catalog-tags" [attr.aria-label]="'catalog.metadata' | translate">
+              <span class="category-badge">{{
+                'catalog.categories.' + text.category | translate
               }}</span>
-            }
-            <span class="category-badge">{{
-              'catalog.categories.' + text.category | translate
-            }}</span>
-            @for (tag of text.tags; track tag) {
-              <span class="tag-badge">{{ tagLabel(tag) }}</span>
-            }
-          </div>
-          @if (text.source.kind === 'literature') {
+              @for (tag of text.tags; track tag) {
+                <span class="tag-badge">{{ tagLabel(tag) }}</span>
+              }
+            </div>
             <a
               class="catalog-source"
               [href]="text.source.url"
@@ -149,30 +226,19 @@
               rel="noopener noreferrer"
               >{{ text.source.author }} · {{ text.source.work }} ↗</a
             >
-          }
-        </div>
+          </div>
+        }
       } @else {
         <p class="catalog-empty" role="status">{{ 'catalog.noMatches' | translate }}</p>
       }
     </section>
 
-    <div class="source-divider" aria-hidden="true">
-      <span>{{ 'editor.or' | translate }}</span>
-    </div>
-
-    <section class="source-section" [class.selected]="activeSource() === 'custom'">
-      <button
-        type="button"
-        class="source-heading pressable"
-        [attr.aria-pressed]="activeSource() === 'custom'"
-        (click)="chooseCustom()"
-      >
-        <span class="source-marker" aria-hidden="true"></span>
-        {{ 'editor.custom' | translate }}
-        @if (activeSource() === 'custom') {
-          <span class="selected-label">{{ 'editor.selected' | translate }}</span>
-        }
-      </button>
+    <section
+      id="custom-panel"
+      role="tabpanel"
+      aria-labelledby="custom-tab"
+      [hidden]="activeSource() !== 'custom'"
+    >
       <div class="draft-frame">
         <label class="sr-only" for="custom-text">{{ 'editor.label' | translate }}</label>
         <textarea

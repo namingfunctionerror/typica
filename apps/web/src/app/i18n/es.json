@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Texto",
-    "description": "Elige un texto de la biblioteca o añade el tuyo.",
+    "description": "Elige un fragmento de la biblioteca o pega tu propio texto.",
     "catalog": "Elegir un texto",
     "selected": "Seleccionado",
     "or": "o",
@@ -112,7 +112,17 @@
     "close": "Cerrar los ajustes del texto",
     "evaluate": "Evaluar",
     "assessmentMinimum": "La evaluación de dificultad está disponible a partir de {{count}} caracteres.",
-    "assessmentUnsupported": "Este texto no se puede evaluar de forma fiable con los perfiles de teclado compatibles. Puedes usarlo para practicar."
+    "assessmentUnsupported": "Este texto no se puede evaluar de forma fiable con los perfiles de teclado compatibles. Puedes usarlo para practicar.",
+    "sourceTabs": "Origen del texto",
+    "libraryTab": "Biblioteca",
+    "search": "Buscar textos",
+    "searchPlaceholder": "Título, autor o una frase",
+    "advancedFilters": "Filtros adicionales",
+    "filtersSaved": "Los filtros se guardan en este navegador para cada idioma del texto.",
+    "resetFilters": "Restablecer filtros",
+    "activeFilters": "Filtros y orden activos",
+    "resultCount": "Textos: {{count}}",
+    "randomResult": "Aleatorio de los resultados"
   },
   "units": {
     "cpm": "car./min",
@@ -293,8 +303,8 @@
     "errorCount": "Cantidad",
     "errorPercentage": "Porcentaje",
     "errorPercentageExplanation": "Errores divididos por el número total de caracteres del ejercicio × 100. Un grupo de errores cuenta una vez; las correcciones no eliminan los errores anteriores.",
-    "resetDefaults": "Restablecer valores predeterminados",
-    "resetDefaultsDescription": "Restaura las preferencias de práctica originales y conserva tus idiomas y la sesión actual.",
+    "resetDefaults": "Restablecer todos los ajustes",
+    "resetDefaultsDescription": "Restablece los valores iniciales de todas las secciones. Se conservan el idioma de la interfaz, el idioma del texto, el tema y la sesión actual.",
     "fontFamily": "Fuente de práctica",
     "fontSystem": "Predeterminada del sistema",
     "fontFamilyDescription": "Se aplica solo al texto de práctica.",
@@ -309,7 +319,8 @@
       "appearance": "Apariencia",
       "keyboard": "Teclado",
       "practice": "Práctica",
-      "metrics": "Indicadores"
+      "metrics": "Indicadores",
+      "typing": "Escritura"
     },
     "keyboardPlatform": "Tipo de teclado",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Ejemplo de progreso con las palabras completadas en el texto."
     },
     "pageTransitions": "Animaciones de navegación",
-    "pageTransitionsDescription": "Anima los cambios de página, de idioma y los botones de navegación. Respeta la preferencia de movimiento reducido de tu dispositivo."
+    "pageTransitionsDescription": "Anima los cambios de página, de idioma y los botones de navegación. Respeta la preferencia de movimiento reducido de tu dispositivo.",
+    "sections": "Secciones de ajustes",
+    "theme": "Tema",
+    "themes": {
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "advanced": "Avanzado",
+    "showExample": "Mostrar ejemplo",
+    "showKeyboardExamples": "Ver teclados"
   },
   "assessment": {
     "characters": "{{count}} caracteres",

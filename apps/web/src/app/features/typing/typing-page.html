@@ -32,8 +32,15 @@
         </div>
       }
       <div class="text-actions">
+        <app-text-language-select
+          [value]="locale.textLanguage()"
+          [availableLanguages]="availableTextLanguages()"
+          (opened)="trainer.pause()"
+          (valueChange)="changeLanguage($event)"
+        />
         <app-caret-toggle (changed)="caretChanged($event)" />
-        <button class="text-button" type="button" (click)="nextText()">
+        <button class="text-button random-text-button" type="button" (click)="nextText()">
+          <app-dice-roll />
           {{ 'catalog.random' | translate }}
         </button>
         <button

@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Text",
-    "description": "Wähle einen Text aus der Sammlung oder füge deinen eigenen hinzu.",
+    "description": "Wähle einen Auszug aus der Bibliothek oder füge deinen eigenen Text ein.",
     "catalog": "Text auswählen",
     "selected": "Ausgewählt",
     "or": "oder",
@@ -112,7 +112,17 @@
     "close": "Texteinstellungen schließen",
     "evaluate": "Bewerten",
     "assessmentMinimum": "Die Schwierigkeit lässt sich ab {{count}} Zeichen bewerten.",
-    "assessmentUnsupported": "Dieser Text lässt sich mit den unterstützten Tastaturprofilen nicht zuverlässig bewerten. Du kannst ihn trotzdem zum Üben verwenden."
+    "assessmentUnsupported": "Dieser Text lässt sich mit den unterstützten Tastaturprofilen nicht zuverlässig bewerten. Du kannst ihn trotzdem zum Üben verwenden.",
+    "sourceTabs": "Textquelle",
+    "libraryTab": "Bibliothek",
+    "search": "Texte suchen",
+    "searchPlaceholder": "Titel, Autor oder Textstelle",
+    "advancedFilters": "Weitere Filter",
+    "filtersSaved": "Die Filter werden in diesem Browser für jede Textsprache gespeichert.",
+    "resetFilters": "Filter zurücksetzen",
+    "activeFilters": "Aktive Filter und Sortierung",
+    "resultCount": "Texte: {{count}}",
+    "randomResult": "Zufällig aus den Ergebnissen"
   },
   "units": {
     "cpm": "Zeichen/min",
@@ -293,8 +303,8 @@
     "errorCount": "Anzahl",
     "errorPercentage": "Prozent",
     "errorPercentageExplanation": "Fehler geteilt durch die Gesamtzahl der Zeichen in der Übung × 100. Eine Fehlergruppe zählt einmal; Korrekturen löschen frühere Fehler nicht.",
-    "resetDefaults": "Auf Standard zurücksetzen",
-    "resetDefaultsDescription": "Stellt die ursprünglichen Übungseinstellungen wieder her und behält deine Sprachen und die aktuelle Sitzung bei.",
+    "resetDefaults": "Alle Einstellungen zurücksetzen",
+    "resetDefaultsDescription": "Stellt die Standardwerte in allen Bereichen wieder her. Sprache der Oberfläche und des Textes, Design und aktuelle Übung bleiben erhalten.",
     "fontFamily": "Übungsschrift",
     "fontSystem": "Systemstandard",
     "fontFamilyDescription": "Gilt nur für den Übungstext.",
@@ -309,7 +319,8 @@
       "appearance": "Darstellung",
       "keyboard": "Tastatur",
       "practice": "Übung",
-      "metrics": "Kennzahlen"
+      "metrics": "Kennzahlen",
+      "typing": "Tippen"
     },
     "keyboardPlatform": "Tastaturtyp",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Fortschrittsbeispiel mit vollständig eingegebenen Wörtern im Text."
     },
     "pageTransitions": "Navigationsanimationen",
-    "pageTransitionsDescription": "Animiere Seitenwechsel, Sprachwechsel und Navigationsschaltflächen. Die Einstellung für reduzierte Bewegung deines Geräts wird berücksichtigt."
+    "pageTransitionsDescription": "Animiere Seitenwechsel, Sprachwechsel und Navigationsschaltflächen. Die Einstellung für reduzierte Bewegung deines Geräts wird berücksichtigt.",
+    "sections": "Einstellungsbereiche",
+    "theme": "Design",
+    "themes": {
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "advanced": "Erweitert",
+    "showExample": "Beispiel anzeigen",
+    "showKeyboardExamples": "Tastaturen ansehen"
   },
   "assessment": {
     "characters": "{{count}} Zeichen",

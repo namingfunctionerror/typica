@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Texto",
-    "description": "Escolha um texto da biblioteca ou adicione o seu.",
+    "description": "Escolhe um excerto da biblioteca ou cola o teu próprio texto.",
     "catalog": "Escolher um texto",
     "selected": "Selecionado",
     "or": "ou",
@@ -112,7 +112,17 @@
     "close": "Fechar as definições do texto",
     "evaluate": "Avaliar",
     "assessmentMinimum": "A avaliação de dificuldade está disponível a partir de {{count}} caracteres.",
-    "assessmentUnsupported": "Este texto não pode ser avaliado de forma fiável com os perfis de teclado suportados. Pode continuar a utilizá-lo para treinar."
+    "assessmentUnsupported": "Este texto não pode ser avaliado de forma fiável com os perfis de teclado suportados. Pode continuar a utilizá-lo para treinar.",
+    "sourceTabs": "Origem do texto",
+    "libraryTab": "Biblioteca",
+    "search": "Pesquisar textos",
+    "searchPlaceholder": "Título, autor ou uma frase",
+    "advancedFilters": "Filtros adicionais",
+    "filtersSaved": "Os filtros são guardados neste navegador para cada idioma do texto.",
+    "resetFilters": "Repor filtros",
+    "activeFilters": "Filtros e ordem ativos",
+    "resultCount": "Textos: {{count}}",
+    "randomResult": "Aleatório dos resultados"
   },
   "units": {
     "cpm": "car./min",
@@ -293,8 +303,8 @@
     "errorCount": "Quantidade",
     "errorPercentage": "Percentagem",
     "errorPercentageExplanation": "Erros divididos pelo número total de caracteres do exercício × 100. Um grupo de erros conta uma vez; as correções não apagam os erros anteriores.",
-    "resetDefaults": "Repor as predefinições",
-    "resetDefaultsDescription": "Repõe as preferências originais do treino, mantendo as suas línguas e a sessão atual.",
+    "resetDefaults": "Repor todas as definições",
+    "resetDefaultsDescription": "Repõe os valores iniciais de todas as secções. Os idiomas da interface e do texto, o tema e a sessão atual são mantidos.",
     "fontFamily": "Tipo de letra do treino",
     "fontSystem": "Predefinição do sistema",
     "fontFamilyDescription": "Aplica-se apenas ao texto do treino.",
@@ -309,7 +319,8 @@
       "appearance": "Aparência",
       "keyboard": "Teclado",
       "practice": "Treino",
-      "metrics": "Indicadores"
+      "metrics": "Indicadores",
+      "typing": "Digitação"
     },
     "keyboardPlatform": "Tipo de teclado",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Exemplo de progresso com as palavras completas no texto."
     },
     "pageTransitions": "Animações de navegação",
-    "pageTransitionsDescription": "Anima as mudanças de página, de idioma e os botões de navegação. Respeita a preferência de movimento reduzido do teu dispositivo."
+    "pageTransitionsDescription": "Anima as mudanças de página, de idioma e os botões de navegação. Respeita a preferência de movimento reduzido do teu dispositivo.",
+    "sections": "Secções das definições",
+    "theme": "Tema",
+    "themes": {
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "advanced": "Avançado",
+    "showExample": "Mostrar exemplo",
+    "showKeyboardExamples": "Pré-visualizar teclados"
   },
   "assessment": {
     "characters": "{{count}} caracteres",

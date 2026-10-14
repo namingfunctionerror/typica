@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Text",
-    "description": "Choose a text from the library, or make it your own.",
+    "description": "Choose a library excerpt or paste your own text.",
     "catalog": "Choose a text",
     "selected": "Selected",
     "or": "or",
@@ -112,7 +112,17 @@
     "close": "Close text settings",
     "evaluate": "Evaluate",
     "assessmentMinimum": "Difficulty assessment is available from {{count}} characters.",
-    "assessmentUnsupported": "This text cannot be rated reliably with the supported keyboard profiles. You can still use it for practice."
+    "assessmentUnsupported": "This text cannot be rated reliably with the supported keyboard profiles. You can still use it for practice.",
+    "sourceTabs": "Text source",
+    "libraryTab": "Library",
+    "search": "Search texts",
+    "searchPlaceholder": "Title, author, or a phrase",
+    "advancedFilters": "Additional filters",
+    "filtersSaved": "Filters are saved in this browser for each text language.",
+    "resetFilters": "Reset filters",
+    "activeFilters": "Active filters and order",
+    "resultCount": "Texts: {{count}}",
+    "randomResult": "Random from results"
   },
   "units": {
     "cpm": "chars/min",
@@ -293,8 +303,8 @@
     "errorCount": "Count",
     "errorPercentage": "Percentage",
     "errorPercentageExplanation": "Mistakes divided by the total number of characters in the exercise × 100. A grouped mistake counts once; corrections do not erase earlier mistakes.",
-    "resetDefaults": "Reset to defaults",
-    "resetDefaultsDescription": "Restore the original practice preferences, keeping your languages and current session.",
+    "resetDefaults": "Reset all settings",
+    "resetDefaultsDescription": "Restore the defaults in every section. Interface language, text language, theme and your current session are kept.",
     "fontFamily": "Practice font",
     "fontSystem": "System default",
     "fontFamilyDescription": "Applies only to the practice text.",
@@ -309,7 +319,8 @@
       "appearance": "Appearance",
       "keyboard": "Keyboard",
       "practice": "Practice",
-      "metrics": "Metrics"
+      "metrics": "Metrics",
+      "typing": "Typing"
     },
     "keyboardPlatform": "Keyboard type",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Progress example showing complete words in the sample text."
     },
     "pageTransitions": "Navigation animations",
-    "pageTransitionsDescription": "Animate page changes, language switches and navigation buttons. Respects your device’s reduced motion preference."
+    "pageTransitionsDescription": "Animate page changes, language switches and navigation buttons. Respects your device’s reduced motion preference.",
+    "sections": "Settings sections",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "advanced": "Advanced",
+    "showExample": "Show example",
+    "showKeyboardExamples": "Preview keyboards"
   },
   "assessment": {
     "characters": "{{count}} chars",

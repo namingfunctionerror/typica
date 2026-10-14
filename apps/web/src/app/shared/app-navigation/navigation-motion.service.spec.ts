@@ -52,6 +52,71 @@ describe('NavigationMotion across route renders', () => {
     return host;
   }
 
+  function highlightRail(visible = true) {
+    const host = document.createElement('div');
+    host.innerHTML =
+      '<nav class="rail"><div class="rail-actions"><span class="active-highlight"></span><a class="practice-button"></a><a class="timed-test-button"></a><a class="history-button"></a></div></nav>';
+    const rail = host.querySelector<HTMLElement>('.rail')!;
+    rail.getClientRects = vi.fn(() => (visible ? [{}] : []) as unknown as DOMRectList);
+    host.querySelector<HTMLElement>('.rail-actions')!.getBoundingClientRect = vi.fn(
+      () => ({ top: 200, left: 0 }) as DOMRect,
+    );
+    ['practice-button', 'timed-test-button', 'history-button'].forEach((name, index) => {
+      host.querySelector<HTMLElement>('.' + name)!.getBoundingClientRect = vi.fn(
+        () => ({ top: 212 + index * 70, left: 19, width: 44, height: 44 }) as DOMRect,
+      );
+    });
+    const marker = host.querySelector<HTMLElement>('.active-highlight')!;
+    marker.animate = vi.fn(
+      () => ({ id: '', currentTime: null, cancel: vi.fn() }) as unknown as Animation,
+    );
+    return { host, marker };
+  }
+
+  it('slides the active background across replaced rails and ignores the hidden retained rail', () => {
+    const motion = TestBed.inject(NavigationMotion);
+    expect(motion.attachHighlight(highlightRail().host, 'practice')).toEqual([]);
+    now = 100;
+    const destination = highlightRail();
+    const slide = motion.attachHighlight(destination.host, 'history');
+    expect(slide[0]).toMatchObject({ id: 'nav-active-highlight', currentTime: 0 });
+    expect(destination.marker.animate).toHaveBeenCalledWith(
+      [{ transform: 'translateY(12px)' }, { transform: 'translateY(152px)' }],
+      expect.objectContaining({ duration: 320 }),
+    );
+    expect(motion.attachHighlight(highlightRail(false).host, 'practice')).toEqual([]);
+    now = 260;
+    expect(motion.attachHighlight(highlightRail().host, 'history')[0].currentTime).toBe(160);
+    const returning = highlightRail();
+    motion.attachHighlight(returning.host, 'practice');
+    expect(returning.marker.animate).toHaveBeenCalledWith(
+      [{ transform: 'translateY(134.5px)' }, { transform: 'translateY(12px)' }],
+      expect.objectContaining({ duration: 320 }),
+    );
+    now = 581;
+    expect(motion.attachHighlight(highlightRail().host, 'practice')).toEqual([]);
+  });
+
+  it('positions the marker instantly with motion disabled and starts fresh after non-primary pages', () => {
+    const motion = TestBed.inject(NavigationMotion);
+    motion.attachHighlight(highlightRail().host, 'practice');
+    enabled.set(false);
+    TestBed.tick();
+    const timed = highlightRail();
+    expect(motion.attachHighlight(timed.host, 'timed')).toEqual([]);
+    expect(timed.marker.style.transform).toBe('translateY(82px)');
+    enabled.set(true);
+    TestBed.tick();
+    motion.attachHighlight(highlightRail().host, 'account');
+    expect(motion.attachHighlight(highlightRail().host, 'history')).toEqual([]);
+    media.matches = true;
+    preferenceChanged();
+    TestBed.tick();
+    const practice = highlightRail();
+    expect(motion.attachHighlight(practice.host, 'practice')).toEqual([]);
+    expect(practice.marker.style.transform).toBe('translateY(12px)');
+  });
+
   it('holds the cap until release and starts only the hand on activation across remounts', () => {
     const motion = TestBed.inject(NavigationMotion);
     motion.pressStopwatch();

@@ -66,6 +66,7 @@ describe('CustomTextDialog', () => {
   let dialog: HTMLDialogElement;
   let field: HTMLTextAreaElement;
   let readClipboard: ReturnType<typeof vi.fn<() => Promise<string>>>;
+  let applied: ReturnType<typeof vi.fn<() => void>>;
   let clipboardDescriptor: PropertyDescriptor | undefined;
   const language = signal<'en' | 'ru'>('en');
   const textLanguage = signal<'en' | 'ru'>('en');
@@ -77,6 +78,8 @@ describe('CustomTextDialog', () => {
   });
 
   beforeEach(() => {
+    localStorage.clear();
+    applied = vi.fn<() => void>();
     trainer = trainerMock();
     language.set('en');
     textLanguage.set('en');
@@ -103,6 +106,7 @@ describe('CustomTextDialog', () => {
     translate.setTranslation('ru', ru);
     translate.use('en');
     fixture = TestBed.createComponent(CustomTextDialog);
+    fixture.componentInstance.applied.subscribe(applied);
     fixture.detectChanges();
     dialog = fixture.nativeElement.querySelector('dialog');
     field = fixture.nativeElement.querySelector('textarea');
@@ -143,6 +147,8 @@ describe('CustomTextDialog', () => {
   }
 
   function edit(value: string) {
+    fixture.nativeElement.querySelector('#custom-tab').click();
+    fixture.detectChanges();
     field.value = value;
     field.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
@@ -156,7 +162,10 @@ describe('CustomTextDialog', () => {
   }
 
   function choosePassage(index: number) {
-    chooseOption('practice-text', index);
+    fixture.nativeElement.querySelector('#library-tab').click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelectorAll('.text-card input')[index].click();
+    fixture.detectChanges();
   }
 
   function apply() {
@@ -172,11 +181,12 @@ describe('CustomTextDialog', () => {
     expect(trainer.selectText).not.toHaveBeenCalled();
     fixture.nativeElement.querySelector('.cancel').click();
     open();
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-a');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-a');
     choosePassage(1);
     apply();
     expect(trainer.selectText).toHaveBeenCalledExactlyOnceWith('en-b');
     expect(trainer.useCustomText).not.toHaveBeenCalled();
+    expect(applied).toHaveBeenCalledTimes(1);
     expect(dialog.open).toBe(false);
   });
 
@@ -184,23 +194,27 @@ describe('CustomTextDialog', () => {
     const translate = TestBed.inject(TranslateService);
     progress.set({ completedTextIds: ['en-a'], lastStartedTextId: 'en-b' });
     open();
-    const options = fixture.nativeElement.querySelectorAll('#practice-text-options .option');
-    expect(options[0].querySelector('.status-dot').dataset.status).toBe('completed');
-    expect(options[1].querySelector('.status-dot').dataset.status).toBe('started');
-    expect(fixture.nativeElement.querySelector('.catalog-progress').textContent.trim()).toBe(
-      translate.instant('history.completed'),
-    );
+    const options = fixture.nativeElement.querySelectorAll('.text-card');
+    expect(options[0].querySelector('.catalog-progress').dataset.status).toBe('completed');
+    expect(options[1].querySelector('.catalog-progress').dataset.status).toBe('started');
+    expect(
+      fixture.nativeElement
+        .querySelector('.text-card.selected .catalog-progress')
+        .textContent.trim(),
+    ).toBe(translate.instant('history.completed'));
     progress.set({ completedTextIds: ['en-a'], lastStartedTextId: 'en-a' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.catalog-progress').dataset.status).toBe(
-      'completed',
-    );
-    expect(options[1].querySelector('.status-dot')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.text-card.selected .catalog-progress').dataset.status,
+    ).toBe('completed');
+    expect(options[1].querySelector('.catalog-progress')).toBeNull();
     progress.set({ completedTextIds: [], lastStartedTextId: 'en-b' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.catalog-progress')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.text-card.selected .catalog-progress')).toBeNull();
     choosePassage(1);
-    expect(fixture.nativeElement.querySelector('.catalog-progress').dataset.status).toBe('started');
+    expect(
+      fixture.nativeElement.querySelector('.text-card.selected .catalog-progress').dataset.status,
+    ).toBe('started');
   });
 
   it('uses the versioned server assessment instead of recalculating catalog difficulty', () => {
@@ -213,9 +227,9 @@ describe('CustomTextDialog', () => {
     const calculate = vi.spyOn(assessments, 'assessCatalog');
     sourceTexts.set([{ ...passages[0], assessment }]);
     open();
-    expect(fixture.nativeElement.querySelector('.catalog-assessment').textContent).toContain(
-      '88 / 100',
-    );
+    expect(
+      fixture.nativeElement.querySelector('.text-card.selected .catalog-assessment').textContent,
+    ).toContain('88 / 100');
     expect(calculate).not.toHaveBeenCalled();
   });
 
@@ -225,20 +239,23 @@ describe('CustomTextDialog', () => {
     choosePassage(1);
     expect(field.value).toBe('  A draft\nwith whitespace.  ');
     expect(trainer.useCustomText).not.toHaveBeenCalled();
-    fixture.nativeElement.querySelectorAll('.source-heading')[1].click();
+    fixture.nativeElement.querySelector('#custom-tab').click();
     apply();
     expect(trainer.useCustomText).toHaveBeenCalledExactlyOnceWith('  A draft\nwith whitespace.  ');
     expect(trainer.selectText).not.toHaveBeenCalled();
   });
 
-  it('selects catalog from the whole section without applying it or losing the custom draft', () => {
+  it('shows one source at a time and supports tab keyboard navigation without losing the draft', () => {
     open();
     edit('Keep this custom draft.');
-    const catalog = fixture.nativeElement.querySelector('.catalog-section');
-    expect(catalog.classList.contains('selected')).toBe(false);
-    catalog.querySelector('.catalog-tags').click();
+    expect(fixture.nativeElement.querySelector('#library-panel').hidden).toBe(true);
+    expect(fixture.nativeElement.querySelector('#custom-panel').hidden).toBe(false);
+    const customTab = fixture.nativeElement.querySelector('#custom-tab');
+    customTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     fixture.detectChanges();
-    expect(catalog.classList.contains('selected')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#library-panel').hidden).toBe(false);
+    expect(fixture.nativeElement.querySelector('#custom-panel').hidden).toBe(true);
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('#library-tab'));
     expect(field.value).toBe('Keep this custom draft.');
     expect(trainer.selectText).not.toHaveBeenCalled();
     apply();
@@ -264,9 +281,7 @@ describe('CustomTextDialog', () => {
     textLanguage.set('ru');
     trainer.passage.set(passages[2]);
     open();
-    const options = fixture.nativeElement.querySelectorAll(
-      '#practice-text-options [role="option"]',
-    );
+    const options = fixture.nativeElement.querySelectorAll('.text-card');
     expect(options).toHaveLength(1);
     expect(options[0].textContent).toContain('Первый текст');
   });
@@ -274,10 +289,8 @@ describe('CustomTextDialog', () => {
   it('filters literature by tag without changing the session and safely displays unfamiliar tags', () => {
     open();
     chooseOption('practice-tag', 2);
-    expect(
-      fixture.nativeElement.querySelectorAll('#practice-text-options [role="option"]'),
-    ).toHaveLength(1);
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-b');
+    expect(fixture.nativeElement.querySelectorAll('.text-card')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-b');
     expect(fixture.nativeElement.querySelector('.catalog-source').href).toBe(literatureSource.url);
     expect(fixture.nativeElement.querySelector('.catalog-tags').textContent).toContain('Travel');
     expect(fixture.nativeElement.querySelector('.catalog-tags').textContent).toContain(
@@ -289,20 +302,20 @@ describe('CustomTextDialog', () => {
     expect(trainer.selectText).toHaveBeenCalledExactlyOnceWith('en-b');
   });
 
-  it('keeps a valid text when tags change and restores the active passage on cancellation', () => {
+  it('keeps a valid text when tags change and preserves filters on reopening', () => {
     open();
     chooseOption('practice-tag', 2);
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-b');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-b');
     chooseOption('practice-tag', 1);
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-a');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-a');
     chooseOption('practice-category', 0);
     expect(fixture.nativeElement.querySelector('#practice-tag').value).toBe('nature');
     expect(trainer.selectText).not.toHaveBeenCalled();
     fixture.nativeElement.querySelector('.cancel').click();
     open();
-    expect(fixture.nativeElement.querySelector('#practice-category').value).toBe('classics');
-    expect(fixture.nativeElement.querySelector('#practice-tag').value).toBe('');
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-a');
+    expect(fixture.nativeElement.querySelector('#practice-category').value).toBe('all');
+    expect(fixture.nativeElement.querySelector('#practice-tag').value).toBe('nature');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-a');
   });
 
   it('offers only categories present in the catalog and preserves selection when broadening filters', () => {
@@ -317,10 +330,8 @@ describe('CustomTextDialog', () => {
     chooseOption('practice-tag', 2);
     chooseOption('practice-category', 0);
     chooseOption('practice-tag', 0);
-    expect(
-      fixture.nativeElement.querySelectorAll('#practice-text-options [role="option"]'),
-    ).toHaveLength(2);
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-b');
+    expect(fixture.nativeElement.querySelectorAll('.text-card')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-b');
   });
 
   it('pastes at the selection, preserves whitespace and limits whole graphemes', async () => {
@@ -328,12 +339,16 @@ describe('CustomTextDialog', () => {
     edit('old suffix');
     field.setSelectionRange(0, 3);
     readClipboard.mockResolvedValue(' 👩🏽‍💻\r\n');
+    fixture.nativeElement.querySelector('#custom-tab').click();
+    fixture.detectChanges();
     fixture.nativeElement.querySelector('.paste').click();
     await fixture.whenStable();
     expect(readClipboard).toHaveBeenCalledOnce();
     expect(field.value).toBe(' 👩🏽‍💻\n suffix');
     field.select();
     readClipboard.mockResolvedValue('👩🏽‍💻'.repeat(MAX_CUSTOM_TEXT_LENGTH + 1));
+    fixture.nativeElement.querySelector('#custom-tab').click();
+    fixture.detectChanges();
     fixture.nativeElement.querySelector('.paste').click();
     await fixture.whenStable();
     expect(segmentText(field.value)).toHaveLength(MAX_CUSTOM_TEXT_LENGTH);
@@ -358,6 +373,8 @@ describe('CustomTextDialog', () => {
       open();
       edit('Keep this draft');
       readClipboard.mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
+      fixture.nativeElement.querySelector('#custom-tab').click();
+      fixture.detectChanges();
       fixture.nativeElement.querySelector('.paste').click();
       await fixture.whenStable();
       expect(field.value).toBe('Keep this draft');
@@ -375,6 +392,8 @@ describe('CustomTextDialog', () => {
     let resolveRead: (text: string) => void = () => undefined;
     readClipboard.mockReturnValue(new Promise<string>((resolve) => (resolveRead = resolve)));
     open();
+    fixture.nativeElement.querySelector('#custom-tab').click();
+    fixture.detectChanges();
     fixture.nativeElement.querySelector('.paste').click();
     fixture.nativeElement.querySelector('.cancel').click();
     open();
@@ -419,6 +438,8 @@ describe('CustomTextDialog', () => {
     fixture.detectChanges();
     let finishPaste: (text: string) => void = () => undefined;
     readClipboard.mockReturnValue(new Promise((resolve) => (finishPaste = resolve)));
+    fixture.nativeElement.querySelector('#custom-tab').click();
+    fixture.detectChanges();
     fixture.nativeElement.querySelector('.paste').click();
     fixture.detectChanges();
     expect(evaluate.disabled).toBe(true);
@@ -450,6 +471,87 @@ describe('CustomTextDialog', () => {
     expect(trainer.useCustomText).toHaveBeenCalledExactlyOnceWith('Short exercise.');
   });
 
+  function search(value: string): void {
+    const searchField = fixture.nativeElement.querySelector('#practice-search') as HTMLInputElement;
+    searchField.value = value;
+    searchField.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  it('shows passage previews and searches titles, authors and text without changing the session', () => {
+    sourceTexts.set([{ ...passages[0], title: 'Café walk' }, passages[1], passages[2]]);
+    open();
+    expect(fixture.nativeElement.querySelector('.text-preview').textContent).toBe('First.');
+    expect(fixture.nativeElement.querySelector('.catalog-author').textContent).toContain('Author');
+    search('cafe first');
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-a']);
+    search('second');
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-b']);
+    expect(fixture.nativeElement.querySelector('.text-preview').textContent).toBe('Second.');
+    search('Author');
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-a', 'en-b']);
+    expect(trainer.selectText).not.toHaveBeenCalled();
+    search('no matching phrase');
+    expect(fixture.nativeElement.querySelector('.catalog-empty')).not.toBeNull();
+    expect(fixture.componentInstance.nextTextId('en-a')).toBeNull();
+    fixture.nativeElement.querySelector('.reset-filters').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-a', 'en-b']);
+    expect(fixture.nativeElement.querySelector('#practice-search').value).toBe('');
+  });
+
+  it('restores browser filters before opening, keeps separate languages and chooses the next filtered text', () => {
+    open();
+    chooseOption('practice-tag', 2);
+    fixture.nativeElement.querySelector('.cancel').click();
+    expect(fixture.componentInstance.nextTextId('en-a', true)).toBe('en-b');
+    fixture.destroy();
+    fixture = TestBed.createComponent(CustomTextDialog);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-b']);
+    textLanguage.set('ru');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['ru-a']);
+    textLanguage.set('en');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-b']);
+    fixture.nativeElement.querySelector('.reset-filters').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.nextTextId('en-a')).toBe('en-b');
+    expect(fixture.componentInstance.nextTextId('en-b')).toBe('en-a');
+    expect(fixture.componentInstance.nextTextId()).toBe('en-a');
+  });
+
+  it('keeps filters for the current session when browser storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked');
+    });
+    open();
+    search('second');
+    fixture.nativeElement.querySelector('.cancel').click();
+    open();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-b']);
+    expect(fixture.nativeElement.querySelector('#practice-search').value).toBe('second');
+  });
+
+  it('ignores invalid browser filter values and offers the custom tab for history paste actions', () => {
+    localStorage.setItem(
+      'typica.library-filters.v1.en',
+      JSON.stringify({ length: 'invalid', difficulty: 'invalid', sort: 'invalid' }),
+    );
+    open();
+    expect(fixture.componentInstance.getFilteredTextIds()).toEqual(['en-a', 'en-b']);
+    fixture.componentInstance.showCustomTab();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#custom-panel').hidden).toBe(false);
+    expect(fixture.nativeElement.querySelector('#custom-tab').getAttribute('aria-selected')).toBe(
+      'true',
+    );
+  });
+
   function useRankedCatalog() {
     sourceTexts.set([
       { ...passages[0], text: 'ab '.repeat(100) },
@@ -462,8 +564,8 @@ describe('CustomTextDialog', () => {
 
   function catalogIds() {
     return Array.from(
-      fixture.nativeElement.querySelectorAll('#practice-text-options [role="option"]'),
-      (option) => (option as HTMLElement).textContent?.trim().split(' · ')[0],
+      fixture.nativeElement.querySelectorAll('.text-card-heading > strong'),
+      (option) => (option as HTMLElement).textContent?.trim(),
     );
   }
 
@@ -510,7 +612,7 @@ describe('CustomTextDialog', () => {
       'First text',
       'Unsupported sample',
     ]);
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-a');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('en-a');
     expect(trainer.selectText).not.toHaveBeenCalled();
   });
 
@@ -518,8 +620,9 @@ describe('CustomTextDialog', () => {
     useRankedCatalog();
     const available = difficultyLabels();
     const catalogDifficulties = Array.from(
-      fixture.nativeElement.querySelectorAll('#practice-text-options [role="option"]'),
-      (option) => (option as HTMLElement).textContent?.trim().split(' · ').at(-1),
+      fixture.nativeElement.querySelectorAll('.text-card .catalog-assessment > span:last-child'),
+      (option) =>
+        (option as HTMLElement).textContent?.trim().replace(/\s+\d+(?:\.\d+)? \/ 100$/, ''),
     );
     expect(available[0]).toBe('All difficulties');
     expect(new Set(available.slice(1))).toEqual(new Set(catalogDifficulties));
@@ -544,7 +647,9 @@ describe('CustomTextDialog', () => {
     expect(catalogIds()).toEqual(['Unsupported sample']);
     expect(difficultyLabels()).toEqual(['All difficulties', 'Not rated']);
     expect(fixture.nativeElement.querySelector('#practice-difficulty').value).toBe('all');
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('en-unsupported');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe(
+      'en-unsupported',
+    );
     chooseOption('practice-tag', 2);
     expect(catalogIds()).toEqual(['Second text']);
     expect(difficultyLabels()).not.toContain('Not rated');
@@ -559,13 +664,13 @@ describe('CustomTextDialog', () => {
     fixture.detectChanges();
     expect(difficultyLabels()).toEqual(['All difficulties', 'Not rated']);
     expect(fixture.nativeElement.querySelector('#practice-difficulty').value).toBe('all');
-    expect(fixture.nativeElement.querySelector('#practice-text').value).toBe('ru-a');
+    expect(fixture.nativeElement.querySelector('.text-card.selected input')?.value).toBe('ru-a');
     expect(fixture.nativeElement.querySelector('.apply').disabled).toBe(false);
     apply();
     expect(trainer.selectText).toHaveBeenCalledExactlyOnceWith('ru-a');
   });
 
-  it('combines length and available difficulty filters and resets them on reopening', () => {
+  it('combines length and difficulty filters and preserves them on reopening', () => {
     useRankedCatalog();
     chooseOption('practice-length', 2);
     expect(catalogIds()).toEqual(['Second text', 'Unsupported sample']);
@@ -573,22 +678,22 @@ describe('CustomTextDialog', () => {
     expect(catalogIds()).toEqual(['Second text']);
     chooseOption('practice-difficulty', 2);
     expect(catalogIds()).toEqual(['Unsupported sample']);
-    expect(fixture.nativeElement.querySelector('.catalog-assessment').textContent).toContain(
-      'Not rated',
-    );
+    expect(
+      fixture.nativeElement.querySelector('.text-card.selected .catalog-assessment').textContent,
+    ).toContain('Not rated');
     chooseOption('practice-length', 0);
     expect(catalogIds()).toEqual(['Unsupported sample']);
     chooseOption('practice-difficulty', 0);
     chooseOption('practice-length', 1);
     expect(catalogIds()).toEqual(['First text', 'Short sample']);
     choosePassage(1);
-    expect(fixture.nativeElement.querySelector('.catalog-assessment').textContent).toContain(
-      '/ 100',
-    );
+    expect(
+      fixture.nativeElement.querySelector('.text-card.selected .catalog-assessment').textContent,
+    ).toContain('/ 100');
     expect(fixture.nativeElement.querySelector('.apply').disabled).toBe(false);
     fixture.nativeElement.querySelector('.cancel').click();
     open();
-    expect(fixture.nativeElement.querySelector('#practice-length').value).toBe('all');
+    expect(fixture.nativeElement.querySelector('#practice-length').value).toBe('short');
     expect(fixture.nativeElement.querySelector('#practice-difficulty').value).toBe('all');
     expect(fixture.nativeElement.querySelector('#practice-sort').value).toBe('original');
   });
@@ -601,9 +706,10 @@ describe('CustomTextDialog', () => {
     expect(fixture.nativeElement.querySelector('#practice-difficulty').value).toBe('all');
     expect(catalogIds()).toEqual([]);
     expect(fixture.nativeElement.querySelector('.catalog-empty')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('#practice-text').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('.random-result').disabled).toBe(true);
     expect(fixture.nativeElement.querySelector('.apply').disabled).toBe(true);
     apply();
+    expect(applied).not.toHaveBeenCalled();
     expect(trainer.selectText).not.toHaveBeenCalled();
     chooseOption('practice-length', 0);
     expect(catalogIds()).toHaveLength(4);

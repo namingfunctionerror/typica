@@ -22,6 +22,12 @@
         <span class="count">{{ trainer.language() }}</span>
       </div>
       <div class="test-options">
+        <app-text-language-select
+          inputId="timed-language"
+          [value]="trainer.language()"
+          [disabled]="trainer.settingsLocked()"
+          (valueChange)="changeLanguage($event)"
+        />
         <app-caret-toggle (changed)="caretChanged($event)" />
         <button
           class="option-button"

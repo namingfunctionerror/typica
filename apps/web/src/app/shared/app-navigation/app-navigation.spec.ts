@@ -37,6 +37,23 @@ describe('Account navigation availability', () => {
 
   const account = () => fixture.nativeElement.querySelector('.account-button') as HTMLAnchorElement;
 
+  it('keeps the divider independent of account state and has no sidebar language control', () => {
+    const divider = fixture.nativeElement.querySelector('.rail-divider') as HTMLElement;
+    expect(divider.parentElement).toBe(account().parentElement);
+    expect(divider.nextElementSibling).toBe(account());
+    expect(divider.getAttribute('aria-hidden')).toBe('true');
+    expect(account().contains(divider)).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('.language-button, app-language-menu, app-popover'),
+    ).toBeNull();
+    fixture.componentRef.setInput('active', 'account');
+    accountsEnabled.set(true);
+    fixture.detectChanges();
+    expect(account().classList.contains('active')).toBe(true);
+    expect(divider.classList.contains('active')).toBe(false);
+    expect(() => fixture.componentInstance.closeOverlays()).not.toThrow();
+  });
+
   it.each([null, false])('keeps account visible but inert for capability %s', (enabled) => {
     accountsEnabled.set(enabled);
     fixture.detectChanges();

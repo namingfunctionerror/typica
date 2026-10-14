@@ -67,7 +67,11 @@ test('locale wipe erases and reveals text while preserving form values and contr
   expect(await button.boundingBox()).toEqual(bounds);
   await page.screenshot({ path: testInfo.outputPath('locale-erase.png') });
   await finishPhase(page, 'out');
+  await expect(page.locator('html')).toHaveAttribute('data-language-wipe', 'loading');
+  const loadingStarted = Date.now();
+  await page.screenshot({ path: testInfo.outputPath('locale-loading.png') });
   await expect(page.locator('html')).toHaveAttribute('data-language-wipe', 'in');
+  expect(Date.now() - loadingStarted).toBeGreaterThanOrEqual(550);
   await expect(page.locator('div[data-language-wipe]')).toContainText('Ravi de vous revoir');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#login-identifier')).toHaveValue('remember-this-username');
@@ -88,7 +92,7 @@ test('locale wipe erases and reveals text while preserving form values and contr
     'inset(0px 0% 0px 0px)',
   ]);
   expect(frames.find((frame) => frame.phase === 'out')?.duration).toBe(185);
-  expect(frames.find((frame) => frame.phase === 'in')?.duration).toBe(255);
+  expect(frames.find((frame) => frame.phase === 'in')?.duration).toBe(850);
   await page.screenshot({ path: testInfo.outputPath('locale-reveal.png') });
   await finishPhase(page, 'in');
   await clean(page);
@@ -101,11 +105,13 @@ test('locale wipe works inside the open settings dialog and leaves it usable', a
   await page.goto('/en/');
   await page.locator('.settings-button').click();
   const dialog = page.locator('app-settings-panel dialog[open]');
+  await dialog.locator('#settings-tab-appearance').click();
   await dialog.locator('#interface-language').click();
   await page.getByRole('option', { name: 'Deutsch', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-language-wipe', 'out');
   await expect(dialog.locator('div[data-language-wipe]')).toHaveCount(1);
   await finishPhase(page, 'out');
+  await expect(page.locator('html')).toHaveAttribute('data-language-wipe', 'loading');
   await expect(page.locator('html')).toHaveAttribute('data-language-wipe', 'in');
   await expect(dialog.locator('div[data-language-wipe]')).toContainText('Sprache');
   await finishPhase(page, 'in');

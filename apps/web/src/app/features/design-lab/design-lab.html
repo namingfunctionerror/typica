@@ -1,0 +1,139 @@
+@if (selected(); as direction) {
+  <main class="preview-page">
+    <header class="lab-toolbar">
+      <a class="back" href="/__dev/designs/" (click)="gallery($event)"
+        >← <span>Все варианты</span></a
+      >
+      <label class="direction-picker">
+        <span class="sr-only">Вариант дизайна</span>
+        <select
+          aria-label="Вариант дизайна"
+          [value]="selectedId()"
+          (change)="changeDirection($any($event.target).value)"
+        >
+          @for (item of directions; track item.id) {
+            <option [value]="item.id" [selected]="item.id === selectedId()">
+              {{ item.number }} · {{ item.name }}
+            </option>
+          }
+        </select>
+      </label>
+      <button
+        class="compare"
+        [class.is-on]="original()"
+        [attr.aria-pressed]="original()"
+        (click)="compare()"
+      >
+        {{ original() ? 'Вернуться к варианту' : 'Сравнить с исходником' }}
+      </button>
+      <button
+        class="info"
+        [attr.aria-expanded]="showDetails()"
+        aria-controls="direction-details"
+        (click)="toggleDetails()"
+        aria-label="Описание и палитра"
+      >
+        i
+      </button>
+    </header>
+    <nav class="screen-tabs" aria-label="Экраны для сравнения">
+      @for (screen of screens; track screen.id) {
+        <button
+          [class.active]="activeScreen() === screen.id"
+          [attr.aria-current]="activeScreen() === screen.id ? 'page' : null"
+          (click)="setScreen(screen.id)"
+        >
+          {{ screen.label }}
+        </button>
+      }
+      <span class="preview-label">{{ original() ? 'Исходный дизайн' : direction.category }}</span>
+    </nav>
+    @if (showDetails()) {
+      <aside class="direction-details" id="direction-details">
+        <p>{{ direction.description }}</p>
+        <div class="palette">
+          @for (color of direction.colors; track color) {
+            <span><i [style.background]="color"></i>{{ color }}</span>
+          }
+        </div>
+        <small
+          >Светлая экспериментальная палитра. Настройки и тексты — из работающего приложения.</small
+        >
+      </aside>
+    }
+    <div class="frame-container">
+      @if (!frameReady()) {
+        <div class="loading" role="status">Открываем тренажёр…</div>
+      }
+      @if (frameError()) {
+        <p class="loading" role="alert">Не удалось применить тему. Обновите страницу.</p>
+      }
+      <iframe
+        #preview
+        [src]="frameUrl()"
+        [title]="direction.name + ' — работающий Typica'"
+        (load)="onFrameLoad()"
+      ></iframe>
+    </div>
+  </main>
+} @else {
+  <main class="lab-gallery">
+    <header class="gallery-heading">
+      <a class="wordmark" href="/ru/">typica<span> / design lab</span></a>
+      <span class="edition">06 направлений · локальные эксперименты</span>
+      <p class="eyebrow">Тактильность. Цвет. Характер.</p>
+      <h1>Один тренажёр.<br /><em>Шесть ощущений.</em></h1>
+      <p class="intro">
+        Две версии неоморфизма, две новые палитры и два смелых сочетания. Открой вариант и попробуй
+        печатать, выбрать текст или изменить настройки.
+      </p>
+    </header>
+    <section class="direction-grid" aria-label="Шесть вариантов дизайна">
+      @for (item of directions; track item.id) {
+        <a
+          class="direction-card"
+          [class.raised]="item.raised"
+          [href]="'/__dev/designs/' + item.id + '/'"
+          (click)="select($event, item.id)"
+          [style.--sample-bg]="item.background"
+          [style.--sample-ink]="item.ink"
+          [style.--sample-accent]="item.accent"
+        >
+          <div class="sample" aria-hidden="true">
+            <div class="sample-rail"><i></i><i></i><i></i></div>
+            <span class="sample-brand">typica.</span>
+            <span class="sample-tag">{{ item.number }}</span>
+            <div class="sample-text">
+              <span>the art of</span><br />feeling the keys<span class="sample-caret">▏</span>
+            </div>
+            <div class="sample-bottom">
+              <b>48 <small>wpm</small></b
+              ><span class="sample-pill">start ↗</span>
+            </div>
+            <div class="sample-keyboard">
+              @for (key of ['t', 'y', 'p', 'i', 'c', 'a']; track key) {
+                <span>{{ key }}</span>
+              }
+            </div>
+          </div>
+          <div class="card-copy">
+            <div class="card-meta">
+              <span>{{ item.category }}</span
+              ><span aria-hidden="true">↗</span>
+            </div>
+            <h2>{{ item.name }}</h2>
+            <p>{{ item.description }}</p>
+            <div class="swatches" aria-hidden="true">
+              @for (color of item.colors; track color) {
+                <i [style.background]="color"></i>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </section>
+    <footer class="gallery-footer">
+      <span>Все версии используют настоящий Typica.</span><a href="/ru/">Открыть исходный сайт ↗</a>
+    </footer>
+  </main>
+}

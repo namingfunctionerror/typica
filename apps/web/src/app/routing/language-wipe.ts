@@ -62,6 +62,7 @@ export class LanguageWipe {
   private animations: Animation[] = [];
   private frame = 0;
   private watchdog = 0;
+  private loadingTimer = 0;
   private stopped = false;
   private committed = false;
   private readonly interrupt = (event: Event) => {
@@ -104,8 +105,13 @@ export class LanguageWipe {
             if (this.stopped) return;
             try {
               const next = this.capture();
-              this.document.documentElement.dataset['languageWipe'] = 'in';
-              this.animate(next, true, () => this.cancel(false));
+              next.forEach((line) => (line.style.clipPath = 'inset(0 100% 0 0)'));
+              this.document.documentElement.dataset['languageWipe'] = 'loading';
+              this.loadingTimer = this.view!.setTimeout(() => {
+                if (this.stopped) return;
+                this.document.documentElement.dataset['languageWipe'] = 'in';
+                this.animate(next, true, () => this.cancel(false));
+              }, 700);
             } catch {
               this.cancel(true);
             }
@@ -116,7 +122,7 @@ export class LanguageWipe {
       }
     });
     // Rendering or browser animation failures must never leave invisible text.
-    this.watchdog = this.view.setTimeout(() => this.cancel(true), 1200);
+    this.watchdog = this.view.setTimeout(() => this.cancel(true), 3000);
     return true;
   }
 
@@ -126,6 +132,7 @@ export class LanguageWipe {
     if (commit) this.commit();
     this.view?.cancelAnimationFrame(this.frame);
     this.view?.clearTimeout(this.watchdog);
+    this.view?.clearTimeout(this.loadingTimer);
     this.view?.removeEventListener('resize', this.interrupt);
     this.document.removeEventListener('scroll', this.interrupt, true);
     this.document.removeEventListener('visibilitychange', this.interrupt);
@@ -153,7 +160,11 @@ export class LanguageWipe {
     this.animations = lines.map((line) => {
       const animation = line.animate(
         [{ clipPath: reveal ? erased : visible }, { clipPath: reveal ? visible : erased }],
-        { duration: reveal ? 255 : 185, easing: 'cubic-bezier(0.65,0,0.35,1)', fill: 'both' },
+        {
+          duration: reveal ? 850 : 185,
+          easing: reveal ? 'linear' : 'cubic-bezier(0.65,0,0.35,1)',
+          fill: 'both',
+        },
       );
       if (typeof startTime === 'number') animation.startTime = startTime;
       return animation;

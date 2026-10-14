@@ -31,7 +31,7 @@ test('old flag fades before the replacement appears and initial render is immedi
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await observeFlag(page, true);
-  await page.goto('/en/');
+  await page.goto('/en/practice/');
   const flag = page.locator('.language-flag');
   await expect(flag).toHaveAttribute('src', 'icons/flags/gb.svg');
   expect(await page.evaluate(() => window.flagMotion.length)).toBe(0);
@@ -56,6 +56,7 @@ test('canceling a practice language change leaves its flag untouched', async ({ 
   await observeFlag(page);
   await page.goto('/en/practice/');
   await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await page.locator('#custom-tab').click();
   await page.getByRole('textbox', { name: 'Your practice text', exact: true }).fill('abcdef');
   await page.getByRole('button', { name: 'Start practice', exact: true }).click();
   await page.keyboard.insertText('a');
@@ -78,7 +79,7 @@ for (const condition of ['setting', 'reduced-motion'] as const) {
         localStorage.setItem('typica.settings', JSON.stringify({ pageTransitions: false }));
       });
     await observeFlag(page);
-    await page.goto('/en/');
+    await page.goto('/en/practice/');
     await chooseLanguage(page, 'it');
     await expect(page.locator('.language-flag')).toHaveAttribute('src', 'icons/flags/it.svg');
     await expect(page.locator('.language-flag')).toHaveCSS('opacity', '1');

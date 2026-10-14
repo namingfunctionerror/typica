@@ -4,7 +4,7 @@ const drawer = (page: Page) => page.locator('app-keyboard-drawer');
 const keyboardHandle = (page: Page) => drawer(page).locator('app-pull-tab.keyboard-handle button');
 const settingsHandle = (page: Page) => drawer(page).locator('app-pull-tab.settings-handle button');
 const numpadHandle = (page: Page) => drawer(page).locator('app-pull-tab.numpad-handle button');
-const options = (page: Page) => page.locator('app-keyboard-options');
+const options = (page: Page) => drawer(page).locator('app-keyboard-options');
 const mainSettings = (page: Page) => page.locator('app-settings-panel dialog');
 const key = (page: Page, code: string) => drawer(page).locator(`[data-code="${code}"]`);
 
@@ -163,9 +163,8 @@ test('keeps local options, the main settings panel and restored preferences in s
 
   await page.locator('.settings-button').click();
   await expect(mainSettings(page)).toBeVisible();
-  await expect(
-    mainSettings(page).getByRole('radio', { name: 'Finger positions', exact: true }),
-  ).toBeChecked();
+  await mainSettings(page).getByRole('tab', { name: 'Keyboard', exact: true }).click();
+  await expect(mainSettings(page).locator('#keyboard-colors')).toBeChecked();
   await expect(mainSettings(page).locator('#keyboard-numpad')).toBeChecked();
   await expect(mainSettings(page).locator('#keyboard-function-row')).not.toBeChecked();
 
@@ -179,7 +178,8 @@ test('keeps local options, the main settings panel and restored preferences in s
   await expect(options(page).locator('#keyboard-options-function-row')).not.toBeChecked();
 
   await page.locator('.settings-button').click();
-  await mainSettings(page).getByRole('radio', { name: 'Plain', exact: true }).check();
+  await mainSettings(page).getByRole('tab', { name: 'Keyboard', exact: true }).click();
+  await mainSettings(page).locator('#keyboard-colors').uncheck();
   await mainSettings(page).locator('#keyboard-numpad').uncheck();
   await mainSettings(page).locator('#keyboard-function-row').check();
   await mainSettings(page).locator('.done').click();
@@ -219,6 +219,7 @@ test('selects manual language and layout from the keyboard menu and shares them 
   await page.screenshot({ path: testInfo.outputPath('keyboard-dvorak-menu.png') });
   await page.keyboard.press('Escape');
   await page.locator('.settings-button').click();
+  await mainSettings(page).getByRole('tab', { name: 'Keyboard', exact: true }).click();
   await expect(mainSettings(page).locator('#settings-keyboard-language')).toHaveText('English');
   await expect(mainSettings(page).locator('#settings-keyboard-layout')).toHaveText('Dvorak');
   await mainSettings(page).locator('#settings-keyboard-layout').click();

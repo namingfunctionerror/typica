@@ -6,33 +6,35 @@
   [class.paused]="session().status === 'paused'"
   (wheel)="scrollText($event)"
 >
-  <div
-    #text
-    class="exercise"
-    [lang]="textLanguage()"
-    [style.font-family]="fontFamily()"
-    aria-hidden="true"
-  >
-    @for (character of session().characters; track $index) {
-      <span
-        class="letter"
-        [class.correct]="$index < session().input.length && isCorrect($index)"
-        [class.incorrect]="$index < session().input.length && !isCorrect($index)"
-        [class.current]="$index === cursorIndex()"
-        [class.caret-target]="$index === caretIndex()"
-        [class.correction]="$index === cursorIndex() && requiresCorrection()"
-        [class.tab]="character === '\t'"
-        >{{ display(character) }}</span
-      >
-    }
-    @if (caretIndex() === session().characters.length && session().status !== 'finished') {
-      <span
-        class="letter caret-target trailing-cursor"
-        [class.current]="cursorIndex() === session().characters.length"
-        >&#8203;</span
-      >
-    }
-    <div #caret class="typing-caret" [class.correction]="requiresCorrection()"></div>
+  <div #viewport class="passage-viewport">
+    <div
+      #text
+      class="exercise"
+      [lang]="textLanguage()"
+      [style.font-family]="fontFamily()"
+      aria-hidden="true"
+    >
+      @for (character of session().characters; track $index) {
+        <span
+          class="letter"
+          [class.correct]="$index < session().input.length && isCorrect($index)"
+          [class.incorrect]="$index < session().input.length && !isCorrect($index)"
+          [class.current]="$index === cursorIndex()"
+          [class.caret-target]="$index === caretIndex()"
+          [class.correction]="$index === cursorIndex() && requiresCorrection()"
+          [class.tab]="character === '\t'"
+          >{{ display(character) }}</span
+        >
+      }
+      @if (caretIndex() === session().characters.length && session().status !== 'finished') {
+        <span
+          class="letter caret-target trailing-cursor"
+          [class.current]="cursorIndex() === session().characters.length"
+          >&#8203;</span
+        >
+      }
+      <div #caret class="typing-caret" [class.correction]="requiresCorrection()"></div>
+    </div>
   </div>
   <textarea
     #field

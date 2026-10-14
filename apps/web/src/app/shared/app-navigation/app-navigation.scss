@@ -3,13 +3,14 @@
   inset: 0 auto 0 0;
   z-index: 2;
   display: grid;
-  align-items: center;
+  align-items: safe center;
   width: 89px;
   background: var(--rail);
   box-shadow: var(--rail-shadow, 0 4px 9.3px 5px rgb(0 0 0 / 8%));
   overflow-y: auto;
 }
 .rail-actions {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,13 +33,13 @@
   color: var(--ink);
 }
 .rail-button.active {
-  background: var(--accent-soft);
   color: var(--accent-text);
 }
 .account-button {
   --account-icon-base: var(--rail);
 }
 .account-button.active {
+  background: var(--accent-soft);
   --account-icon-base: var(--accent-soft);
 }
 .rail-button:disabled {
@@ -50,33 +51,6 @@
 }
 .rail-button > img {
   filter: var(--icon-filter);
-}
-.language-badge {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  min-width: 24px;
-  padding: 1px 5px;
-  border: 2px solid var(--page);
-  border-radius: 20px;
-  background: var(--ink);
-  color: var(--page);
-  font-size: var(--font-size-9);
-  font-weight: 600;
-  line-height: 13px;
-}
-.language-symbol {
-  position: relative;
-  width: 26px;
-  height: 26px;
-}
-.language-symbol img {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-}
-.language-symbol .language-flag {
-  border-radius: 3px;
 }
 .brand {
   position: absolute;
@@ -133,5 +107,26 @@
   }
   .theme-sun {
     opacity: 1;
+  }
+}
+
+.active-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+.rail-divider {
+  flex: 0 0 1px;
+  width: 44px;
+  background: var(--border);
+}
+@media (max-width: 480px) {
+  .rail-divider {
+    width: 38px;
   }
 }
