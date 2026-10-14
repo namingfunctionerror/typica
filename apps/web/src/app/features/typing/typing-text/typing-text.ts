@@ -2,12 +2,15 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  effect,
+  untracked,
   DestroyRef,
   ElementRef,
   DOCUMENT,
   inject,
   viewChild,
 } from '@angular/core';
+import { PassageMotion } from './passage-motion';
 import { TypingSessionStore } from '../typing-session.store';
 import { charactersMatch, segmentText } from '../domain/text';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -45,6 +48,13 @@ export class TypingText {
   });
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly text = viewChild.required<ElementRef<HTMLElement>>('text');
+  private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  private readonly passageCharacters = computed(() => this.session().characters);
+  private readonly passageMotion = new PassageMotion();
+  private previousPassage: string | undefined;
+  private readonly reducedMotion = this.document.defaultView?.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  );
   private readonly caret = viewChild.required<ElementRef<HTMLElement>>('caret');
   private composing = false;
   private scrollFrame: number | undefined;
@@ -53,8 +63,41 @@ export class TypingText {
   private caretCharacters: readonly string[] | undefined;
 
   constructor() {
+    const stopMotion = () => this.passageMotion.finish();
+    const preferenceChanged = () => {
+      if (this.reducedMotion?.matches) stopMotion();
+    };
+    this.reducedMotion?.addEventListener('change', preferenceChanged);
+    this.document.defaultView?.addEventListener('resize', stopMotion);
+
+    // Component effects run before this view updates. The computed array reference
+    // stays unchanged for ordinary input, so no passage is cloned on keystrokes.
+    effect(() => {
+      const characters = this.passageCharacters();
+      untracked(() => {
+        const passage = characters.join('');
+        const previous = this.previousPassage;
+        this.previousPassage = passage;
+        if (previous === undefined || previous === passage) return;
+        this.cancelScroll();
+        if (!this.settings.pageTransitions() || this.reducedMotion?.matches) {
+          stopMotion();
+          return;
+        }
+        this.passageMotion.capture(this.viewport().nativeElement, this.text().nativeElement);
+      });
+    });
+    effect(() => {
+      this.settings.pageTransitions();
+      this.settings.fontSize();
+      this.settings.fontFamily();
+      untracked(stopMotion);
+    });
     inject(DestroyRef).onDestroy(() => {
       this.cancelScroll();
+      stopMotion();
+      this.reducedMotion?.removeEventListener('change', preferenceChanged);
+      this.document.defaultView?.removeEventListener('resize', stopMotion);
       if (this.caretFrame !== undefined) cancelAnimationFrame(this.caretFrame);
     });
 
@@ -63,6 +106,11 @@ export class TypingText {
       this.settings.fontFamily();
       this.settings.caretStyle();
       this.scrollCursorIntoView();
+    });
+
+    afterRenderEffect(() => {
+      this.passageCharacters();
+      untracked(() => this.passageMotion.play(this.text().nativeElement));
     });
 
     afterRenderEffect((onCleanup) => {
@@ -90,7 +138,16 @@ export class TypingText {
     afterRenderEffect((onCleanup) => {
       const container = this.text().nativeElement;
       if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(() => this.scrollCursorIntoView());
+      let width = container.clientWidth;
+      let height = container.clientHeight;
+      const observer = new ResizeObserver(() => {
+        if (width !== container.clientWidth || height !== container.clientHeight) {
+          this.passageMotion.finish();
+          width = container.clientWidth;
+          height = container.clientHeight;
+        }
+        this.scrollCursorIntoView();
+      });
       observer.observe(container);
       onCleanup(() => observer.disconnect());
     });
@@ -173,6 +230,7 @@ export class TypingText {
   }
 
   beforeInput(event: Event): void {
+    this.passageMotion.finish();
     const inputEvent = event as InputEvent;
     if (this.inputBlocked()) {
       event.preventDefault();
@@ -204,6 +262,7 @@ export class TypingText {
   }
 
   compositionStart(): void {
+    this.passageMotion.finish();
     if (this.inputBlocked()) return;
     this.moveCaretToEnd();
     this.composing = true;
@@ -214,6 +273,7 @@ export class TypingText {
   }
 
   scrollText(event: WheelEvent): void {
+    this.passageMotion.finish();
     this.cancelScroll();
     const container = this.text().nativeElement;
     const previous = container.scrollTop;
@@ -351,6 +411,7 @@ export class TypingText {
   }
 
   private commit(value: string): void {
+    this.passageMotion.finish();
     if (this.inputBlocked()) {
       this.syncField();
       return;

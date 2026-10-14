@@ -36,7 +36,7 @@ import { AppNavigation } from './shared/app-navigation/app-navigation';
 import { SettingsPanel } from './features/typing/settings-panel/settings-panel';
 import { AccountPage } from './features/auth/account-page';
 import { AuthService } from './features/auth/auth.service';
-import { loadResultsPreview } from './routing/preview-loader';
+import { loadDesignPreview, loadResultsPreview } from './routing/preview-loader';
 import { CookieNotice } from './shared/cookie-notice/cookie-notice';
 import { ToastHost } from './shared/toast/toast-host';
 import { HomeHeading } from './features/home/home-heading/home-heading';
@@ -74,6 +74,8 @@ export class App {
   protected readonly version = APP_VERSION;
   protected readonly internalPreview =
     isDevMode() && this.document.location?.pathname.replace(/\/$/, '') === '/__dev/results';
+  protected readonly internalDesignPreview =
+    isDevMode() && /^\/__dev\/designs(?:\/|$)/.test(this.document.location?.pathname ?? '');
   protected readonly previewComponent = signal<Type<unknown> | null>(null);
   protected readonly timedOptions = signal<WordOptions | undefined>(undefined);
   protected readonly screen = computed(() => this.routes.current().page);
@@ -121,8 +123,9 @@ export class App {
   private catalogLoading = false;
 
   constructor() {
-    if (this.internalPreview) {
-      void loadResultsPreview().then((component) => this.previewComponent.set(component));
+    if (this.internalPreview || this.internalDesignPreview) {
+      const load = this.internalDesignPreview ? loadDesignPreview : loadResultsPreview;
+      void load().then((component) => this.previewComponent.set(component));
       return;
     } else {
       // The build-time public shell is generated without bootstrapping this browser application.

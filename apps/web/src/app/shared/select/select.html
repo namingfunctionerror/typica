@@ -2,10 +2,12 @@
   #trigger
   type="button"
   class="trigger"
+  [class.language-button]="compactFlag()"
   [id]="inputId()"
   role="combobox"
   aria-haspopup="listbox"
   [attr.aria-label]="label()"
+  [attr.aria-description]="compactFlag() ? selected()?.label : null"
   [attr.aria-describedby]="selected()?.statusLabel ? inputId() + '-status' : null"
   [attr.aria-expanded]="isOpen()"
   [attr.aria-controls]="inputId() + '-options'"
@@ -17,29 +19,52 @@
   (keydown)="onKeydown($event)"
 >
   @if (selected()?.flag; as flag) {
-    <img class="option-flag" [src]="'icons/flags/' + flag + '.svg'" width="24" height="16" alt="" />
+    @if (compactFlag()) {
+      <span class="compact-value" aria-hidden="true" data-language-wipe-skip>
+        <img
+          class="option-flag language-flag"
+          [appFlagFade]="'icons/flags/' + flag + '.svg'"
+          width="26"
+          height="18"
+          alt=""
+        />
+        <span class="language-badge">{{ value().split('-')[0] }}</span>
+      </span>
+    } @else {
+      <img
+        class="option-flag"
+        [src]="'icons/flags/' + flag + '.svg'"
+        width="24"
+        height="16"
+        alt=""
+      />
+    }
   }
   @if (selected()?.sampleFontFamily; as family) {
     <span class="font-sample" [style.font-family]="family" aria-hidden="true">Aa</span>
   }
-  <span class="value" [lang]="selected()?.lang">{{ selected()?.label ?? '' }}</span>
+  @if (!compactFlag()) {
+    <span class="value" [lang]="selected()?.lang">{{ selected()?.label ?? '' }}</span>
+  }
   @if (selected()?.status; as status) {
     <span class="status-dot" [attr.data-status]="status" aria-hidden="true"></span>
   }
   @if (selected()?.statusLabel; as statusLabel) {
     <span class="sr-only" [id]="inputId() + '-status'">{{ statusLabel }}</span>
   }
-  <svg
-    class="chevron"
-    [class.expanded]="isOpen()"
-    width="16"
-    height="16"
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-  </svg>
+  @if (!compactFlag()) {
+    <svg
+      class="chevron"
+      [class.expanded]="isOpen()"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  }
 </button>
 <div
   #panel

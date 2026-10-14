@@ -8,19 +8,16 @@ import {
   inject,
   input,
   output,
-  viewChild,
+  signal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LANGUAGES, languageMetadata, type Language } from '../../i18n/languages';
+import { LANGUAGES, type Language } from '../../i18n/languages';
 import { AppSettingsStore } from '../../state/app-settings.store';
 import { Brand } from '../brand/brand';
-import { LanguageMenu } from '../language-menu/language-menu';
-import { Popover } from '../popover/popover';
 import { Tooltip } from '../tooltip/tooltip';
 import { RouteService } from '../../routing/route.service';
 import { localeFor } from '../../routing/site-routes';
 import { NavigationMotion } from './navigation-motion.service';
-import { FlagFade } from '../flag-fade/flag-fade';
 import { AuthService } from '../../features/auth/auth.service';
 
 export type AppSection = 'home' | 'practice' | 'timed' | 'history' | 'account';
@@ -28,15 +25,16 @@ let nextStopwatchMask = 0;
 
 @Component({
   selector: 'app-navigation',
-  imports: [TranslatePipe, Brand, LanguageMenu, Popover, Tooltip, FlagFade],
+  imports: [TranslatePipe, Brand, Tooltip],
   templateUrl: './app-navigation.html',
   styleUrl: './app-navigation.scss',
 })
 export class AppNavigation {
   readonly active = input.required<AppSection>();
-  readonly language = input.required<Language>();
+  readonly language = input<Language>('en');
   readonly availableLanguages = input<readonly Language[]>(LANGUAGES.map(({ code }) => code));
   readonly preferencesLocked = input(false);
+  readonly showTextLanguage = input(true);
   readonly navigate = output<AppSection>();
   readonly languageOpened = output<void>();
   readonly languageChange = output<Language>();
@@ -48,32 +46,36 @@ export class AppNavigation {
   protected readonly accountLabel = computed(
     () => localeFor(this.settings.language()).pages.account.heading,
   );
-  protected readonly languageInfo = computed(() => languageMetadata(this.language()));
-  protected readonly languageCode = computed(() => this.language().split('-')[0]);
   private readonly motion = inject(NavigationMotion);
   private readonly document = inject(DOCUMENT);
+  private readonly layoutRevision = signal(0);
   private heldPointer: number | undefined;
   private heldKey: string | undefined;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     const cancel = () => this.cancelStopwatch();
+    const resize = () => this.layoutRevision.update((value) => value + 1);
+    this.document.defaultView?.addEventListener('resize', resize);
     this.document.defaultView?.addEventListener('blur', cancel);
     inject(DestroyRef).onDestroy(() => {
       this.cancelStopwatch();
       this.document.defaultView?.removeEventListener('blur', cancel);
+      this.document.defaultView?.removeEventListener('resize', resize);
     });
     afterRenderEffect((onCleanup) => {
-      const animations = this.motion.attach(this.host);
+      this.routes.current();
+      this.layoutRevision();
+      const animations = [
+        ...this.motion.attach(this.host),
+        ...this.motion.attachHighlight(this.host, this.active()),
+      ];
       onCleanup(() => animations.forEach((animation) => animation.cancel()));
     });
   }
 
-  private readonly languagePopover = viewChild.required<Popover>('languagePopover');
-
-  closeOverlays(): void {
-    this.languagePopover().close(false);
-  }
+  /** Kept for parent compatibility while exercise-language controls move to their toolbars. */
+  closeOverlays(): void {}
 
   protected sectionPath(section: AppSection): string {
     return this.routes.path(section === 'timed' ? 'test' : section);
@@ -156,15 +158,5 @@ export class AppNavigation {
   protected openSettings(): void {
     this.motion.play('settings');
     this.settingsRequested.emit();
-  }
-
-  protected toggleLanguages(): void {
-    if (!this.languagePopover().isOpen()) this.languageOpened.emit();
-    this.languagePopover().toggle();
-  }
-
-  protected selectLanguage(language: Language): void {
-    this.languagePopover().close();
-    this.languageChange.emit(language);
   }
 }

@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Texte",
-    "description": "Choisissez un texte dans la bibliothèque ou ajoutez le vôtre.",
+    "description": "Choisissez un extrait de la bibliothèque ou collez votre propre texte.",
     "catalog": "Choisir un texte",
     "selected": "Sélectionné",
     "or": "ou",
@@ -112,7 +112,17 @@
     "close": "Fermer les réglages du texte",
     "evaluate": "Évaluer",
     "assessmentMinimum": "L'évaluation de la difficulté est disponible à partir de {{count}} caractères.",
-    "assessmentUnsupported": "Ce texte ne peut pas être évalué de manière fiable avec les profils de clavier pris en charge. Vous pouvez tout de même l'utiliser pour vous entraîner."
+    "assessmentUnsupported": "Ce texte ne peut pas être évalué de manière fiable avec les profils de clavier pris en charge. Vous pouvez tout de même l'utiliser pour vous entraîner.",
+    "sourceTabs": "Source du texte",
+    "libraryTab": "Bibliothèque",
+    "search": "Rechercher des textes",
+    "searchPlaceholder": "Titre, auteur ou une phrase",
+    "advancedFilters": "Filtres supplémentaires",
+    "filtersSaved": "Les filtres sont enregistrés dans ce navigateur pour chaque langue de texte.",
+    "resetFilters": "Réinitialiser les filtres",
+    "activeFilters": "Filtres et ordre actifs",
+    "resultCount": "Textes : {{count}}",
+    "randomResult": "Au hasard parmi les résultats"
   },
   "units": {
     "cpm": "car./min",
@@ -293,8 +303,8 @@
     "errorCount": "Nombre",
     "errorPercentage": "Pourcentage",
     "errorPercentageExplanation": "Erreurs divisées par le nombre total de caractères de l'exercice × 100. Un groupe d'erreurs compte une fois ; les corrections n'effacent pas les erreurs précédentes.",
-    "resetDefaults": "Rétablir les valeurs par défaut",
-    "resetDefaultsDescription": "Rétablit les préférences d'entraînement d'origine tout en conservant vos langues et la session en cours.",
+    "resetDefaults": "Réinitialiser tous les réglages",
+    "resetDefaultsDescription": "Rétablit les valeurs par défaut de toutes les sections. Les langues de l’interface et du texte, le thème et la session actuelle sont conservés.",
     "fontFamily": "Police de l'exercice",
     "fontSystem": "Police du système",
     "fontFamilyDescription": "S'applique uniquement au texte de l'exercice.",
@@ -309,7 +319,8 @@
       "appearance": "Apparence",
       "keyboard": "Clavier",
       "practice": "Entraînement",
-      "metrics": "Indicateurs"
+      "metrics": "Indicateurs",
+      "typing": "Saisie"
     },
     "keyboardPlatform": "Type de clavier",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Exemple de progression avec les mots entièrement saisis dans le texte."
     },
     "pageTransitions": "Animations de navigation",
-    "pageTransitionsDescription": "Animez les changements de page, de langue et les boutons de navigation. Respecte la préférence de votre appareil pour les animations réduites."
+    "pageTransitionsDescription": "Animez les changements de page, de langue et les boutons de navigation. Respecte la préférence de votre appareil pour les animations réduites.",
+    "sections": "Rubriques des paramètres",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "advanced": "Avancé",
+    "showExample": "Afficher un exemple",
+    "showKeyboardExamples": "Aperçu des claviers"
   },
   "assessment": {
     "characters": "{{count}} caractères",

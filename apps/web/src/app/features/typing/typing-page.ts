@@ -31,7 +31,9 @@ import { detectKeyboardPlatform } from '../../state/keyboard-platform';
 import type { PracticeText } from './data/practice-text.model';
 import { TextSourceService } from './data/text-source.service';
 import { MetricToggle } from '../../shared/metric-toggle/metric-toggle';
+import { TextLanguageSelect } from '../../shared/text-language-select/text-language-select';
 import { CaretToggle } from '../../shared/caret-toggle/caret-toggle';
+import { DiceRoll } from '../../shared/dice-roll/dice-roll';
 
 @Component({
   selector: 'app-typing-page',
@@ -50,6 +52,8 @@ import { CaretToggle } from '../../shared/caret-toggle/caret-toggle';
     KeyboardDrawer,
     MetricToggle,
     CaretToggle,
+    TextLanguageSelect,
+    DiceRoll,
   ],
   providers: [TypingSessionStore, AttemptRecorder],
   templateUrl: './typing-page.html',
@@ -97,6 +101,7 @@ export class TypingPage {
   private readonly editor = viewChild.required(CustomTextDialog);
   private readonly resetConfirmation = viewChild.required(ResetConfirmDialog);
   private readonly navigation = viewChild.required(AppNavigation);
+  private readonly dice = viewChild.required(DiceRoll);
   private pendingReset: (() => void) | null = null;
 
   constructor() {
@@ -184,7 +189,10 @@ export class TypingPage {
   }
 
   protected nextText(): void {
-    this.requestReset(() => this.trainer.nextText());
+    this.requestReset(() => {
+      this.trainer.nextText();
+      this.dice().roll();
+    });
   }
 
   protected changeLanguage(language: Language): void {

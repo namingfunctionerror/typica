@@ -2,6 +2,15 @@ import { DOCUMENT, DestroyRef, Injectable, computed, effect, inject, signal } fr
 import { AppSettingsStore } from '../../state/app-settings.store';
 
 type NavigationIcon = 'practice' | 'timed' | 'history' | 'theme' | 'settings';
+type HighlightSection = 'practice' | 'timed' | 'history';
+interface HighlightRun {
+  from: number;
+  to: HighlightSection;
+  startedAt: number;
+}
+const HIGHLIGHT_SECTIONS: readonly HighlightSection[] = ['practice', 'timed', 'history'];
+const HIGHLIGHT_MS = 320;
+
 type NavigationGesture = NavigationIcon | 'stopwatch-cap';
 interface MotionRun {
   startedAt: number;
@@ -34,6 +43,8 @@ export class NavigationMotion {
   );
   private readonly reduced = signal(this.media?.matches ?? false);
   private readonly runs = signal<Partial<Record<NavigationGesture, MotionRun>>>({});
+  private lastHighlightSection: HighlightSection | null = null;
+  private highlightRun: HighlightRun | null = null;
   private readonly enabled = computed(() => this.settings.pageTransitions() && !this.reduced());
 
   constructor() {
@@ -41,7 +52,10 @@ export class NavigationMotion {
     this.media?.addEventListener('change', changed);
     inject(DestroyRef).onDestroy(() => this.media?.removeEventListener('change', changed));
     effect(() => {
-      if (!this.enabled()) this.runs.set({});
+      if (!this.enabled()) {
+        this.runs.set({});
+        this.highlightRun = null;
+      }
     });
   }
 
@@ -107,6 +121,63 @@ export class NavigationMotion {
       }
     }
     return animations;
+  }
+
+  /** Resume the same slide in a new rail, including the retained practice view. */
+  attachHighlight(host: HTMLElement, section: string): Animation[] {
+    const rail = host.querySelector<HTMLElement>('.rail');
+    const marker = host.querySelector<HTMLElement>('.active-highlight');
+    const actions = host.querySelector<HTMLElement>('.rail-actions');
+    if (!rail?.getClientRects().length || !marker || !actions) return [];
+    if (!HIGHLIGHT_SECTIONS.includes(section as HighlightSection)) {
+      this.lastHighlightSection = null;
+      this.highlightRun = null;
+      return [];
+    }
+    const selected = section as HighlightSection;
+    const now = this.now();
+    const enabled = this.enabled();
+    if (selected !== this.lastHighlightSection) {
+      const previous = this.highlightRun
+        ? this.highlightPosition(this.highlightRun, now)
+        : this.lastHighlightSection === null
+          ? null
+          : HIGHLIGHT_SECTIONS.indexOf(this.lastHighlightSection);
+      this.highlightRun =
+        enabled && previous !== null ? { from: previous, to: selected, startedAt: now } : null;
+      this.lastHighlightSection = selected;
+    }
+    const buttons = HIGHLIGHT_SECTIONS.map((value) =>
+      host.querySelector<HTMLElement>(
+        value === 'timed' ? '.timed-test-button' : `.${value}-button`,
+      ),
+    );
+    if (buttons.some((button) => !button)) return [];
+    const bounds = actions.getBoundingClientRect();
+    const positions = buttons.map((button) => button!.getBoundingClientRect().top - bounds.top);
+    const target = buttons[HIGHLIGHT_SECTIONS.indexOf(selected)]!.getBoundingClientRect();
+    const to = target.top - bounds.top;
+    marker.style.left = `${target.left - bounds.left}px`;
+    marker.style.width = `${target.width}px`;
+    marker.style.height = `${target.height}px`;
+    marker.style.transform = `translateY(${to}px)`;
+    const run = this.highlightRun;
+    const elapsed = run ? Math.max(0, now - run.startedAt) : HIGHLIGHT_MS;
+    if (!enabled || !run || elapsed >= HIGHLIGHT_MS || typeof marker.animate !== 'function')
+      return [];
+    const from = positions[0] + run.from * (positions[1] - positions[0]);
+    const animation = marker.animate(
+      [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
+      { duration: HIGHLIGHT_MS, easing: CAP_EASING },
+    );
+    animation.id = 'nav-active-highlight';
+    animation.currentTime = elapsed;
+    return [animation];
+  }
+
+  private highlightPosition(run: HighlightRun, now: number): number {
+    const progress = Math.min(1, Math.max(0, (now - run.startedAt) / HIGHLIGHT_MS));
+    return run.from + (HIGHLIGHT_SECTIONS.indexOf(run.to) - run.from) * (1 - (1 - progress) ** 3);
   }
 
   private now(): number {

@@ -364,7 +364,7 @@ for (const width of [1127, 646]) {
     await mockApi(page, []);
     await page.goto('/en/practice/');
     const visibleNavigation = page.locator('app-navigation:has(.rail:visible)');
-    await expect(visibleNavigation.locator('.rail-button')).toHaveCount(7);
+    await expect(visibleNavigation.locator('.rail-button')).toHaveCount(6);
     await page.evaluate(() => document.fonts.ready);
     await expect(visibleNavigation.locator('[aria-current="page"]')).toHaveClass(/practice-button/);
     const positions = await visibleNavigation
@@ -405,7 +405,7 @@ for (const width of [1127, 646]) {
   });
 }
 
-test('history keeps theme, preferences and its language filter accessible from the shared menu', async ({
+test('history keeps theme and preferences in the shared menu and language filtering in its toolbar', async ({
   page,
 }) => {
   const api = await mockApi(page);
@@ -417,10 +417,13 @@ test('history keeps theme, preferences and its language filter accessible from t
   await expect(page.locator('app-history-page app-settings-panel dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('app-history-page app-settings-panel dialog')).not.toBeVisible();
-  await navigation.locator('.language-button').click();
-  await navigation.getByRole('menuitemradio', { name: /Русский/ }).click();
+  await expect(navigation.locator('.language-button, app-language-menu')).toHaveCount(0);
+  await page
+    .locator('app-history-page')
+    .getByRole('combobox', { name: 'Text language', exact: true })
+    .click();
+  await page.getByRole('option', { name: 'Русский', exact: true }).click();
   await expect.poll(() => api.queries.at(-1)?.language).toBe('ru');
-  await expect(navigation.locator('.language-badge')).toHaveText('ru');
   await expect(page.locator('app-select[inputid="history-language"]')).toContainText('Русский');
   await expect(page).toHaveURL(/\/en\/history\/$/);
 });

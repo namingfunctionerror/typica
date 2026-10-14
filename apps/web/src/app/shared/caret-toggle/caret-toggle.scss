@@ -7,7 +7,7 @@ button {
   display: grid;
   place-items: center;
   min-width: 42px;
-  height: 32px;
+  height: var(--toolbar-control-height, 32px);
   padding: 0 9px;
   border: 1px solid transparent;
   border-radius: 6px;

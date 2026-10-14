@@ -25,6 +25,7 @@ import { TimedTypingText } from './timed-typing-text/timed-typing-text';
 import { ProgressBar } from '../../shared/progress-bar/progress-bar';
 import { TimedResultsContent } from './timed-results-content/timed-results-content';
 import type { WordOptions } from '@typica/typing-core';
+import { TextLanguageSelect } from '../../shared/text-language-select/text-language-select';
 import { CaretToggle } from '../../shared/caret-toggle/caret-toggle';
 
 @Component({
@@ -40,6 +41,7 @@ import { CaretToggle } from '../../shared/caret-toggle/caret-toggle';
     ProgressBar,
     TimedResultsContent,
     CaretToggle,
+    TextLanguageSelect,
   ],
   providers: [TimedTestStore],
   templateUrl: './timed-test-page.html',

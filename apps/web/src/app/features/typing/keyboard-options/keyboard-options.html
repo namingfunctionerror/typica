@@ -1,12 +1,46 @@
 <section [attr.aria-label]="'keyboard.settings' | translate">
-  <h3>{{ 'keyboard.settings' | translate }}</h3>
+  @if (compact()) {
+    <h3>{{ 'keyboard.settings' | translate }}</h3>
+  }
 
-  <app-keyboard-layout-settings idPrefix="keyboard-options" [compact]="true" />
+  <label class="toggle-row" [for]="controlId('show')">
+    <span>{{ 'settings.showKeyboard' | translate }}</span>
+    <input
+      [id]="controlId('show')"
+      type="checkbox"
+      role="switch"
+      [checked]="settings.showKeyboard()"
+      (change)="settings.setShowKeyboard($any($event.target).checked)"
+    />
+  </label>
 
-  <label class="toggle-row" for="keyboard-options-guidance">
+  <fieldset class="platform-setting">
+    <legend>{{ 'settings.keyboardPlatform' | translate }}</legend>
+    <div class="platform-options">
+      @for (choice of platformChoices; track choice) {
+        <label>
+          <input
+            type="radio"
+            [name]="idPrefix() + '-platform'"
+            [value]="choice"
+            [checked]="settings.keyboardPlatform() === choice"
+            (change)="settings.setKeyboardPlatform(choice)"
+          />
+          <span>{{ 'settings.keyboardPlatforms.' + choice | translate }}</span>
+        </label>
+      }
+    </div>
+    @if (!compact()) {
+      <p>{{ 'settings.keyboardPlatformDescription' | translate }}</p>
+    }
+  </fieldset>
+
+  <app-keyboard-layout-settings [idPrefix]="idPrefix()" [compact]="compact()" />
+
+  <label class="toggle-row" [for]="controlId('guidance')">
     <span>{{ 'settings.keyboardGuidance' | translate }}</span>
     <input
-      id="keyboard-options-guidance"
+      [id]="controlId('guidance')"
       type="checkbox"
       role="switch"
       [checked]="settings.keyboardGuidance()"
@@ -14,10 +48,10 @@
     />
   </label>
 
-  <label class="toggle-row" for="keyboard-options-colors">
+  <label class="toggle-row" [for]="controlId('colors')">
     <span>{{ 'settings.keyboardColors' | translate }}</span>
     <input
-      id="keyboard-options-colors"
+      [id]="controlId('colors')"
       type="checkbox"
       role="switch"
       [checked]="settings.keyboardColorMode() === 'fingers'"
@@ -25,10 +59,10 @@
     />
   </label>
 
-  <label class="toggle-row" for="keyboard-options-numpad">
+  <label class="toggle-row" [for]="controlId('numpad')">
     <span>{{ 'settings.keyboardNumpad' | translate }}</span>
     <input
-      id="keyboard-options-numpad"
+      [id]="controlId('numpad')"
       type="checkbox"
       role="switch"
       [checked]="settings.keyboardNumpad()"
@@ -36,10 +70,10 @@
     />
   </label>
 
-  <label class="toggle-row" for="keyboard-options-function-row">
+  <label class="toggle-row" [for]="controlId('function-row')">
     <span>{{ 'settings.keyboardFunctionRow' | translate }}</span>
     <input
-      id="keyboard-options-function-row"
+      [id]="controlId('function-row')"
       type="checkbox"
       role="switch"
       [checked]="settings.keyboardFunctionRow()"

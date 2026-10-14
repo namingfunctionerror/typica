@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { FlagFade } from '../flag-fade/flag-fade';
 import { Tooltip } from '../tooltip/tooltip';
 
 export interface SelectOption {
@@ -25,10 +26,11 @@ export interface SelectOption {
 
 @Component({
   selector: 'app-select',
-  imports: [Tooltip],
+  imports: [Tooltip, FlagFade],
   templateUrl: './select.html',
   styleUrl: './select.scss',
   host: {
+    '[class.compact-flag]': 'compactFlag()',
     '(document:pointerdown)': 'onOutsidePointer($event)',
     '(document:focusin)': 'onOutsideFocus($event)',
     '(window:resize)': 'positionPanel()',
@@ -41,6 +43,9 @@ export class Select {
   readonly value = input('');
   readonly hint = input('');
   readonly disabled = input(false);
+  readonly compactFlag = input(false);
+  readonly minPanelWidth = input(0);
+  readonly opened = output<void>();
   readonly valueChange = output<string>();
 
   protected readonly isOpen = signal(false);
@@ -146,7 +151,10 @@ export class Select {
     const availableAbove = trigger.top - margin - gap;
     const below = availableBelow >= Math.min(240, availableAbove);
     const maxHeight = Math.max(0, Math.min(280, below ? availableBelow : availableAbove));
-    const width = Math.min(trigger.width, viewport.innerWidth - margin * 2);
+    const width = Math.min(
+      Math.max(trigger.width, this.minPanelWidth()),
+      viewport.innerWidth - margin * 2,
+    );
     const panel = this.panel().nativeElement;
     panel.style.width = `${width}px`;
     panel.style.maxHeight = `${maxHeight}px`;
@@ -167,6 +175,7 @@ export class Select {
     this.panel().nativeElement.showPopover();
     this.positionPanel();
     this.scrollActiveIntoView();
+    this.opened.emit();
   }
 
   private close(): void {

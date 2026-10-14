@@ -1,4 +1,4 @@
-@if (internalPreview) {
+@if (internalPreview || internalDesignPreview) {
   @if (previewComponent(); as preview) {
     <ng-container *ngComponentOutlet="preview" />
   }
@@ -155,7 +155,6 @@
   }
   <details #interfaceLanguages class="interface-languages">
     <summary [attr.aria-label]="locale().interface + ': ' + locale().name">
-      <span class="interface-label">{{ locale().interface }}</span>
       <img [src]="'icons/flags/' + localeFlag() + '.svg'" width="20" height="14" alt="" />
       <span>{{ locale().lang }}</span>
     </summary>

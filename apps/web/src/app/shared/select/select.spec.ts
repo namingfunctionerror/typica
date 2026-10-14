@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppSettingsStore } from '../../state/app-settings.store';
 import { Select } from './select';
 
 describe('Select', () => {
@@ -9,6 +10,9 @@ describe('Select', () => {
   let emitted: string[];
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: AppSettingsStore, useValue: { pageTransitions: () => false } }],
+    });
     fixture = TestBed.createComponent(Select);
     fixture.componentRef.setInput('inputId', 'practice-text');
     fixture.componentRef.setInput('label', 'Practice text');
@@ -39,6 +43,57 @@ describe('Select', () => {
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     fixture.detectChanges();
   };
+
+  it('emits opening once and does not open a disabled control', () => {
+    const opened = vi.fn();
+    fixture.componentInstance.opened.subscribe(opened);
+    trigger.click();
+    fixture.detectChanges();
+    expect(opened).toHaveBeenCalledOnce();
+    trigger.click();
+    fixture.detectChanges();
+    expect(opened).toHaveBeenCalledOnce();
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    press('ArrowDown');
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
+  it('keeps compact flags and codes with full accessible names and a wider option list', () => {
+    fixture.componentRef.setInput('compactFlag', true);
+    fixture.componentRef.setInput('minPanelWidth', 240);
+    fixture.componentRef.setInput('value', 'en');
+    fixture.componentRef.setInput('options', [
+      { value: 'en', label: 'English', flag: 'gb', lang: 'en' },
+      { value: 'pt-PT', label: 'Português (Portugal)', flag: 'pt', lang: 'pt-PT' },
+    ]);
+    fixture.detectChanges();
+    expect(trigger.classList.contains('language-button')).toBe(true);
+    expect(trigger.getAttribute('aria-description')).toBe('English');
+    expect(trigger.querySelector('.value')).toBeNull();
+    expect(trigger.querySelector('.language-badge')?.textContent).toBe('en');
+    expect(trigger.querySelector('.language-flag')?.getAttribute('src')).toBe('icons/flags/gb.svg');
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      top: 50,
+      bottom: 82,
+      left: 340,
+      width: 40,
+    } as DOMRect);
+    press('ArrowDown');
+    expect(panel.style.width).toBe('240px');
+    expect(panel.style.left).toBe('142px');
+    expect(panel.querySelector('.option-label')?.textContent).toBe('English');
+    press('End');
+    press('Escape');
+    expect(emitted).toEqual([]);
+    expect(trigger.querySelector('.language-badge')?.textContent).toBe('en');
+    fixture.componentRef.setInput('value', 'pt-PT');
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-description')).toBe('Português (Portugal)');
+    expect(trigger.querySelector('.language-badge')?.textContent).toBe('pt');
+    expect(trigger.querySelector('.language-flag')?.getAttribute('src')).toBe('icons/flags/pt.svg');
+  });
 
   it('navigates enabled options without changing the value until committed', () => {
     press('ArrowDown');

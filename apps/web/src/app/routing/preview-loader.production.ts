@@ -4,3 +4,7 @@ import type { Type } from '@angular/core';
 export async function loadResultsPreview(): Promise<Type<unknown> | null> {
   return null;
 }
+
+export async function loadDesignPreview(): Promise<Type<unknown> | null> {
+  return null;
+}

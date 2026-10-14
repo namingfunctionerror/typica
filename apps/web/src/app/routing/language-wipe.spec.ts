@@ -122,7 +122,7 @@ describe('LanguageWipe', () => {
     await Promise.resolve();
   }
 
-  it('erases old labels before updating, then reveals new labels without copying private values or exercises', async () => {
+  it('erases, loads for 700ms and writes new labels more slowly without copying private values or exercises', async () => {
     const input = document.querySelector('input')!;
     input.focus();
     const { update, finished } = start(
@@ -147,11 +147,21 @@ describe('LanguageWipe', () => {
     expect(document.querySelector('div[data-language-wipe]')?.textContent).toBe(
       'BienvenueConnexion',
     );
+    expect(document.documentElement.dataset['languageWipe']).toBe('loading');
+    expect(animations).toHaveLength(2);
+    expect(
+      document.querySelector<HTMLElement>('div[data-language-wipe] > span')!.style.clipPath,
+    ).toBe('inset(0 100% 0 0)');
+    await vi.advanceTimersByTimeAsync(699);
+    expect(document.documentElement.dataset['languageWipe']).toBe('loading');
+    expect(animations).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(document.documentElement.dataset['languageWipe']).toBe('in');
     expect(animations.at(-1)!.frames).toEqual([
       { clipPath: 'inset(0 100% 0 0)' },
       { clipPath: 'inset(0 0% 0 0)' },
     ]);
-    expect(animations.at(-1)!.options.duration).toBe(255);
+    expect(animations.at(-1)!.options.duration).toBe(850);
     await completeAnimations();
     expect(highlights.size).toBe(0);
     expect(document.querySelector('div[data-language-wipe]')).toBeNull();
@@ -159,6 +169,20 @@ describe('LanguageWipe', () => {
     expect(input.value).toBe('private@example.test');
     expect(document.querySelector('app-typing-text')?.textContent).toBe('Keep my exercise');
     expect(finished).toHaveBeenCalledOnce();
+  });
+
+  it('cancels the loading timer without reviving copies after an interruption', async () => {
+    const { wipe, update, finished } = start();
+    await completeAnimations();
+    renders[0]();
+    expect(document.documentElement.dataset['languageWipe']).toBe('loading');
+    wipe.cancel(true);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(update).toHaveBeenCalledOnce();
+    expect(finished).toHaveBeenCalledOnce();
+    expect(animations).toHaveLength(2);
+    expect(document.documentElement.dataset['languageWipe']).toBeUndefined();
+    expect(document.querySelector('div[data-language-wipe]')).toBeNull();
   });
 
   it('places settings copies within the open dialog top layer', () => {
@@ -226,7 +250,7 @@ describe('LanguageWipe', () => {
     expect(old.update).not.toHaveBeenCalled();
     const current = start();
     await completeAnimations();
-    await vi.advanceTimersByTimeAsync(1200);
+    await vi.advanceTimersByTimeAsync(3000);
     expect(current.update).toHaveBeenCalledOnce();
     expect(highlights.size).toBe(0);
     expect(document.querySelector('div[data-language-wipe]')).toBeNull();

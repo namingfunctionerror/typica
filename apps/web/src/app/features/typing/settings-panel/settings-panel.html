@@ -15,7 +15,6 @@
       class="close"
       [attr.aria-label]="'settings.close' | translate"
       (click)="close()"
-      autofocus
     >
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" />
@@ -23,515 +22,565 @@
     </button>
   </header>
 
-  <section class="settings-group" aria-labelledby="group-appearance">
-    <h3 id="group-appearance">{{ 'settings.groups.appearance' | translate }}</h3>
-    <div class="group-card">
-      <section class="language-settings" aria-labelledby="interface-language-label">
-        <label id="interface-language-label" class="setting-heading" for="interface-language">{{
-          'settings.interfaceLanguage' | translate
-        }}</label>
-        <app-select
-          inputId="interface-language"
-          [label]="'settings.interfaceLanguage' | translate"
-          [options]="languageOptions"
-          [value]="settings.language()"
-          (valueChange)="changeInterfaceLanguage($event)"
-        />
-        <p>{{ 'settings.interfaceLanguageDescription' | translate }}</p>
-      </section>
-
-      <section class="motion-settings" aria-labelledby="page-transitions-label">
-        <label class="toggle-row described-toggle" for="page-transitions">
-          <span class="toggle-copy">
-            <span id="page-transitions-label">{{ 'settings.pageTransitions' | translate }}</span>
-            <small id="page-transitions-description">{{
-              'settings.pageTransitionsDescription' | translate
-            }}</small>
-          </span>
-          <input
-            id="page-transitions"
-            type="checkbox"
-            role="switch"
-            aria-describedby="page-transitions-description"
-            [checked]="settings.pageTransitions()"
-            (change)="settings.setPageTransitions($any($event.target).checked)"
-          />
-        </label>
-      </section>
-
-      <section class="font-settings" aria-labelledby="font-family-label">
-        <label id="font-family-label" class="setting-heading" for="practice-font-family">{{
-          'settings.fontFamily' | translate
-        }}</label>
-        <app-select
-          inputId="practice-font-family"
-          [label]="'settings.fontFamily' | translate"
-          [options]="fontOptions()"
-          [value]="settings.fontFamily()"
-          (valueChange)="settings.setFontFamily($event)"
-        />
-        <p class="font-note">{{ 'settings.fontFamilyDescription' | translate }}</p>
-        <div class="setting-heading">
-          <label id="font-size-label" for="practice-font-size">{{
-            'settings.fontSize' | translate
-          }}</label>
-          <output for="practice-font-size">{{ settings.fontSize() }} px</output>
-        </div>
-        <app-range-slider
-          inputId="practice-font-size"
-          [min]="14"
-          [max]="48"
-          [step]="1"
-          [value]="settings.fontSize()"
-          [valueText]="settings.fontSize() + ' px'"
-          (valueChange)="settings.setFontSize($event)"
-        />
-        <div
-          class="font-preview"
-          [style.font-size.px]="settings.fontSize()"
-          [style.font-family]="fontFamily()"
-        >
-          {{ 'settings.fontPreview' | translate }}
-        </div>
-      </section>
-
-      <fieldset class="caret-settings">
-        <legend>{{ 'settings.caretStyle' | translate }}</legend>
-        <div class="caret-options">
-          <label [class.selected]="settings.caretStyle() === 'line'">
-            <app-caret-preview caretStyle="line" />
-            <span>
-              <input
-                type="radio"
-                name="caret-style"
-                value="line"
-                [checked]="settings.caretStyle() === 'line'"
-                (change)="settings.setCaretStyle('line')"
-              />
-              {{ 'settings.caretLine' | translate }}
-            </span>
-          </label>
-          <label [class.selected]="settings.caretStyle() === 'underline'">
-            <app-caret-preview caretStyle="underline" />
-            <span>
-              <input
-                type="radio"
-                name="caret-style"
-                value="underline"
-                [checked]="settings.caretStyle() === 'underline'"
-                (change)="settings.setCaretStyle('underline')"
-              />
-              {{ 'settings.caretUnderline' | translate }}
-            </span>
-          </label>
-          <label [class.selected]="settings.caretStyle() === 'block'">
-            <app-caret-preview caretStyle="block" />
-            <span>
-              <input
-                type="radio"
-                name="caret-style"
-                value="block"
-                [checked]="settings.caretStyle() === 'block'"
-                (change)="settings.setCaretStyle('block')"
-              />
-              {{ 'settings.caretBlock' | translate }}
-            </span>
-          </label>
-        </div>
-      </fieldset>
+  <div class="settings-tabs-shell">
+    <div class="settings-tabs-scroll">
+      <nav
+        class="settings-tabs"
+        [style.--selected-index]="sections.indexOf(selectedSection())"
+        role="tablist"
+        [attr.aria-label]="'settings.sections' | translate"
+        (keydown)="onTabKeydown($event)"
+      >
+        <span
+          class="settings-tab-indicator"
+          [style.transition]="settings.pageTransitions() ? null : 'none'"
+          aria-hidden="true"
+        ></span>
+        @for (section of sections; track section) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'settings-tab-' + section"
+            [attr.aria-controls]="'settings-panel-' + section"
+            [attr.aria-selected]="selectedSection() === section"
+            [tabIndex]="selectedSection() === section ? 0 : -1"
+            (click)="selectSection(section)"
+          >
+            {{ 'settings.groups.' + section | translate }}
+          </button>
+        }
+      </nav>
     </div>
-  </section>
+  </div>
 
-  <section class="settings-group" aria-labelledby="group-keyboard">
-    <h3 id="group-keyboard">{{ 'settings.groups.keyboard' | translate }}</h3>
-    <div class="group-card">
-      <section class="keyboard-settings" aria-labelledby="keyboard-settings-title">
-        <label class="toggle-row" for="show-keyboard">
-          <span id="keyboard-settings-title" class="setting-heading">{{
-            'settings.showKeyboard' | translate
-          }}</span>
-          <input
-            id="show-keyboard"
-            type="checkbox"
-            role="switch"
-            [checked]="settings.showKeyboard()"
-            (change)="settings.setShowKeyboard($any($event.target).checked)"
-          />
-        </label>
-        <fieldset class="platform-setting">
-          <legend>{{ 'settings.keyboardPlatform' | translate }}</legend>
-          <div class="platform-options">
-            @for (choice of platformChoices; track choice) {
-              <div class="platform-card" [class.selected]="settings.keyboardPlatform() === choice">
-                <label>
-                  <span #thumbnail class="platform-preview" aria-hidden="true" inert>
-                    @if (previewsVisible()) {
+  <div #content class="settings-content">
+    <section
+      class="settings-group"
+      id="settings-panel-typing"
+      role="tabpanel"
+      aria-labelledby="settings-tab-typing"
+      [hidden]="selectedSection() !== 'typing' && retiringSection() !== 'typing'"
+      [class.retiring]="retiringSection() === 'typing'"
+      [inert]="retiringSection() === 'typing'"
+      [attr.aria-hidden]="retiringSection() === 'typing' ? 'true' : null"
+    >
+      <h3 id="group-practice">{{ 'settings.groups.typing' | translate }}</h3>
+      <div class="group-card">
+        <section class="error-settings" aria-labelledby="error-settings-title">
+          <h3 id="error-settings-title">{{ 'settings.errorHandling' | translate }}</h3>
+          <label class="toggle-row described-toggle" for="stop-on-error">
+            <span class="toggle-copy">
+              <span>{{ 'settings.stopOnError' | translate }}</span>
+              <small id="stop-on-error-description">{{
+                'settings.stopOnErrorDescription' | translate
+              }}</small>
+            </span>
+            <input
+              id="stop-on-error"
+              type="checkbox"
+              role="switch"
+              aria-describedby="stop-on-error-description"
+              [checked]="settings.stopOnError()"
+              (change)="settings.setStopOnError($any($event.target).checked)"
+            />
+          </label>
+          @if (
+            previewsVisible() && (selectedSection() === 'typing' || retiringSection() === 'typing')
+          ) {
+            <app-error-demo
+              [stopOnError]="settings.stopOnError()"
+              [caretStyle]="settings.caretStyle()"
+            />
+          }
+          @if (!settings.stopOnError()) {
+            <label class="toggle-row described-toggle" for="merge-errors">
+              <span class="toggle-copy">
+                <span>{{ 'settings.mergeErrors' | translate }}</span>
+                <small id="merge-errors-description">{{
+                  'settings.mergeErrorsDescription' | translate
+                }}</small>
+              </span>
+              <input
+                id="merge-errors"
+                type="checkbox"
+                role="switch"
+                aria-describedby="merge-errors-description"
+                [checked]="settings.mergeErrors()"
+                (change)="settings.setMergeErrors($any($event.target).checked)"
+              />
+            </label>
+          }
+        </section>
+
+        <section class="timing-settings" aria-labelledby="timing-settings-title">
+          <h3 id="timing-settings-title">{{ 'settings.timing' | translate }}</h3>
+          <label class="toggle-row described-toggle" for="recover-pause-time">
+            <span class="toggle-copy">
+              <span class="experimental-label">
+                <span>{{ 'settings.recoverPauseTime' | translate }}</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  role="img"
+                  [attr.aria-label]="'settings.experimental' | translate"
+                >
+                  <path
+                    d="M7 2h6M8 2v6l-4.5 7.2A2 2 0 0 0 5.2 18h9.6a2 2 0 0 0 1.7-2.8L12 8V2M6 12h8"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <small id="recover-pause-time-description">{{
+                'settings.recoverPauseTimeDescription' | translate
+              }}</small>
+            </span>
+            <input
+              id="recover-pause-time"
+              type="checkbox"
+              role="switch"
+              aria-describedby="recover-pause-time-description"
+              [checked]="settings.recoverPauseTime()"
+              (change)="settings.setRecoverPauseTime($any($event.target).checked)"
+            />
+          </label>
+        </section>
+      </div>
+      <section class="reset-settings" aria-labelledby="reset-defaults">
+        <button
+          type="button"
+          id="reset-defaults"
+          class="reset"
+          aria-describedby="reset-defaults-description"
+          (click)="settings.resetToDefaults()"
+        >
+          {{ 'settings.resetDefaults' | translate }}
+        </button>
+        <p id="reset-defaults-description">{{ 'settings.resetDefaultsDescription' | translate }}</p>
+      </section>
+    </section>
+
+    <section
+      class="settings-group"
+      id="settings-panel-keyboard"
+      role="tabpanel"
+      aria-labelledby="settings-tab-keyboard"
+      [hidden]="selectedSection() !== 'keyboard' && retiringSection() !== 'keyboard'"
+      [class.retiring]="retiringSection() === 'keyboard'"
+      [inert]="retiringSection() === 'keyboard'"
+      [attr.aria-hidden]="retiringSection() === 'keyboard' ? 'true' : null"
+    >
+      <h3>{{ 'settings.groups.keyboard' | translate }}</h3>
+      <div class="group-card">
+        <app-keyboard-options [compact]="false" idPrefix="settings-keyboard" />
+        <section class="keyboard-demonstration" aria-labelledby="keyboard-examples-title">
+          <h3 id="keyboard-examples-title">
+            <button type="button" class="setting-link" (click)="focusKeyboardControl('platform')">
+              {{ 'settings.keyboardPlatform' | translate }} <span aria-hidden="true">↑</span>
+            </button>
+          </h3>
+          @if (
+            previewsVisible() &&
+            (selectedSection() === 'keyboard' || retiringSection() === 'keyboard')
+          ) {
+            <div class="platform-options">
+              @for (choice of platformChoices; track choice) {
+                <div
+                  class="platform-card"
+                  [class.selected]="settings.keyboardPlatform() === choice"
+                >
+                  <button
+                    type="button"
+                    class="platform-choice"
+                    [attr.aria-pressed]="settings.keyboardPlatform() === choice"
+                    [attr.aria-label]="'settings.keyboardPlatforms.' + choice | translate"
+                    (click)="settings.setKeyboardPlatform(choice)"
+                  >
+                    <span #thumbnail class="platform-preview" aria-hidden="true" inert>
                       <app-keyboard
                         [platform]="choice === 'auto' ? layout.detectedPlatform : choice"
                         [language]="layout.language()"
                         [layout]="layout.layout()"
                         [colorMode]="settings.keyboardColorMode()"
-                        [showFunctionRow]="false"
-                        [enableGuidance]="false"
-                      />
-                    }
-                  </span>
-                  <span class="platform-name">
-                    <input
-                      type="radio"
-                      name="keyboard-platform"
-                      [value]="choice"
-                      [checked]="settings.keyboardPlatform() === choice"
-                      (change)="settings.setKeyboardPlatform(choice)"
-                    />
-                    {{ 'settings.keyboardPlatforms.' + choice | translate }}
-                  </span>
-                  @if (choice === 'auto') {
-                    <small>{{
-                      'settings.keyboardPlatforms.' + layout.detectedPlatform | translate
-                    }}</small>
-                  }
-                </label>
-                <button
-                  type="button"
-                  class="expand-keyboard"
-                  [attr.aria-label]="
-                    ('settings.keyboardExpand' | translate) +
-                    ': ' +
-                    ('settings.keyboardPlatforms.' + choice | translate)
-                  "
-                  (click)="expandKeyboard(choice, thumbnail)"
-                >
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M10 2h4v4M14 2 9 7M6 14H2v-4M2 14l5-5"
-                      stroke="currentColor"
-                      stroke-width="1.4"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  {{ 'settings.keyboardExpand' | translate }}
-                </button>
-              </div>
-            }
-          </div>
-          <p>{{ 'settings.keyboardPlatformDescription' | translate }}</p>
-        </fieldset>
-        <app-keyboard-layout-settings idPrefix="settings-keyboard" />
-        @if (settings.showKeyboard()) {
-          <label class="toggle-row" for="keyboard-guidance">
-            <span>{{ 'settings.keyboardGuidance' | translate }}</span>
-            <input
-              id="keyboard-guidance"
-              type="checkbox"
-              role="switch"
-              [checked]="settings.keyboardGuidance()"
-              (change)="settings.setKeyboardGuidance($any($event.target).checked)"
-            />
-          </label>
-          <fieldset class="keyboard-color-setting" id="keyboard-color-mode">
-            <legend>{{ 'settings.keyboardColorMode' | translate }}</legend>
-            <div class="color-options">
-              @for (choice of colorChoices; track choice) {
-                <label [class.selected]="settings.keyboardColorMode() === choice">
-                  <span class="color-preview" aria-hidden="true" inert>
-                    @if (previewsVisible()) {
-                      <app-keyboard
-                        [platform]="layout.platform()"
-                        [language]="layout.language()"
-                        [layout]="layout.layout()"
-                        [colorMode]="choice"
                         [showFunctionRow]="settings.keyboardFunctionRow()"
                         [showNumpad]="settings.keyboardNumpad()"
                         [enableGuidance]="false"
                       />
+                    </span>
+                    <span class="platform-name">{{
+                      'settings.keyboardPlatforms.' + choice | translate
+                    }}</span>
+                    @if (choice === 'auto') {
+                      <small>{{
+                        'settings.keyboardPlatforms.' + layout.detectedPlatform | translate
+                      }}</small>
                     }
-                  </span>
-                  <span class="color-name">
-                    <input
-                      type="radio"
-                      name="keyboard-color"
-                      [value]="choice"
-                      [checked]="settings.keyboardColorMode() === choice"
-                      (change)="settings.setKeyboardColorMode(choice)"
-                    />
-                    {{
-                      (choice === 'plain' ? 'settings.keyboardPlain' : 'settings.keyboardFingers')
-                        | translate
-                    }}
-                  </span>
-                </label>
+                  </button>
+                  <button
+                    type="button"
+                    class="expand-keyboard"
+                    [attr.aria-label]="
+                      ('settings.keyboardExpand' | translate) +
+                      ': ' +
+                      ('settings.keyboardPlatforms.' + choice | translate)
+                    "
+                    (click)="expandKeyboard(choice, thumbnail)"
+                  >
+                    {{ 'settings.keyboardExpand' | translate }}
+                  </button>
+                </div>
               }
             </div>
-          </fieldset>
-          <label class="toggle-row" for="keyboard-numpad">
-            <span>{{ 'settings.keyboardNumpad' | translate }}</span>
-            <input
-              id="keyboard-numpad"
-              type="checkbox"
-              role="switch"
-              [checked]="settings.keyboardNumpad()"
-              (change)="settings.setKeyboardNumpad($any($event.target).checked)"
-            />
-          </label>
-          <label class="toggle-row" for="keyboard-function-row">
-            <span>{{ 'settings.keyboardFunctionRow' | translate }}</span>
-            <input
-              id="keyboard-function-row"
-              type="checkbox"
-              role="switch"
-              [checked]="settings.keyboardFunctionRow()"
-              (change)="settings.setKeyboardFunctionRow($any($event.target).checked)"
-            />
-          </label>
-        }
-      </section>
-    </div>
-  </section>
+            <h3 class="color-examples-heading">
+              <button type="button" class="setting-link" (click)="focusKeyboardControl('colors')">
+                {{ 'settings.keyboardColorMode' | translate }} <span aria-hidden="true">↑</span>
+              </button>
+            </h3>
+            <div class="color-options">
+              @for (choice of colorChoices; track choice) {
+                <button
+                  type="button"
+                  class="color-card"
+                  [class.selected]="settings.keyboardColorMode() === choice"
+                  [attr.aria-pressed]="settings.keyboardColorMode() === choice"
+                  (click)="settings.setKeyboardColorMode(choice)"
+                >
+                  <span class="color-preview" aria-hidden="true" inert>
+                    <app-keyboard
+                      [platform]="layout.platform()"
+                      [language]="layout.language()"
+                      [layout]="layout.layout()"
+                      [colorMode]="choice"
+                      [showFunctionRow]="settings.keyboardFunctionRow()"
+                      [showNumpad]="settings.keyboardNumpad()"
+                      [enableGuidance]="false"
+                    />
+                  </span>
+                  <span class="color-name">{{
+                    (choice === 'plain' ? 'settings.keyboardPlain' : 'settings.keyboardFingers')
+                      | translate
+                  }}</span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    </section>
 
-  <section class="settings-group" aria-labelledby="group-practice">
-    <h3 id="group-practice">{{ 'settings.groups.practice' | translate }}</h3>
-    <div class="group-card">
-      <section class="error-settings" aria-labelledby="error-settings-title">
-        <h3 id="error-settings-title">{{ 'settings.errorHandling' | translate }}</h3>
-        <label class="toggle-row described-toggle" for="stop-on-error">
-          <span class="toggle-copy">
-            <span>{{ 'settings.stopOnError' | translate }}</span>
-            <small id="stop-on-error-description">{{
-              'settings.stopOnErrorDescription' | translate
-            }}</small>
-          </span>
-          <input
-            id="stop-on-error"
-            type="checkbox"
-            role="switch"
-            aria-describedby="stop-on-error-description"
-            [checked]="settings.stopOnError()"
-            (change)="settings.setStopOnError($any($event.target).checked)"
+    <section
+      class="settings-group"
+      id="settings-panel-appearance"
+      role="tabpanel"
+      aria-labelledby="settings-tab-appearance"
+      [hidden]="selectedSection() !== 'appearance' && retiringSection() !== 'appearance'"
+      [class.retiring]="retiringSection() === 'appearance'"
+      [inert]="retiringSection() === 'appearance'"
+      [attr.aria-hidden]="retiringSection() === 'appearance' ? 'true' : null"
+    >
+      <h3 id="group-appearance">{{ 'settings.groups.appearance' | translate }}</h3>
+      <div class="group-card">
+        <section class="theme-settings" aria-labelledby="theme-label">
+          <label class="toggle-row" for="settings-theme">
+            <span id="theme-label">{{ 'settings.theme' | translate }}</span>
+            <span class="theme-control">
+              <span id="theme-current" class="theme-current">{{
+                'settings.themes.' + settings.theme() | translate
+              }}</span>
+              <input
+                id="settings-theme"
+                type="checkbox"
+                role="switch"
+                [attr.aria-label]="'settings.theme' | translate"
+                aria-describedby="theme-current"
+                [checked]="settings.theme() === 'dark'"
+                (change)="settings.setTheme($any($event.target).checked ? 'dark' : 'light')"
+              />
+            </span>
+          </label>
+        </section>
+        <section class="language-settings" aria-labelledby="interface-language-label">
+          <label id="interface-language-label" class="setting-heading" for="interface-language">{{
+            'settings.interfaceLanguage' | translate
+          }}</label>
+          <app-select
+            inputId="interface-language"
+            [label]="'settings.interfaceLanguage' | translate"
+            [options]="languageOptions"
+            [value]="settings.language()"
+            (valueChange)="changeInterfaceLanguage($event)"
           />
-        </label>
-        @if (previewsVisible()) {
-          <app-error-demo
-            [stopOnError]="settings.stopOnError()"
-            [caretStyle]="settings.caretStyle()"
-          />
-        }
-        @if (!settings.stopOnError()) {
-          <label class="toggle-row described-toggle" for="merge-errors">
+          <p>{{ 'settings.interfaceLanguageDescription' | translate }}</p>
+        </section>
+
+        <section class="motion-settings" aria-labelledby="page-transitions-label">
+          <label class="toggle-row described-toggle" for="page-transitions">
             <span class="toggle-copy">
-              <span>{{ 'settings.mergeErrors' | translate }}</span>
-              <small id="merge-errors-description">{{
-                'settings.mergeErrorsDescription' | translate
+              <span id="page-transitions-label">{{ 'settings.pageTransitions' | translate }}</span>
+              <small id="page-transitions-description">{{
+                'settings.pageTransitionsDescription' | translate
               }}</small>
             </span>
             <input
-              id="merge-errors"
+              id="page-transitions"
               type="checkbox"
               role="switch"
-              aria-describedby="merge-errors-description"
-              [checked]="settings.mergeErrors()"
-              (change)="settings.setMergeErrors($any($event.target).checked)"
+              aria-describedby="page-transitions-description"
+              [checked]="settings.pageTransitions()"
+              (change)="settings.setPageTransitions($any($event.target).checked)"
             />
           </label>
-        }
-      </section>
+        </section>
 
-      <section class="timing-settings" aria-labelledby="timing-settings-title">
-        <h3 id="timing-settings-title">{{ 'settings.timing' | translate }}</h3>
-        <label class="toggle-row described-toggle" for="recover-pause-time">
-          <span class="toggle-copy">
-            <span class="experimental-label">
-              <span>{{ 'settings.recoverPauseTime' | translate }}</span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 20 20"
-                fill="none"
-                role="img"
-                [attr.aria-label]="'settings.experimental' | translate"
-              >
-                <path
-                  d="M7 2h6M8 2v6l-4.5 7.2A2 2 0 0 0 5.2 18h9.6a2 2 0 0 0 1.7-2.8L12 8V2M6 12h8"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
-            <small id="recover-pause-time-description">{{
-              'settings.recoverPauseTimeDescription' | translate
-            }}</small>
-          </span>
-          <input
-            id="recover-pause-time"
-            type="checkbox"
-            role="switch"
-            aria-describedby="recover-pause-time-description"
-            [checked]="settings.recoverPauseTime()"
-            (change)="settings.setRecoverPauseTime($any($event.target).checked)"
+        <section class="font-settings" aria-labelledby="font-family-label">
+          <label id="font-family-label" class="setting-heading" for="practice-font-family">{{
+            'settings.fontFamily' | translate
+          }}</label>
+          <app-select
+            inputId="practice-font-family"
+            [label]="'settings.fontFamily' | translate"
+            [options]="fontOptions()"
+            [value]="settings.fontFamily()"
+            (valueChange)="settings.setFontFamily($event)"
           />
-        </label>
-      </section>
-    </div>
-  </section>
+          <p class="font-note">{{ 'settings.fontFamilyDescription' | translate }}</p>
+          <div class="setting-heading">
+            <label id="font-size-label" for="practice-font-size">{{
+              'settings.fontSize' | translate
+            }}</label>
+            <output for="practice-font-size">{{ settings.fontSize() }} px</output>
+          </div>
+          <app-range-slider
+            inputId="practice-font-size"
+            [min]="14"
+            [max]="48"
+            [step]="1"
+            [value]="settings.fontSize()"
+            [valueText]="settings.fontSize() + ' px'"
+            (valueChange)="settings.setFontSize($event)"
+          />
+          <div
+            class="font-preview"
+            [style.font-size.px]="settings.fontSize()"
+            [style.font-family]="fontFamily()"
+          >
+            {{ 'settings.fontPreview' | translate }}
+          </div>
+        </section>
 
-  <section class="settings-group" aria-labelledby="group-metrics">
-    <h3 id="group-metrics">{{ 'settings.groups.metrics' | translate }}</h3>
-    <div class="group-card">
-      <section class="metric-settings" aria-labelledby="metrics-settings-title">
-        <h3 id="metrics-settings-title">{{ 'settings.metrics' | translate }}</h3>
-        <p>{{ 'settings.metricsDescription' | translate }}</p>
-        <label class="toggle-row" for="show-time">
-          <span>{{ 'settings.showTime' | translate }}</span>
-          <input
-            id="show-time"
-            type="checkbox"
-            role="switch"
-            [checked]="settings.showTime()"
-            (change)="settings.setShowTime($any($event.target).checked)"
-          />
-        </label>
-        <label class="toggle-row" for="show-speed">
-          <span>{{ 'settings.showSpeed' | translate }}</span>
-          <input
-            id="show-speed"
-            type="checkbox"
-            role="switch"
-            [checked]="settings.showSpeed()"
-            (change)="settings.setShowSpeed($any($event.target).checked)"
-          />
-        </label>
-        @if (settings.showSpeed()) {
-          <fieldset class="unit-setting">
-            <legend>{{ 'settings.speedUnit' | translate }}</legend>
-            <div class="unit-options">
-              <label>
+        <fieldset class="caret-settings">
+          <legend>{{ 'settings.caretStyle' | translate }}</legend>
+          <div class="caret-options">
+            <label [class.selected]="settings.caretStyle() === 'line'">
+              <app-caret-preview caretStyle="line" />
+              <span>
                 <input
                   type="radio"
-                  name="speed-unit"
-                  value="cpm"
-                  [checked]="settings.speedUnit() === 'cpm'"
-                  (change)="settings.setSpeedUnit('cpm')"
+                  name="caret-style"
+                  value="line"
+                  [checked]="settings.caretStyle() === 'line'"
+                  (change)="settings.setCaretStyle('line')"
                 />
-                <span>{{ 'settings.cpm' | translate }}</span>
-              </label>
-              <label>
+                {{ 'settings.caretLine' | translate }}
+              </span>
+            </label>
+            <label [class.selected]="settings.caretStyle() === 'underline'">
+              <app-caret-preview caretStyle="underline" />
+              <span>
                 <input
                   type="radio"
-                  name="speed-unit"
-                  value="wpm"
-                  [checked]="settings.speedUnit() === 'wpm'"
-                  (change)="settings.setSpeedUnit('wpm')"
+                  name="caret-style"
+                  value="underline"
+                  [checked]="settings.caretStyle() === 'underline'"
+                  (change)="settings.setCaretStyle('underline')"
                 />
-                <span>{{ 'settings.wpm' | translate }}</span>
-              </label>
-            </div>
-            <p class="unit-note">{{ 'settings.speedExplanation' | translate }}</p>
-            @if (previewsVisible()) {
-              <app-metric-demo kind="speed" />
-            }
-          </fieldset>
-        }
-        <label class="toggle-row" for="show-errors">
-          <span>{{ 'settings.showErrors' | translate }}</span>
-          <input
-            id="show-errors"
-            type="checkbox"
-            role="switch"
-            [checked]="settings.showErrors()"
-            (change)="settings.setShowErrors($any($event.target).checked)"
-          />
-        </label>
-        @if (settings.showErrors()) {
-          <fieldset class="unit-setting">
-            <legend>{{ 'settings.errorDisplay' | translate }}</legend>
-            <div class="unit-options">
-              <label>
+                {{ 'settings.caretUnderline' | translate }}
+              </span>
+            </label>
+            <label [class.selected]="settings.caretStyle() === 'block'">
+              <app-caret-preview caretStyle="block" />
+              <span>
                 <input
                   type="radio"
-                  name="error-display"
-                  value="count"
-                  [checked]="settings.errorDisplay() === 'count'"
-                  (change)="settings.setErrorDisplay('count')"
+                  name="caret-style"
+                  value="block"
+                  [checked]="settings.caretStyle() === 'block'"
+                  (change)="settings.setCaretStyle('block')"
                 />
-                <span>{{ 'settings.errorCount' | translate }}</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="error-display"
-                  value="percentage"
-                  [checked]="settings.errorDisplay() === 'percentage'"
-                  (change)="settings.setErrorDisplay('percentage')"
-                />
-                <span>{{ 'settings.errorPercentage' | translate }}</span>
-              </label>
-            </div>
-            <p class="unit-note">{{ 'settings.errorPercentageExplanation' | translate }}</p>
-            @if (previewsVisible()) {
-              <app-metric-demo kind="errors" />
-            }
-          </fieldset>
-        }
-        <label class="toggle-row" for="show-progress">
-          <span>{{ 'settings.showProgress' | translate }}</span>
-          <input
-            id="show-progress"
-            type="checkbox"
-            role="switch"
-            [checked]="settings.showProgress()"
-            (change)="settings.setShowProgress($any($event.target).checked)"
-          />
-        </label>
-        @if (settings.showProgress()) {
-          <fieldset class="unit-setting">
-            <legend>{{ 'settings.progressUnit' | translate }}</legend>
-            <div class="unit-options">
-              <label>
-                <input
-                  type="radio"
-                  name="progress-unit"
-                  value="characters"
-                  [checked]="settings.progressUnit() === 'characters'"
-                  (change)="settings.setProgressUnit('characters')"
-                />
-                <span>{{ 'settings.characters' | translate }}</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="progress-unit"
-                  value="words"
-                  [checked]="settings.progressUnit() === 'words'"
-                  (change)="settings.setProgressUnit('words')"
-                />
-                <span>{{ 'settings.words' | translate }}</span>
-              </label>
-            </div>
-            <p class="unit-note">{{ 'settings.progressExplanation' | translate }}</p>
-            @if (previewsVisible()) {
-              <app-metric-demo kind="progress" />
-            }
-          </fieldset>
-        }
-      </section>
-    </div>
-  </section>
+                {{ 'settings.caretBlock' | translate }}
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
 
-  <section class="reset-settings" aria-labelledby="reset-defaults">
-    <button
-      type="button"
-      id="reset-defaults"
-      class="reset"
-      aria-describedby="reset-defaults-description"
-      (click)="settings.resetToDefaults()"
+    <section
+      class="settings-group"
+      id="settings-panel-metrics"
+      role="tabpanel"
+      aria-labelledby="settings-tab-metrics"
+      [hidden]="selectedSection() !== 'metrics' && retiringSection() !== 'metrics'"
+      [class.retiring]="retiringSection() === 'metrics'"
+      [inert]="retiringSection() === 'metrics'"
+      [attr.aria-hidden]="retiringSection() === 'metrics' ? 'true' : null"
     >
-      {{ 'settings.resetDefaults' | translate }}
-    </button>
-    <p id="reset-defaults-description">{{ 'settings.resetDefaultsDescription' | translate }}</p>
-  </section>
+      <h3 id="group-metrics">{{ 'settings.groups.metrics' | translate }}</h3>
+      <div class="group-card">
+        <section class="metric-settings" aria-labelledby="metrics-settings-title">
+          <h3 id="metrics-settings-title">{{ 'settings.metrics' | translate }}</h3>
+          <p>{{ 'settings.metricsDescription' | translate }}</p>
+          <label class="toggle-row" for="show-time">
+            <span>{{ 'settings.showTime' | translate }}</span>
+            <input
+              id="show-time"
+              type="checkbox"
+              role="switch"
+              [checked]="settings.showTime()"
+              (change)="settings.setShowTime($any($event.target).checked)"
+            />
+          </label>
+          <label class="toggle-row" for="show-speed">
+            <span>{{ 'settings.showSpeed' | translate }}</span>
+            <input
+              id="show-speed"
+              type="checkbox"
+              role="switch"
+              [checked]="settings.showSpeed()"
+              (change)="settings.setShowSpeed($any($event.target).checked)"
+            />
+          </label>
+          @if (settings.showSpeed()) {
+            <fieldset class="unit-setting">
+              <legend>{{ 'settings.speedUnit' | translate }}</legend>
+              <div class="unit-options">
+                <label>
+                  <input
+                    type="radio"
+                    name="speed-unit"
+                    value="cpm"
+                    [checked]="settings.speedUnit() === 'cpm'"
+                    (change)="settings.setSpeedUnit('cpm')"
+                  />
+                  <span>{{ 'settings.cpm' | translate }}</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="speed-unit"
+                    value="wpm"
+                    [checked]="settings.speedUnit() === 'wpm'"
+                    (change)="settings.setSpeedUnit('wpm')"
+                  />
+                  <span>{{ 'settings.wpm' | translate }}</span>
+                </label>
+              </div>
+              <p class="unit-note">{{ 'settings.speedExplanation' | translate }}</p>
+            </fieldset>
+          }
+          @if (
+            previewsVisible() &&
+            (selectedSection() === 'metrics' || retiringSection() === 'metrics')
+          ) {
+            <app-metric-demo kind="speed" />
+          }
+          <label class="toggle-row" for="show-errors">
+            <span>{{ 'settings.showErrors' | translate }}</span>
+            <input
+              id="show-errors"
+              type="checkbox"
+              role="switch"
+              [checked]="settings.showErrors()"
+              (change)="settings.setShowErrors($any($event.target).checked)"
+            />
+          </label>
+          @if (settings.showErrors()) {
+            <fieldset class="unit-setting">
+              <legend>{{ 'settings.errorDisplay' | translate }}</legend>
+              <div class="unit-options">
+                <label>
+                  <input
+                    type="radio"
+                    name="error-display"
+                    value="count"
+                    [checked]="settings.errorDisplay() === 'count'"
+                    (change)="settings.setErrorDisplay('count')"
+                  />
+                  <span>{{ 'settings.errorCount' | translate }}</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="error-display"
+                    value="percentage"
+                    [checked]="settings.errorDisplay() === 'percentage'"
+                    (change)="settings.setErrorDisplay('percentage')"
+                  />
+                  <span>{{ 'settings.errorPercentage' | translate }}</span>
+                </label>
+              </div>
+              <p class="unit-note">{{ 'settings.errorPercentageExplanation' | translate }}</p>
+            </fieldset>
+          }
+          @if (
+            previewsVisible() &&
+            (selectedSection() === 'metrics' || retiringSection() === 'metrics')
+          ) {
+            <app-metric-demo kind="errors" />
+          }
+          <label class="toggle-row" for="show-progress">
+            <span>{{ 'settings.showProgress' | translate }}</span>
+            <input
+              id="show-progress"
+              type="checkbox"
+              role="switch"
+              [checked]="settings.showProgress()"
+              (change)="settings.setShowProgress($any($event.target).checked)"
+            />
+          </label>
+          @if (settings.showProgress()) {
+            <fieldset class="unit-setting">
+              <legend>{{ 'settings.progressUnit' | translate }}</legend>
+              <div class="unit-options">
+                <label>
+                  <input
+                    type="radio"
+                    name="progress-unit"
+                    value="characters"
+                    [checked]="settings.progressUnit() === 'characters'"
+                    (change)="settings.setProgressUnit('characters')"
+                  />
+                  <span>{{ 'settings.characters' | translate }}</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="progress-unit"
+                    value="words"
+                    [checked]="settings.progressUnit() === 'words'"
+                    (change)="settings.setProgressUnit('words')"
+                  />
+                  <span>{{ 'settings.words' | translate }}</span>
+                </label>
+              </div>
+              <p class="unit-note">{{ 'settings.progressExplanation' | translate }}</p>
+            </fieldset>
+          }
+          @if (
+            previewsVisible() &&
+            (selectedSection() === 'metrics' || retiringSection() === 'metrics')
+          ) {
+            <app-metric-demo kind="progress" />
+          }
+        </section>
+      </div>
+    </section>
+  </div>
+
   <footer>
     <span>{{ 'settings.saved' | translate }}</span>
     <button type="button" class="done" (click)="close()">{{ 'settings.done' | translate }}</button>

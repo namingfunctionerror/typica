@@ -1,5 +1,10 @@
 <nav class="rail" [attr.aria-label]="'navigation.label' | translate">
   <div class="rail-actions">
+    <span
+      class="active-highlight"
+      aria-hidden="true"
+      [hidden]="active() !== 'practice' && active() !== 'timed' && active() !== 'history'"
+    ></span>
     <a
       class="rail-button practice-button"
       [href]="sectionPath('practice')"
@@ -110,6 +115,7 @@
         <path d="M12 7v5l3 2" />
       </svg>
     </a>
+    <span class="rail-divider" aria-hidden="true"></span>
     <a
       class="rail-button account-button"
       [attr.href]="auth.accountsEnabled() === true ? sectionPath('account') : null"
@@ -181,45 +187,6 @@
         </g>
       </svg>
     </button>
-    <button
-      #languageTrigger
-      class="rail-button language-button"
-      type="button"
-      (click)="toggleLanguages()"
-      [disabled]="preferencesLocked()"
-      aria-haspopup="dialog"
-      [attr.aria-expanded]="languagePopover.isOpen()"
-      [attr.aria-controls]="languagePopover.panelId"
-      [attr.aria-label]="'language.choose' | translate"
-      [attr.aria-description]="languageInfo().name"
-      [appTooltip]="
-        languagePopover.isOpen() ? '' : ('language.choose' | translate) + ': ' + languageInfo().name
-      "
-    >
-      <span class="language-symbol" aria-hidden="true">
-        <img
-          class="language-flag"
-          [appFlagFade]="'icons/flags/' + languageInfo().flag + '.svg'"
-          width="26"
-          height="18"
-          alt=""
-        />
-      </span>
-      <span class="language-badge" aria-hidden="true">{{ languageCode() }}</span>
-    </button>
-    <app-popover
-      #languagePopover="appPopover"
-      [anchor]="languageTrigger"
-      placement="right"
-      [label]="'language.label' | translate"
-    >
-      <app-language-menu
-        [value]="language()"
-        [availableLanguages]="availableLanguages()"
-        (valueChange)="selectLanguage($event)"
-        (tabOut)="languagePopover.close()"
-      />
-    </app-popover>
     <button
       class="rail-button settings-button"
       type="button"

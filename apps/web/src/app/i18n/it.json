@@ -95,7 +95,7 @@
   },
   "editor": {
     "title": "Testo",
-    "description": "Scegli un testo dalla raccolta o aggiungi il tuo.",
+    "description": "Scegli un brano dalla biblioteca o incolla un tuo testo.",
     "catalog": "Scegli un testo",
     "selected": "Selezionato",
     "or": "oppure",
@@ -112,7 +112,17 @@
     "close": "Chiudi le impostazioni del testo",
     "evaluate": "Valuta",
     "assessmentMinimum": "La valutazione della difficoltà è disponibile a partire da {{count}} caratteri.",
-    "assessmentUnsupported": "Questo testo non può essere valutato in modo affidabile con i profili di tastiera supportati. Puoi comunque usarlo per esercitarti."
+    "assessmentUnsupported": "Questo testo non può essere valutato in modo affidabile con i profili di tastiera supportati. Puoi comunque usarlo per esercitarti.",
+    "sourceTabs": "Origine del testo",
+    "libraryTab": "Biblioteca",
+    "search": "Cerca testi",
+    "searchPlaceholder": "Titolo, autore o una frase",
+    "advancedFilters": "Filtri aggiuntivi",
+    "filtersSaved": "I filtri vengono salvati in questo browser per ogni lingua del testo.",
+    "resetFilters": "Reimposta filtri",
+    "activeFilters": "Filtri e ordine attivi",
+    "resultCount": "Testi: {{count}}",
+    "randomResult": "Casuale dai risultati"
   },
   "units": {
     "cpm": "car./min",
@@ -293,8 +303,8 @@
     "errorCount": "Numero",
     "errorPercentage": "Percentuale",
     "errorPercentageExplanation": "Errori divisi per il numero totale di caratteri dell'esercizio × 100. Un gruppo di errori conta una sola volta; le correzioni non cancellano gli errori precedenti.",
-    "resetDefaults": "Ripristina le impostazioni predefinite",
-    "resetDefaultsDescription": "Ripristina le preferenze originali dell'esercizio, mantenendo le lingue e la sessione attuale.",
+    "resetDefaults": "Ripristina tutte le impostazioni",
+    "resetDefaultsDescription": "Ripristina i valori predefiniti di tutte le sezioni. Le lingue dell’interfaccia e del testo, il tema e la sessione attuale vengono mantenuti.",
     "fontFamily": "Carattere dell'esercizio",
     "fontSystem": "Predefinito di sistema",
     "fontFamilyDescription": "Si applica solo al testo dell'esercizio.",
@@ -309,7 +319,8 @@
       "appearance": "Aspetto",
       "keyboard": "Tastiera",
       "practice": "Esercizio",
-      "metrics": "Indicatori"
+      "metrics": "Indicatori",
+      "typing": "Digitazione"
     },
     "keyboardPlatform": "Tipo di tastiera",
     "keyboardPlatforms": {
@@ -337,7 +348,16 @@
       "progress": "Esempio di avanzamento con le parole completate nel testo."
     },
     "pageTransitions": "Animazioni di navigazione",
-    "pageTransitionsDescription": "Anima i cambi di pagina, di lingua e i pulsanti di navigazione. Rispetta la preferenza di movimento ridotto del dispositivo."
+    "pageTransitionsDescription": "Anima i cambi di pagina, di lingua e i pulsanti di navigazione. Rispetta la preferenza di movimento ridotto del dispositivo.",
+    "sections": "Sezioni delle impostazioni",
+    "theme": "Tema",
+    "themes": {
+      "light": "Chiaro",
+      "dark": "Scuro"
+    },
+    "advanced": "Avanzate",
+    "showExample": "Mostra esempio",
+    "showKeyboardExamples": "Anteprima tastiere"
   },
   "assessment": {
     "characters": "{{count}} caratteri",
