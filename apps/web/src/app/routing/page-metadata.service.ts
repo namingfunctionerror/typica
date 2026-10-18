@@ -25,21 +25,22 @@ export class PageMetadataService {
   update(route: SiteRoute): void {
     const locale = localeFor(route.language);
     const page = locale.pages[route.page];
+    const description = 'metaDescription' in page ? page.metaDescription : page.description;
     const isPublic = PUBLIC_PAGES.includes(route.page);
     this.document.documentElement.lang = locale.lang;
     this.title.setTitle(page.title);
-    this.meta.updateTag({ name: 'description', content: page.description });
+    this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({
       name: 'robots',
       content: isPublic && this.indexingEnabled ? 'index, follow' : 'noindex, follow',
     });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:title', content: page.title });
-    this.meta.updateTag({ property: 'og:description', content: page.description });
+    this.meta.updateTag({ property: 'og:description', content: description });
     this.meta.updateTag({ property: 'og:locale', content: locale.ogLocale });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: page.title });
-    this.meta.updateTag({ name: 'twitter:description', content: page.description });
+    this.meta.updateTag({ name: 'twitter:description', content: description });
     this.document.head
       .querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]')
       .forEach((node) => node.remove());

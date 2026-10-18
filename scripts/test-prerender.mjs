@@ -30,7 +30,10 @@ for (const route of manifest.routes) {
   assert.equal(document.title, copy.title);
   assert.equal(document.querySelector('meta[property="og:locale"]').content, locale.ogLocale);
   assert.equal(document.querySelectorAll('meta[name="description"]').length, 1);
-  assert.equal(document.querySelector('meta[name="description"]').content, copy.description);
+  assert.equal(
+    document.querySelector('meta[name="description"]').content,
+    copy.metaDescription ?? copy.description,
+  );
   assert.equal(document.querySelectorAll('h1').length, 1);
   assert.equal(document.querySelector('h1').textContent, copy.heading);
   assert.ok(document.querySelector('app-root main'), 'Public content must exist before JavaScript');

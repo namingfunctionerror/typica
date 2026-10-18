@@ -18,9 +18,10 @@
           "description": "Build accuracy with literary passages or your own text, at your own pace."
         },
         "test": {
-          "title": "Typing speed test — Typica",
+          "title": "Online typing speed test in 30 seconds — Typica",
           "heading": "Typing speed test",
-          "description": "Measure your typing speed and accuracy with a 30-second test."
+          "description": "Measure your typing speed and accuracy with a 30-second test.",
+          "metaDescription": "Check your typing speed, accuracy, and error count. Take a 30-second test with no registration required."
         },
         "history": {
           "title": "History — Typica",
@@ -59,9 +60,10 @@
           "description": "Mejora tu precisión con fragmentos literarios o tu propio texto, a tu ritmo."
         },
         "test": {
-          "title": "Prueba de velocidad de escritura — Typica",
+          "title": "Test de velocidad de escritura online en 30 segundos — Typica",
           "heading": "Prueba de velocidad de escritura",
-          "description": "Mide tu velocidad y precisión con una prueba de 30 segundos."
+          "description": "Mide tu velocidad y precisión con una prueba de 30 segundos.",
+          "metaDescription": "Comprueba tu velocidad de escritura, precisión y número de errores. Test de 30 segundos, sin registro."
         },
         "history": {
           "title": "Historial — Typica",
@@ -100,9 +102,10 @@
           "description": "Melhore a precisão com trechos literários ou seu próprio texto, no seu ritmo."
         },
         "test": {
-          "title": "Teste de velocidade de digitação — Typica",
+          "title": "Teste de velocidade de digitação online em 30 segundos — Typica",
           "heading": "Teste de velocidade de digitação",
-          "description": "Meça sua velocidade e precisão em um teste de 30 segundos."
+          "description": "Meça sua velocidade e precisão em um teste de 30 segundos.",
+          "metaDescription": "Meça sua velocidade de digitação, precisão e número de erros. Teste de 30 segundos, sem cadastro."
         },
         "history": {
           "title": "Histórico — Typica",
@@ -141,9 +144,10 @@
           "description": "Melhore a precisão com excertos literários ou o seu próprio texto, ao seu ritmo."
         },
         "test": {
-          "title": "Teste de velocidade de escrita — Typica",
+          "title": "Teste de velocidade de escrita online em 30 segundos — Typica",
           "heading": "Teste de velocidade de escrita",
-          "description": "Meça a sua velocidade e precisão num teste de 30 segundos."
+          "description": "Meça a sua velocidade e precisão num teste de 30 segundos.",
+          "metaDescription": "Meça a sua velocidade de escrita, precisão e número de erros. Teste de 30 segundos, sem registo."
         },
         "history": {
           "title": "Histórico — Typica",
@@ -182,9 +186,10 @@
           "description": "Migliora la precisione con brani letterari o il tuo testo, al tuo ritmo."
         },
         "test": {
-          "title": "Test di velocità di digitazione — Typica",
+          "title": "Test di velocità di digitazione online in 30 secondi — Typica",
           "heading": "Test di velocità di digitazione",
-          "description": "Misura velocità e precisione con un test di 30 secondi."
+          "description": "Misura velocità e precisione con un test di 30 secondi.",
+          "metaDescription": "Misura la tua velocità di digitazione, la precisione e il numero di errori. Test di 30 secondi, senza registrazione."
         },
         "history": {
           "title": "Cronologia — Typica",
@@ -223,9 +228,10 @@
           "description": "Verbessere deine Genauigkeit mit Literaturauszügen oder eigenen Texten in deinem Tempo."
         },
         "test": {
-          "title": "Tippgeschwindigkeit testen — Typica",
+          "title": "Tippgeschwindigkeit online testen in 30 Sekunden — Typica",
           "heading": "Tippgeschwindigkeit testen",
-          "description": "Miss deine Tippgeschwindigkeit und Genauigkeit in einem 30-Sekunden-Test."
+          "description": "Miss deine Tippgeschwindigkeit und Genauigkeit in einem 30-Sekunden-Test.",
+          "metaDescription": "Prüfe deine Tippgeschwindigkeit, Genauigkeit und Fehlerzahl. Der Test dauert 30 Sekunden. Ohne Registrierung."
         },
         "history": {
           "title": "Verlauf — Typica",
@@ -264,9 +270,10 @@
           "description": "Améliorez votre précision avec des extraits littéraires ou votre propre texte, à votre rythme."
         },
         "test": {
-          "title": "Test de vitesse de frappe — Typica",
+          "title": "Test de vitesse de frappe en ligne en 30 secondes — Typica",
           "heading": "Test de vitesse de frappe",
-          "description": "Mesurez votre vitesse et votre précision avec un test de 30 secondes."
+          "description": "Mesurez votre vitesse et votre précision avec un test de 30 secondes.",
+          "metaDescription": "Mesurez votre vitesse de frappe, votre précision et le nombre d’erreurs. Test de 30 secondes, sans inscription."
         },
         "history": {
           "title": "Historique — Typica",
@@ -305,9 +312,10 @@
           "description": "Развивайте точность на литературных отрывках или собственном тексте в удобном темпе."
         },
         "test": {
-          "title": "Тест скорости печати — Typica",
+          "title": "Тест скорости печати онлайн за 30 секунд — Typica",
           "heading": "Тест скорости печати",
-          "description": "Измерьте скорость и точность печати за 30 секунд."
+          "description": "Измерьте скорость и точность печати за 30 секунд.",
+          "metaDescription": "Проверьте скорость печати, точность и количество ошибок. Тест на 30 секунд, без регистрации."
         },
         "history": {
           "title": "История — Typica",

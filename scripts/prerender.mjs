@@ -82,21 +82,22 @@ const style = `<style id="static-shell-style">
 </style>`;
 function render(locale, page) {
   const copy = locale.pages[page];
+  const description = copy.metaDescription ?? copy.description;
   const isPublic = data.publicPages.includes(page);
   const indexable = indexingEnabled && isPublic;
   const path = page === 'not-found' ? null : pathFor(locale, page);
   const meta = [
     `<title>${escape(copy.title)}</title>`,
-    `<meta name="description" content="${escape(copy.description)}">`,
+    `<meta name="description" content="${escape(description)}">`,
     `<meta name="robots" content="${indexable ? 'index, follow' : 'noindex, follow'}">`,
     `<meta name="typica:indexing" content="${indexingEnabled}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escape(copy.title)}">`,
-    `<meta property="og:description" content="${escape(copy.description)}">`,
+    `<meta property="og:description" content="${escape(description)}">`,
     `<meta property="og:locale" content="${locale.ogLocale}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escape(copy.title)}">`,
-    `<meta name="twitter:description" content="${escape(copy.description)}">`,
+    `<meta name="twitter:description" content="${escape(description)}">`,
   ];
   if (origin) meta.push(`<meta name="typica:origin" content="${escape(origin)}">`);
   if (origin && isPublic) {
