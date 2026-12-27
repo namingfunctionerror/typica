@@ -45,7 +45,7 @@ Excerpts retain the spelling, capitalization, accents, umlauts, sharp s, and lig
 
 ## Passage lengths
 
-Lengths include spaces and punctuation, as in the practice catalog.
+Lengths count Unicode graphemes, including spaces and punctuation, as in the practice catalog. The table matches the checked-in `data/catalog.json`; [text-assessment.md](text-assessment.md) also includes English and Russian and explains the length bands.
 
 | Language | Count | Minimum | Maximum |   Mean |
 | -------- | ----: | ------: | ------: | -----: |
@@ -56,6 +56,6 @@ Lengths include spaces and punctuation, as in the practice catalog.
 | de       |    50 |     267 |     692 | 478.70 |
 | fr       |    50 |     263 |     666 | 425.06 |
 
-`apps/web/src/app/features/typing/data/practice-texts.spec.ts` checks catalog and per-language counts, consecutive unique IDs, unique text bodies, length bounds, source diversity, complete translated category/tag labels, and representative native characters. Source matching was additionally checked against the downloaded editions after the documented normalization.
+`apps/web/src/app/features/typing/data/practice-texts.spec.ts` checks catalog and per-language counts, consecutive unique IDs, unique text bodies, length bounds, source diversity, complete translated category/tag labels, and representative native characters. Its `PRACTICE_TEXTS` import is a test fixture sourced from `data/catalog.json`; the running application loads server catalog revisions through `/api/catalog`. Source matching was additionally checked against the downloaded editions after the documented normalization on 9 October 2026.
 
 The European Portuguese addition was also checked to preserve all 350 earlier catalog records exactly, including their IDs, text bodies, and source metadata. All 50 new text bodies are distinct from one another and from the earlier catalog.
